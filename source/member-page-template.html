@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotary Salem Happy – My statement</title>
+<meta name="claude:search" content="A member self-service page for a Rotary club's subscription dues: a member enters their member ID and registered mobile number to see only their own yearly fee, payments and balance, with a UPI QR to pay what is due. Blue-and-gold club styling, English and Tamil. Also called a dues statement lookup or member account check.">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1626);--ink:light-dark(#13203a,#e8eef8);--mute:light-dark(#5b6880,#9fb0c8);--line:light-dark(#e2e7f0,#24324a);--card:light-dark(#f4f7fc,#152238);--blue:#17458f;--gold:#f7a81b;--ok:light-dark(#1d7a46,#5fd394);--bad:light-dark(#c0283a,#ff7a88)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans","Noto Sans Tamil",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0}button,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--blue);color:#fff;padding:22px 0 90px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+header small{color:var(--gold);font-weight:700;font-size:14px;display:block}
+header h1{font-size:clamp(26px,6vw,38px);font-weight:800;margin-top:4px}
+header p{color:#c9d6ee;margin:10px 0 0}
+#lang{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:600}
+form{background:var(--bg);border-radius:18px;padding:22px;margin-top:-66px;box-shadow:0 8px 30px rgba(10,25,60,.18);border:1px solid var(--line)}
+label{display:block;font-weight:600;font-size:14px;color:var(--mute);margin-bottom:14px}
+input{display:block;width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;margin-top:4px}
+.go{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--gold);color:#13203a;font-weight:800;cursor:pointer}
+.msg{margin:12px 0 0;font-size:14px;color:var(--bad)}
+.note{font-size:13px;color:var(--mute)}
+</style>
+<header><div class="wrap">
+ <div class="top"><div><small id="club">Rotary Club of Salem Happy &amp; Aura</small><h1 data-t="h">My subscription statement</h1></div><button id="lang" type="button">தமிழ்</button></div>
+ <p data-t="sub">Enter your member ID and the mobile number registered with the club. You will see only your own account.</p>
+</div></header>
+<main class="wrap">
+ <form id="f" autocomplete="on">
+  <label><span data-t="mid">Member ID</span><input id="mid" required autocomplete="off"></label>
+  <label><span data-t="mob">Registered mobile number</span><input id="mob" required inputmode="tel" autocomplete="tel-national" placeholder="98xxxxxxxx"></label>
+  <button class="go" type="submit" data-t="view">View my statement</button>
+  <p class="msg" id="msg" role="alert"></p>
+ </form>
+
+<style>
+#out{margin:22px 0 40px}
+.card{border:2px solid var(--blue);border-radius:16px;overflow:hidden}
+.ch{background:var(--blue);color:#fff;padding:16px 18px}.ch b{font-size:24px;display:block}.ch span{color:#c9d6ee;font-size:14px}
+.due{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.due.ok{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.due b{font-size:34px;font-weight:800;color:var(--bad)}.due.ok b{color:var(--ok)}
+table{width:100%;border-collapse:collapse}th{font-size:13px;color:var(--mute);text-align:start;padding:10px 14px 6px;white-space:nowrap;font-weight:600}
+td{padding:10px 14px;white-space:nowrap;border-top:1px solid var(--line)}td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+h2{font-size:18px;margin:22px 0 8px}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}.pay span{font-size:13px;color:var(--mute)}
+.qr{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border-radius:16px;padding:16px;margin-top:22px}
+.qr canvas{width:170px;height:170px;background:#fff;border-radius:8px}
+.qr b{font-size:22px}
+@media(max-width:480px){.qr{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+</style>
+ <div id="out" hidden></div>
+ <p class="note" id="upd"></p>
+</main>
+
+<script>var QRLIB</script>
+<script>
+{
+const D=__DATA__;
+const L={en:{h:"My subscription statement",sub:"Enter your member ID and the mobile number registered with the club. You will see only your own account.",mid:"Member ID",mob:"Registered mobile number",view:"View my statement",wait:"Checking…",nf:"No match. Check your member ID and the mobile number registered with the club, or contact the treasurer.",yr:"Rotary year",fee:"Fee",paid:"Paid",bal:"Balance",out:"Total outstanding",clear:"All paid – thank you!",pays:"Payments received",earlier:"Earlier record",scan:"Scan to pay with GPay, PhonePe, Paytm or any UPI app",after:"After paying, send the screenshot or UTR to the treasurer for your receipt.",upd:"Statements updated on ",mno:"Member no. "},
+ta:{h:"என் சந்தா கணக்கு அறிக்கை",sub:"உங்கள் உறுப்பினர் எண்ணையும் சங்கத்தில் பதிவு செய்த கைபேசி எண்ணையும் உள்ளிடுங்கள். உங்கள் கணக்கு மட்டுமே தெரியும்.",mid:"உறுப்பினர் எண்",mob:"பதிவு செய்த கைபேசி எண்",view:"என் அறிக்கையைப் பார்",wait:"சரிபார்க்கிறது…",nf:"பொருந்தவில்லை. உறுப்பினர் எண், பதிவு செய்த கைபேசி எண்ணைச் சரிபார்க்கவும் அல்லது பொருளாளரைத் தொடர்பு கொள்ளவும்.",yr:"ரோட்டரி ஆண்டு",fee:"கட்டணம்",paid:"செலுத்தியது",bal:"மீதி",out:"மொத்த நிலுவை",clear:"முழுமையாகச் செலுத்தப்பட்டது – நன்றி!",pays:"பெற்ற தொகைகள்",earlier:"முந்தைய பதிவு",scan:"GPay, PhonePe, Paytm அல்லது எந்த UPI ஆப்பிலும் ஸ்கேன் செய்து செலுத்துங்கள்",after:"செலுத்திய பின் ஸ்கிரீன்ஷாட் அல்லது UTR-ஐ பொருளாளருக்கு அனுப்பி ரசீது பெறுங்கள்.",upd:"அறிக்கைகள் புதுப்பிக்கப்பட்ட தேதி: ",mno:"உறுப்பினர் எண் "}};
+let lang="en";try{lang=localStorage.getItem("rcsh-lang")||"en"}catch(e){}
+const t=k=>L[lang][k],$=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=n=>Math.round(+n||0).toLocaleString("en-IN");
+const yl=y=>y+"-"+String((+y+1)%100).padStart(2,"0");
+const dmy=d=>{const a=String(d||"").split("-");return a.length===3?a[2]+"-"+a[1]+"-"+a[0]:"—"};
+const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""),unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const nid=v=>String(v||"").trim().toLowerCase().replace(/\s+/g,""),nph=v=>{const d=String(v||"").replace(/\D/g,"");return d.length>10?d.slice(-10):d};
+let cur=null;
+function apply(){
+ document.documentElement.lang=lang;$("#lang").textContent=lang==="ta"?"English":"தமிழ்";
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+ $("#club").textContent=D.club;$("#upd").textContent=D.updated?t("upd")+D.updated:"";
+ if(cur)show(cur);
+}
+async function find(id,ph){
+ const ix=hex(await crypto.subtle.digest("SHA-256",enc.encode(D.salt+"|"+id))),r=D.recs[ix];if(!r)return null;
+ const base=await crypto.subtle.importKey("raw",enc.encode(id+"|"+ph),"PBKDF2",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:enc.encode(D.salt),iterations:D.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+ try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(r.iv)},key,unb(r.ct))))}catch(e){return null}
+}
+function show(m){
+ const o=$("#out");o.hidden=false;
+ o.innerHTML=`<div class="card"><div class="ch"><b></b><span></span></div>
+ <table><thead><tr><th>${esc(t("yr"))}</th><th class="n">${esc(t("fee"))}</th><th class="n">${esc(t("paid"))}</th><th class="n">${esc(t("bal"))}</th></tr></thead><tbody>${m.rows.map(r=>`<tr><td><b>${esc(yl(r.y))}</b></td><td class="n">₹${inr(r.fee)}</td><td class="n" style="color:var(--ok);font-weight:700">₹${inr(r.paid)}</td><td class="n" style="font-weight:700;color:${r.bal?"var(--bad)":"var(--ok)"}">${r.bal?"₹"+inr(r.bal):"✓"}</td></tr>`).join("")}</tbody></table>
+ <div class="due${m.due?"":" ok"}"><span>${esc(m.due?t("out"):t("clear"))}</span><b>₹${inr(m.due)}</b></div></div>
+ ${m.pays.length?`<h2>${esc(t("pays"))}</h2>${m.pays.map(p=>`<div class="pay"><div>${esc(p.mode==="Opening"?t("earlier"):(p.no||"")+" · "+p.mode)}<br><span>${esc([p.date?dmy(p.date):"",yl(p.yr)].filter(Boolean).join(" · "))}</span></div><b>₹${inr(p.amt)}</b></div>`).join("")}`:""}
+ ${m.due&&D.upi?`<div class="qr"><canvas id="qc" width="340" height="340"></canvas><div><b>₹${inr(m.due)}</b><p style="margin:6px 0">${esc(t("scan"))}</p><p style="margin:6px 0;font-weight:700;color:var(--blue)">UPI: ${esc(D.upi)}</p><p class="note" style="margin:0">${esc(t("after"))}${D.tr?" ("+esc(D.tr)+")":""}</p></div></div>`:""}`;
+ o.querySelector(".ch b").textContent=m.name;o.querySelector(".ch span").textContent=[m.club,m.no?t("mno")+m.no:""].filter(Boolean).join(" · ");
+ const c=o.querySelector("#qc");
+ if(c&&window.qrcode){const q=qrcode(0,"M");q.addData("upi://pay?pa="+encodeURIComponent(D.upi)+"&pn="+encodeURIComponent(m.club||D.club)+"&am="+(+m.due).toFixed(2)+"&cu=INR&tn="+encodeURIComponent(("Subscription "+m.name).slice(0,60)));q.make();
+  const n=q.getModuleCount(),x=c.getContext("2d"),cell=Math.floor(340/(n+8)),off=Math.floor((340-cell*n)/2);x.fillStyle="#fff";x.fillRect(0,0,340,340);x.fillStyle="#000";
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(off+k*cell,off+r*cell,cell,cell)}
+}
+$("#f").addEventListener("submit",async e=>{
+ e.preventDefault();const id=nid($("#mid").value),ph=nph($("#mob").value);$("#msg").textContent="";$("#out").hidden=true;cur=null;
+ const b=$(".go");b.disabled=true;b.textContent=t("wait");
+ let m=null;try{if(id&&ph.length===10)m=await find(id,ph)}catch(err){}
+ b.disabled=false;b.textContent=t("view");
+ if(!m){$("#msg").textContent=t("nf");return}
+ cur=m;show(m);$("#out").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("#lang").addEventListener("click",()=>{lang=lang==="en"?"ta":"en";try{localStorage.setItem("rcsh-lang",lang)}catch(e){}apply()});
+apply();
+}
+</script>
+</body>
+</html>
