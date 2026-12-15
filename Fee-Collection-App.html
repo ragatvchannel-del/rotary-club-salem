@@ -26,7 +26,12 @@ input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);bo
 <body>
 
 <style>
-header{background:var(--blue);color:#fff;padding:20px 0 0}
+header{background:linear-gradient(135deg,#0b1f4b 0%,#123a80 55%,#17458f 100%);color:#fff;padding:20px 0 0;border-bottom:4px solid var(--gold)}
+#offs{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px!important}
+.off{display:inline-flex;align-items:baseline;gap:6px;padding:4px 12px;border-radius:99px;background:rgba(247,168,27,.2);border:1px solid var(--gold);color:#fff;font-size:14px}
+.off i{font-style:normal;color:var(--gold);font-weight:700}.off b{font-weight:800;font-size:15px}
+.off.p{font-size:15px}.off.p b{font-size:16px}
+.brand{display:flex;gap:14px;align-items:center}.logo{flex:none;width:56px;height:56px;border-radius:50%;background:#fff;border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.25)}.logo img{width:100%;height:100%;object-fit:contain}.logo span{font-weight:800;color:#0b1f4b;font-size:15px;letter-spacing:.02em}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .brand small{display:block;color:var(--gold);font-weight:700;font-size:14px}
 .brand h1{font-size:clamp(22px,4vw,30px);font-weight:800}
@@ -48,15 +53,17 @@ nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stro
 nav a.on{background:var(--bg);color:var(--ink)}
 @media(max-width:760px){
  header{padding-bottom:16px}
- nav{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--bg);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(10,25,60,.12)}
- nav a{flex-direction:column;gap:3px;padding:6px 2px;border-radius:12px;color:var(--mute);font-size:13px;line-height:1.15;text-align:center;white-space:normal}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:var(--bg);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(10,25,60,.12)}
+ nav a{flex-direction:column;gap:3px;padding:6px 1px;border-radius:12px;color:var(--mute);font-size:12.5px;line-height:1.15;text-align:center;white-space:normal}
  nav svg{width:22px;height:22px}
  nav a.on{background:color-mix(in srgb,var(--blue) 14%,transparent);color:light-dark(#17458f,#f7a81b)}
  body{padding-bottom:96px}
  .brand h1{font-size:22px}
  #offs{font-size:13px!important}
  .top{display:block}
- .tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;margin-top:12px}
+ .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+ body.lay-modern.in-sec .hero{display:none}
+ body.lay-modern.in-sec header{padding-bottom:12px}
  .hero{padding:16px 0 4px;gap:14px}
  .kpi{padding:10px 12px}.kpi b{font-size:20px}
 }
@@ -66,10 +73,11 @@ nav a.on{background:var(--bg);color:var(--ink)}
 <header>
  <div class="wrap">
   <div class="top">
-   <div class="brand"><small id="yrLab">Rotary year</small><h1 id="clubName">Rotary Club of Salem Happy</h1><div id="offs" style="font-size:14px;color:#c9d6ee;margin-top:6px"></div></div>
+   <div class="brand"><div class="logo" id="logoBox"><span>RCSH</span></div><div><small id="yrLab">Rotary year</small><h1 id="clubName">Rotary Club of Salem Happy</h1><div id="offs" style="font-size:14px;color:#c9d6ee;margin-top:6px"></div></div></div>
    <div class="tools">
     <select id="clubSel" aria-label="Club"><option value="all" data-t="both">Both clubs</option><option value="main" data-t="c_main">Salem Happy</option><option value="aura" data-t="c_aura">Salem Happy Aura</option></select>
     <select id="yearSel" aria-label="Rotary year"></select>
+    <button id="layBtn" type="button" aria-label="Layout"></button>
     <button id="langBtn" type="button">தமிழ்</button>
    </div>
   </div>
@@ -88,10 +96,12 @@ nav a.on{background:var(--bg);color:var(--ink)}
    </div>
   </div>
   <nav id="nav">
+   <div id="navBrand"><div class="logo" id="logoBox2"><span>RCSH</span></div><b id="navClub">Rotary Club of Salem Happy</b><small data-t="nav_tag">Subscription &amp; accounts</small></div>
    <a href="#members" data-v="members"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 10v-1a6 6 0 0 1 12 0v1M17 11a3 3 0 1 0 0-6M22 21v-1a5 5 0 0 0-4-4.9"/></svg><span data-t="nav_members">Members</span></a>
    <a href="#collect" data-v="collect"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span data-t="nav_collect">Collect</span></a>
    <a href="#payments" data-v="payments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4"/></svg><span data-t="nav_payments">Payments</span></a>
    <a href="#vouchers" data-v="vouchers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg><span data-t="nav_vouchers">Vouchers</span></a>
+   <a href="#reports" data-v="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M14 3.3A9 9 0 0 1 20.7 10H14z"/></svg><span data-t="nav_reports">Reports</span></a>
    <a href="#settings" data-v="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-t="nav_settings">Settings</span></a>
   </nav>
  </div>
@@ -102,6 +112,7 @@ main.wrap{padding-top:20px;padding-bottom:60px}
 section.view{display:none}section.view.on{display:block}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .row>input{flex:1 1 220px;width:auto}.row>select{width:auto}
+.xlb{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.xlu{background:#1d6f42;color:#fff;border-color:#1d6f42;display:inline-flex;align-items:center;gap:8px}.xlu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.xlt{font-size:14px}
 .tb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}.tb button{width:100%;padding:6px 10px;line-height:1.2}
 @media(max-width:600px){.tb{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .chips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
@@ -120,21 +131,55 @@ td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mini i{background:var(--gold)}}
 .acts{display:flex;gap:6px;flex-wrap:wrap}.acts button,.acts a{min-height:38px;font-size:14px;padding:0 12px}
 a.wa{display:inline-flex;align-items:center;border-radius:10px;background:#1f9d55;color:#fff;text-decoration:none;font-weight:600}
+.pj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.pj b.tot{font-size:22px}.sw{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer}.sw input{width:22px;min-height:22px;margin:0}
+@media(max-width:600px){.pj{grid-template-columns:minmax(0,1fr)}}
 .qc{border:2px solid var(--blue);border-radius:16px;padding:16px;margin-bottom:18px;background:var(--card)}.qc h3{font-size:24px}.qc .yrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.qc .yb{background:var(--bg);border-radius:12px;padding:10px 12px}.qc .yb b{display:block;font-size:20px}.qc a.big{min-height:52px;padding:0 20px;font-size:17px;font-weight:700}
 .mname[data-q]{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .empty{padding:32px;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--mute)}
 .mname{font-weight:700}.sub{font-size:13px;color:var(--mute)}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 </style>
+<style>
+#navBrand{display:none}
+.backH{display:none;margin-bottom:14px;background:transparent;border:1px solid var(--line);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tile{position:relative;display:flex;flex-direction:column;gap:10px;min-height:170px;padding:22px;border-radius:22px;text-decoration:none;color:#fff;background:linear-gradient(150deg,#0b1f4b 0%,#17458f 100%);border:1px solid rgba(247,168,27,.55);box-shadow:0 8px 24px rgba(11,31,75,.25);overflow:hidden}
+.tile::after{content:"";position:absolute;right:-40px;bottom:-40px;width:140px;height:140px;border-radius:50%;border:18px solid rgba(247,168,27,.12)}
+.tile .ic{width:58px;height:58px;border-radius:16px;background:linear-gradient(180deg,#ffc94d,#f7a81b);display:flex;align-items:center;justify-content:center;color:#0b1f4b;box-shadow:0 4px 12px rgba(247,168,27,.4)}
+.tile .ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile b{font-size:21px}.tile span{color:#ffd77a;font-weight:600;font-size:15px}
+.tile:focus-visible,.tile:hover{transform:translateY(-2px);border-color:var(--gold)}
+body.lay-modern nav{display:none!important}
+body.lay-modern .backH{display:inline-flex;align-items:center}
+body.lay-modern{padding-bottom:20px!important}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{min-height:140px;padding:16px;border-radius:18px}.tile b{font-size:17px}.tile .ic{width:48px;height:48px}.tile span{font-size:13px}}
+@media(min-width:900px){
+ body.lay-pro{padding-left:270px}
+ body.lay-pro nav{position:fixed;top:0;left:0;bottom:0;width:270px;flex-direction:column;gap:6px;padding:20px 16px;background:linear-gradient(180deg,#0b1f4b 0%,#102c63 60%,#17458f 100%);border-right:4px solid var(--gold);overflow:auto;z-index:9}
+ body.lay-pro nav a{border-radius:14px;padding:13px 16px;color:#c9d6ee;font-size:16px}
+ body.lay-pro nav a svg{width:22px;height:22px}
+ body.lay-pro nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+ body.lay-pro nav a.on{background:rgba(247,168,27,.18);color:#fff;box-shadow:inset 4px 0 0 var(--gold)}
+ body.lay-pro nav a.on svg{color:var(--gold)}
+ body.lay-pro #navBrand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:6px 6px 18px;margin-bottom:8px;border-bottom:1px solid rgba(247,168,27,.35);color:#fff}
+ body.lay-pro #navBrand .logo{width:84px;height:84px}
+ body.lay-pro #navBrand b{font-size:17px;line-height:1.2}
+ body.lay-pro #navBrand small{color:var(--gold);font-weight:600}
+ body.lay-pro header .brand .logo{display:none}
+}
+</style>
 <main class="wrap">
+ <section class="view" id="v-home"><div class="tiles" id="tiles"></div></section>
  <section class="view" id="v-members">
   <div class="tb">
    <button class="pri" id="addBtn" type="button" data-t="add_member">+ Add member</button>
    <button id="bulkBtn" type="button" data-t="bulk_add">Bulk add</button>
-   <button id="impBtn" type="button" data-t="imp">Import Excel</button>
+   <button id="impBtn" type="button" data-xl="mem" data-t="xl_up_m">Upload Excel file</button>
    <button id="notBtn" type="button" class="gold" data-t="notify">Notify all on WhatsApp</button><input type="file" id="impFile" accept=".xlsx,.xls,.csv" hidden>
   </div>
+  <div class="xlb" style="margin-top:-4px"><button type="button" class="xlt" data-xt="mem" data-t="xl_tpl">Download template</button></div>
   <input id="q" type="search" placeholder="Search name, phone, member no" data-tp="search" style="margin-bottom:14px">
+  <div id="memBan"></div>
   <div id="qCard"></div>
   <div class="row chips" id="filt"></div>
   <div id="memList"></div>
@@ -151,6 +196,7 @@ a.wa{display:inline-flex;align-items:center;border-radius:10px;background:#1f9d5
  @media(max-width:560px){.grid2{grid-template-columns:minmax(0,1fr)}}
  </style>
  <section class="view" id="v-collect">
+  <div class="xlb"><button type="button" class="xlu" data-xl="pay"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span data-t="xl_up">Upload Excel file</span></button><button type="button" class="xlt" data-xt="pay" data-t="xl_tpl">Download template</button></div>
   <form class="panel" id="payForm" autocomplete="off">
    <h2 style="font-size:24px;margin-bottom:16px" data-t="record_payment">Record a payment</h2>
    <div class="grid2">
@@ -171,11 +217,13 @@ a.wa{display:inline-flex;align-items:center;border-radius:10px;background:#1f9d5
    <input id="pq" type="search" placeholder="Search payments" data-tp="search_p">
    <select id="pmode" aria-label="Mode"><option value="" data-t="all_modes">All modes</option><option>UPI</option><option>Cash</option><option>Cheque</option><option>Bank</option></select>
   </div>
+  <div class="xlb"><button type="button" class="xlu" data-xl="pay"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span data-t="xl_up">Upload Excel file</span></button><button type="button" class="xlt" data-xt="pay" data-t="xl_tpl">Download template</button></div>
   <div id="payList"></div>
   <div class="row" style="margin-top:16px"><button id="csvPay" type="button" data-t="copy_csv">Copy as CSV</button><span class="note" id="csvPMsg"></span></div>
  </section>
 
  <section class="view" id="v-vouchers">
+  <div class="xlb"><button type="button" class="xlu" data-xl="vch"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span data-t="xl_up">Upload Excel file</span></button><button type="button" class="xlt" data-xt="vch" data-t="xl_tpl">Download template</button></div>
   <form class="panel" id="vForm" autocomplete="off">
    <h2 style="font-size:24px;margin-bottom:4px" id="vTitle" data-t="v_new">New payment voucher</h2>
    <p class="note" style="margin:0 0 14px" data-t="v_help">For money the club pays out – a member’s expense for a club event, project or meeting. Fill the details and the voucher is made with the voucher number, amount in words and signatures.</p>
@@ -183,6 +231,7 @@ a.wa{display:inline-flex;align-items:center;border-radius:10px;background:#1f9d5
     <label class="full"><span data-t="v_to">Paid to (member)</span><select id="vMem" required></select><div class="sub" id="vMemInfo"></div></label>
     <label><span data-t="amount">Amount (₹)</span><input id="vAmt" type="number" min="1" step="1" inputmode="numeric" required></label>
     <label><span data-t="date">Date</span><input id="vDate" type="date" required></label>
+    <label class="full"><span data-t="v_proj">Project (optional)</span><select id="vProj"></select></label>
     <label><span data-t="v_cat">Expense head</span><select id="vCat"><option>Service project</option><option>Club meeting</option><option>Fellowship / event</option><option>District / RI dues</option><option>Installation / charter</option><option>Printing &amp; stationery</option><option>Travel</option><option>Donation</option><option>Other</option></select></label>
     <label><span data-t="yr">Rotary year</span><select id="vYr"></select></label>
     <label class="full"><span data-t="v_purpose">Purpose – what the money was spent on</span><input id="vPur" required placeholder="e.g. Blood donation camp – refreshments"></label>
@@ -192,9 +241,38 @@ a.wa{display:inline-flex;align-items:center;border-radius:10px;background:#1f9d5
    </div>
    <div class="row" style="margin:18px 0 0"><button class="pri" type="submit" data-t="v_save">Save &amp; make voucher</button><button type="button" id="vCancel" hidden data-t="cancel">Cancel</button><span class="note" id="vMsg"></span></div>
   </form>
+  <div class="panel" style="max-width:none;margin-top:26px">
+   <h2 style="font-size:22px;margin-bottom:4px" data-t="projects">Projects</h2>
+   <p class="note" style="margin:0 0 12px" data-t="pj_help">Add each club project, then pick it on its vouchers. Every project shows what it cost. Switch on “Show to members” to put a project’s expenses on the members’ page.</p>
+   <form class="row" id="pjForm" style="margin-bottom:6px"><input id="pjName" required placeholder="Project name – e.g. Blood donation camp" style="flex:2 1 220px;width:auto"><input id="pjDate" type="date" style="flex:1 1 150px;width:auto"><button class="pri" type="submit" data-t="pj_add">+ Add project</button></form>
+   <div id="pjList"></div>
+  </div>
   <div class="row" style="margin:26px 0 10px;gap:18px;align-items:baseline"><h2 style="font-size:22px" data-t="vouchers">Vouchers</h2><b id="vTot" style="font-size:22px"></b><span class="sub" id="vByCat"></span></div>
   <div id="vList"></div>
  </section>
+
+ <section class="view" id="v-reports">
+  <div id="remBan"></div>
+  <div class="rp-top">
+   <div class="panel rp-chart"><h2 style="font-size:22px" id="rpTitle"></h2><div class="sub" id="rpSub"></div><div id="rpDonut"></div></div>
+   <div class="rp-k" id="rpK"></div>
+  </div>
+  <div class="row" style="margin:18px 0 8px"><button type="button" class="pri" id="rpImg" data-t="rp_dl">Download report</button><button type="button" id="rpCsv" data-t="copy_csv">Copy as CSV</button><span class="note" id="rpMsg"></span></div>
+  <div class="rp-cols" id="rpLists"></div>
+  <div class="panel" style="max-width:none;margin-top:18px"><h3 style="font-size:20px;margin-bottom:8px" data-t="rp_exp">Expenses &amp; club balance</h3><div id="rpExp"></div></div>
+ </section>
+<style>
+.rp-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.rp-chart{max-width:none}
+.rp-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.rp-k div{background:var(--card);border-radius:14px;padding:14px}.rp-k b{display:block;font-size:24px;font-weight:800}.rp-k span{font-size:14px;color:var(--mute)}
+.rp-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rp-cols section{background:var(--card);border-radius:14px;padding:14px}.rp-cols h3{font-size:18px;display:flex;justify-content:space-between;gap:8px}
+.rp-it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.lg{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:8px;font-size:14px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ban{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--gold) 28%,transparent);margin-bottom:16px;font-weight:700}
+@media(max-width:760px){.rp-top,.rp-cols{grid-template-columns:minmax(0,1fr)}}
+</style>
 
  <section class="view" id="v-settings">
   <form class="panel" id="setForm">
@@ -212,11 +290,15 @@ a.wa{display:inline-flex;align-items:center;border-radius:10px;background:#1f9d5
     <label><span data-t="pres">President</span><input id="sPres"></label>
     <label><span data-t="sec">Secretary</span><input id="sSec"></label>
     <div class="full" id="feeYears"></div>
+    <label><span data-t="due_l">Last date to pay (this year)</span><input id="sDue" type="date"></label>
+    <label><span data-t="rem_l">Next reminder day</span><input id="sRem" type="date"></label>
     <label><span>UPI ID</span><input id="sUpi" placeholder="club@bank"></label>
     <label><span data-t="treasurer">Treasurer</span><input id="sTr"></label>
     <label><span data-t="tr_phone">Treasurer phone</span><input id="sTrPh" inputmode="tel"></label>
    </div>
    <div class="row" style="margin:18px 0 0"><button class="pri" type="submit" data-t="save">Save</button><span class="note" id="setMsg"></span></div>
+   <h3 style="font-size:20px;margin:26px 0 6px" data-t="logo_h">Club logo</h3>
+   <div class="row" style="align-items:center"><div class="logo" style="width:72px;height:72px" id="logoBox3"><span>RCSH</span></div><button type="button" class="pri" id="logoUp" data-t="upload">Upload</button><button type="button" id="logoRm" data-t="remove">Remove</button><input type="file" id="logoFile" accept="image/*" hidden></div>
    <h3 style="font-size:20px;margin:26px 0 6px" data-t="sigs">Digital signatures</h3>
    <p class="note" style="margin:0 0 12px" data-t="sig_note">Upload a clear photo of each signature on white paper. The white background is removed automatically, and the signature prints above the name on every receipt.</p>
    <div id="sigRows"></div>
@@ -235,13 +317,26 @@ a.wa{display:inline-flex;align-items:center;border-radius:10px;background:#1f9d5
 .sig{display:grid;grid-template-columns:minmax(0,1fr) 180px auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .sig .pv{height:70px;border:1px dashed var(--line);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;color:#8a94a8;font-size:13px}.sig .pv img{max-height:62px;max-width:170px}
 @media(max-width:560px){.sig{grid-template-columns:minmax(0,1fr) 140px}.sig .acts{grid-column:1/-1}}
-#rcCard img,#rqCard img,#stCard img,#vcCard img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+#rcCard img,#rqCard img,#stCard img,#vcCard img,#pjCard img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.18)}
 .rc{border:2px solid var(--blue);border-radius:14px;overflow:hidden}
 .rc .rh{background:var(--blue);color:#fff;padding:14px 16px}.rc .rh b{display:block;font-size:18px}.rc .rh span{color:var(--gold);font-weight:700;font-size:14px}
 .rc dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;padding:16px;margin:0}
 .rc dt{color:var(--mute);font-size:14px}.rc dd{margin:0;font-weight:600}
 .rc .amt{font-size:30px;font-weight:800;padding:0 16px 16px}
 </style>
+<style>
+.upf{background:linear-gradient(135deg,#17458f,#0f2f66);color:#fff;border-top:4px solid var(--gold);margin-top:30px}
+.upf .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-top:22px;padding-bottom:26px}
+.upf b{font-size:20px}.upf span{color:#c9d6ee;font-size:14px}
+.gbtn{background:linear-gradient(180deg,#ffc94d,#f7a81b);color:#13203a;border:2px solid #ffe08a;border-radius:14px;min-height:52px;padding:0 26px;font-size:17px;font-weight:800;box-shadow:0 4px 14px rgba(247,168,27,.45);display:inline-flex;align-items:center;gap:10px}
+.gbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#updBar{position:fixed;left:12px;right:12px;bottom:14px;z-index:15;max-width:760px;margin:0 auto;background:linear-gradient(135deg,#17458f,#0f2f66);color:#fff;border:2px solid var(--gold);border-radius:18px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 10px 30px rgba(10,25,60,.35);font-weight:700}
+#updBar[hidden]{display:none}
+@media(max-width:760px){#updBar{bottom:92px}.upf{margin-bottom:0}.upf .wrap{justify-content:center;text-align:center}}
+</style>
+<footer class="upf"><div class="wrap"><div><b data-t="upd_title">App updates</b><br><span id="verTxt">v2.0</span></div><button type="button" class="gbtn" id="chkUpd"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span data-t="upd_chk2" style="color:inherit;font-size:inherit">Update</span></button></div></footer>
+<div id="updBar" hidden><span id="updTxt"></span><button type="button" class="gbtn" id="updBtn"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span data-t="upd_btn" style="color:inherit;font-size:inherit">Update now</span></button></div>
+
 <div class="dlg" id="dMem" role="dialog" aria-modal="true"><form class="box" id="memForm">
  <h3 id="memTitle" data-t="add_member">Add member</h3>
  <div class="grid2">
@@ -331,6 +426,19 @@ a.wa{display:inline-flex;align-items:center;border-radius:10px;background:#1f9d5
  <p class="note" id="vcMsg"></p>
 </div></div>
 
+<div class="dlg" id="dPj" role="dialog" aria-modal="true"><div class="box">
+ <div id="pjCard"></div>
+ <div class="acts" style="margin-top:12px"><button type="button" class="pri" id="pjDl" hidden data-t="dl_img">Download image</button><button type="button" id="pjCopyImg" data-t="copy_img">Copy image</button><a class="wa" id="pjWa" target="_blank" rel="noopener" href="#" data-t="share_wa">Share on WhatsApp</a><button type="button" data-close data-t="close">Close</button></div>
+ <p class="note" id="pjMsg"></p>
+</div></div>
+
+<div class="dlg" id="dSig" role="dialog" aria-modal="true"><div class="box">
+ <h3><span data-t="sig_draw_t">Sign here</span> – <span id="sigWho"></span></h3>
+ <p class="note" style="margin:0 0 10px" data-t="sig_draw_h">Sign with your finger (or mouse) inside the box. Tap Clear to start again.</p>
+ <canvas id="sigPad" style="width:100%;height:220px;background:#fff;border:2px dashed #9aa6bb;border-radius:12px;touch-action:none;display:block"></canvas>
+ <div class="row" style="margin:12px 0 0;justify-content:space-between"><button type="button" id="sigClr" data-t="sig_clear">Clear</button><div class="acts"><button type="button" data-close data-t="cancel">Cancel</button><button type="button" class="pri" id="sigOk" data-t="save">Save</button></div></div>
+</div></div>
+
 <div class="dlg" id="dImp" role="dialog" aria-modal="true"><div class="box">
  <h3 data-t="imp_title">Import from Excel</h3>
  <div id="impSum"></div>
@@ -341,15 +449,17 @@ a.wa{display:inline-flex;align-items:center;border-radius:10px;background:#1f9d5
 <script>var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
 <script>
 {
+const APP_VER=4;
+const lastD=s=>{const d=(s.dues||{})[s.year];if(!d)return"";const a=d.split("-");return a[2]+"-"+a[1]+"-"+a[0]};
 const PAY={en:(s,a)=>!s.upi||a==="0"?"":`\n\n💳 Pay ₹${a} now by UPI\nUPI ID: ${s.upi}\n(Long-press the UPI ID to copy it, then pay in GPay / PhonePe / Paytm. Please send the screenshot after paying.)`,
  ta:(s,a)=>!s.upi||a==="0"?"":`\n\n💳 ₹${a} இப்போதே UPI-ல் செலுத்துங்கள்\nUPI ID: ${s.upi}\n(UPI ID-ஐ நீண்ட நேரம் அழுத்தி நகலெடுத்து GPay / PhonePe / Paytm-ல் செலுத்தவும். செலுத்திய பின் ஸ்கிரீன்ஷாட் அனுப்பவும்.)`};
 const L={
-en:{yr:"Rotary year",collected_of:"Subscription collected this year",fully_paid:"Fully paid",on_track:"On track",behind:"Behind",pending_now:"Pending till now",members:"Members",collect:"Collect",payments:"Payments",settings:"Settings",search:"Search name, phone, member no",search_p:"Search payments",add_member:"+ Add member",edit_member:"Edit member",bulk_add:"Bulk add",copy_csv:"Copy as CSV",record_payment:"Record a payment",member:"Member",amount:"Amount (₹)",date:"Date",mode:"Mode",cash:"Cash",cheque:"Cheque",ref:"Reference / UTR / cheque no",note_l:"Note",save_receipt:"Save & make receipt",all_modes:"All modes",club:"Club name",year_start:"Subscription year starts (1 June)",annual_fee:"Annual subscription per member (₹)",inst:"Instalments per year",treasurer:"Treasurer",pres:"President",sec:"Secretary",tr_phone:"Treasurer phone",save:"Save",set_note:"Each member can have their own fee (honorary, spouse, couple) – set it on the member. Instalments decide how much is “due till now”: the year runs 1 June to 31 May; quarterly means 25% is due from June, 50% from September, and so on.",name:"Name",phone:"WhatsApp number",mno:"Member no / RI ID",cat:"Category",own_fee:"Own annual fee (₹, blank = club fee)",active:"Active member (counts towards collection)",delete:"Delete",cancel:"Cancel",bulk_help:"One member per line: Name, Phone, Member no",add_all:"Add all",copy:"Copy text",send_wa:"Send on WhatsApp",dl_img:"Download image",req:"Request ₹",nav_members:"Members",nav_collect:"Collect",nav_payments:"Payments",nav_vouchers:"Vouchers",nav_settings:"Settings",col_bal:"Collect balance by UPI",bal_note:"Balance subscription",vouchers:"Vouchers",v_new:"New payment voucher",v_edit:"Edit voucher",v_help:"For money the club pays out – a member’s expense for a club event, project or meeting. Fill the details and the voucher is made with the voucher number, amount in words and signatures.",v_to:"Paid to (member)",v_cat:"Expense head",v_purpose:"Purpose – what the money was spent on",v_mode:"Paid by",v_bill:"Bill / invoice no (made automatically – you can change it)",v_save:"Save & make voucher",v_view:"Voucher",v_none:"No vouchers for this year yet.",v_saved:"Voucher saved",charter:"Charter date",v_msg:(s,v,m)=>`Dear ${m.name},\n${s.club} – Payment Voucher ${v.no}\n\nAmount: ₹${v.amt}\nPurpose: ${v.pur}\nExpense head: ${v.cat}\nPaid by: ${v.mode}${v.ref?" · "+v.ref:""}\nDate: ${v.date}\n\nThe voucher is attached. Thank you for your service – Service Above Self.${s.tr?"\n"+s.tr+", Treasurer":""}`,yr_for:"Which Rotary year is this payment for?",old_h:"Already paid (old bills) – optional",edit_pay:"Edit payment",pays_of:"Payments – tap Edit to correct or delete",extra:(y,p,f,x)=>`${y}: paid ₹${p} but the fee is ₹${f} – ₹${x} extra. Check for a double entry.`,no_upi_msg:"The club UPI ID is not set yet, so messages go without a pay option. Add it in",q_due:"due",q_paid:"Paid",q_send_rem:"Send balance reminder on WhatsApp",tot_bal:"Total balance to collect",all_clear:"All years fully paid",col_upi:a=>`Collect ₹${a} by UPI (QR)`,q_send_st:"Send statement on WhatsApp",st_yr:"Which year",all_yrs:"All years together",notify:"Notify all on WhatsApp",n_type:"Message",n_rem:"Payment reminder",n_st:"Account statement",n_cus:"Custom notice",n_who:"Send to",n_due:"Members with balance",n_all:"All active members",n_cus_l:"Your message – {name}, {due}, {balance}, {club} fill in for each member",n_next:"Send to next member",n_reset:"Start again",n_tip:"Each tap opens one member’s WhatsApp chat with their own message filled in. Press Send in WhatsApp, come back, and tap again for the next member. Ticked members are done.",n_done:"All sent ✓",n_nophone:"no number",both:"Both clubs",c_main:"Salem Happy",c_aura:"Salem Happy Aura",c_main_f:"Rotary Club of Salem Happy",c_aura_f:"Rotary Club of Salem Happy Aura (satellite – ladies)",club_l:"Club",clubA:"Satellite club name",feeA:"Aura annual fee (₹, blank = same as main)",stmt:"Statement",st_title:"Member statement",imp:"Import Excel",imp_title:"Import from Excel",imp_go:"Import",imp_done:"Imported",imp_bad:"Could not read this file. Save it as .xlsx or .csv with a header row.",imp_lib:"Loading Excel reader…",fee_years:"Fee for each year (₹) – blank uses the annual fee above",st_tip:"Send each member only their own statement – download or copy the image, tap “Send on WhatsApp” and attach it.",st_msg:(s,m,rows,due)=>`Dear ${m.name},\nYour subscription statement from ${s.club}:\n\n${rows}\n\nTotal outstanding: ₹${due}${PAY.en(s,due)}\n\nThank you – Service Above Self.`,req_title:"Payment request",rq_tip:"Download or copy this image, tap “Send on WhatsApp”, and attach it in the member’s chat. They scan the QR with GPay, PhonePe, Paytm or any UPI app – the amount fills in by itself.",no_upi:"Add the club’s UPI ID in Settings first – the QR needs it.",req_msg:(s,m,a,yr,n)=>`Dear ${m.name},\nGreetings from ${s.club}!\n\nKindly pay ₹${a} towards your club subscription for ${yr}${n?" ("+n+")":""}.${PAY.en(s,a)}\nOr scan the attached QR with GPay / PhonePe / Paytm – the amount fills in automatically.\n\nAfter paying, please reply with the screenshot or UTR number and we will send your receipt.${s.tr?"\n\n"+s.tr+", Treasurer":""}`,sigs:"Digital signatures",sig_note:"Upload a clear photo of each signature on white paper. The white background is removed automatically, and the signature prints above the name on every receipt.",upload:"Upload",remove:"Remove",no_sig:"No signature",sig_saved:"Signature saved",sig_bad:"Could not read that image",copy_img:"Copy image",img_copied:"Image copied – paste it in WhatsApp",dl_ok:"Image saved",dl_no:"Download was not completed",rc_tip:"Save or copy the receipt image, then tap “Send on WhatsApp” and attach it in that member’s chat. On a phone you can also long-press the image to share it.",close:"Close",all:"All",paid:"Paid",fee:"Fee",balance:"Balance",status:"Status",actions:"",remind:"Remind",collect_b:"Collect",edit:"Edit",receipt:"Receipt",no_mem:"No members yet. Add them one by one or paste your list with Bulk add.",no_pay:"No payments recorded for this year yet.",inactive:"Inactive",due_now:"Due till now",sure:"Tap again to delete",saved:"Saved",copied:"Copied",copy_fail:"Copy blocked here – select the text and copy",receipt_no:"Receipt no",received_from:"Received from",towards:"Towards",sub_for:"Subscription",thanks:"Thank you for your support.",pay_saved:"Payment saved",bal_line:(p,f,b)=>`Paid ₹${p} of ₹${f} · balance ₹${b}`,
-remind_msg:(s,m,rows,due)=>`Dear ${m.name},\n\nGreetings from ${s.club}!\n\nThis is a gentle reminder about your club subscription:\n\n${rows}\n\nTotal balance to pay: ₹${due}${PAY.en(s,due)}\n\nKindly clear the balance at the earliest. Thank you for your continued support.\n\nWith warm regards,${s.tr?"\n"+s.tr+", Treasurer":""}\n${s.club}\nService Above Self`,
+en:{yr:"Rotary year",collected_of:"Subscription collected this year",fully_paid:"Fully paid",on_track:"On track",behind:"Behind",pending_now:"Pending till now",members:"Members",collect:"Collect",payments:"Payments",settings:"Settings",search:"Search name, phone, member no",search_p:"Search payments",add_member:"+ Add member",edit_member:"Edit member",bulk_add:"Bulk add",copy_csv:"Copy as CSV",record_payment:"Record a payment",member:"Member",amount:"Amount (₹)",date:"Date",mode:"Mode",cash:"Cash",cheque:"Cheque",ref:"Reference / UTR / cheque no",note_l:"Note",save_receipt:"Save & make receipt",all_modes:"All modes",club:"Club name",year_start:"Subscription year starts (1 June)",annual_fee:"Annual subscription per member (₹)",inst:"Instalments per year",treasurer:"Treasurer",pres:"President",sec:"Secretary",tr_phone:"Treasurer phone",save:"Save",set_note:"Each member can have their own fee (honorary, spouse, couple) – set it on the member. Instalments decide how much is “due till now”: the year runs 1 June to 31 May; quarterly means 25% is due from June, 50% from September, and so on.",name:"Name",phone:"WhatsApp number",mno:"Member no / RI ID",cat:"Category",own_fee:"Own annual fee (₹, blank = club fee)",active:"Active member (counts towards collection)",delete:"Delete",cancel:"Cancel",bulk_help:"One member per line: Name, Phone, Member no",add_all:"Add all",copy:"Copy text",send_wa:"Send on WhatsApp",dl_img:"Download image",req:"Request ₹",lay_mod:"Modern",lay_pro:"Professional",t_home:"← Home",t_mem:"members",t_left:"to collect",t_rcpt:"receipts",t_spent:"spent",t_coll:"collected",nav_tag:"Subscription & accounts",logo_h:"Club logo",xl_up:"Upload Excel file",xl_up_m:"Upload Excel file",xl_tpl:"Download template",xl_h_mem:"Upload members from Excel",xl_h_pay:"Upload payments from Excel",xl_h_vch:"Upload vouchers from Excel",upd_btn:"Update now",upd_title:"App updates",upd_chk2:"Update",upd_new:"A new update is ready",upd_chk:"Check for update",upd_ver:"App version",upd_latest:"You have the latest version",nav_reports:"Reports",rp_dl:"Download report",rp_exp:"Expenses & club balance",rp_t:"Collection report",rp_full:"Fully paid",rp_part:"Partly paid",rp_none:"Not paid",rp_target:"Total to collect",rp_got:"Collected",rp_bal:"Still to collect",rp_last:"Last date",rp_spent:"Spent (vouchers)",rp_net:"Club balance (collected − spent)",rp_remind:"Remind",due_l:"Last date to pay (this year)",rem_l:"Next reminder day",ban_rem:(n,d)=>`Reminder day${d?" ("+d+")":""} – ${n} members still have a balance.`,ban_go:"Send reminders now",ban_late:(n)=>`Last date has passed – ${n} members have not paid in full.`,no_last:"not set",asof:"As on",projects:"Projects",v_proj:"Project (optional)",pj_none:"— No project —",pj_help:"Add each club project, then pick it on its vouchers. Every project shows what it cost. Switch on “Show to members” to put a project’s expenses on the members’ page.",pj_add:"+ Add project",pj_show:"Show to members",pj_stmt:"Expense statement",pj_empty:"No projects yet.",pj_n:n=>n+" voucher"+(n===1?"":"s"),share_wa:"Share on WhatsApp",pj_msg:(s,p,rows,tot)=>`${s.club}\nProject expense statement\n\n${p.name}${p.date?" ("+p.date+")":""}\n\n${rows}\n\nTotal spent: ₹${tot}\n\nService Above Self`,pj_hasv:"This project has vouchers – remove them from it first.",nav_members:"Members",nav_collect:"Collect",nav_payments:"Payments",nav_vouchers:"Vouchers",nav_settings:"Settings",col_bal:"Collect balance by UPI",bal_note:"Balance subscription",vouchers:"Vouchers",v_new:"New payment voucher",v_edit:"Edit voucher",v_help:"For money the club pays out – a member’s expense for a club event, project or meeting. Fill the details and the voucher is made with the voucher number, amount in words and signatures.",v_to:"Paid to (member)",v_cat:"Expense head",v_purpose:"Purpose – what the money was spent on",v_mode:"Paid by",v_bill:"Bill / invoice no (made automatically – you can change it)",v_save:"Save & make voucher",v_view:"Voucher",v_none:"No vouchers for this year yet.",v_saved:"Voucher saved",charter:"Charter date",v_msg:(s,v,m)=>`Dear ${m.name},\n${s.club} – Payment Voucher ${v.no}\n\nAmount: ₹${v.amt}\nPurpose: ${v.pur}\nExpense head: ${v.cat}\nPaid by: ${v.mode}${v.ref?" · "+v.ref:""}\nDate: ${v.date}\n\nThe voucher is attached. Thank you for your service – Service Above Self.${s.tr?"\n"+s.tr+", Treasurer":""}`,yr_for:"Which Rotary year is this payment for?",old_h:"Already paid (old bills) – optional",edit_pay:"Edit payment",pays_of:"Payments – tap Edit to correct or delete",extra:(y,p,f,x)=>`${y}: paid ₹${p} but the fee is ₹${f} – ₹${x} extra. Check for a double entry.`,no_upi_msg:"The club UPI ID is not set yet, so messages go without a pay option. Add it in",q_due:"due",q_paid:"Paid",q_send_rem:"Send balance reminder on WhatsApp",tot_bal:"Total balance to collect",all_clear:"All years fully paid",col_upi:a=>`Collect ₹${a} by UPI (QR)`,q_send_st:"Send statement on WhatsApp",st_yr:"Which year",all_yrs:"All years together",notify:"Notify all on WhatsApp",n_type:"Message",n_rem:"Payment reminder",n_st:"Account statement",n_cus:"Custom notice",n_who:"Send to",n_due:"Members with balance",n_all:"All active members",n_cus_l:"Your message – {name}, {due}, {balance}, {club} fill in for each member",n_next:"Send to next member",n_reset:"Start again",n_tip:"Each tap opens one member’s WhatsApp chat with their own message filled in. Press Send in WhatsApp, come back, and tap again for the next member. Ticked members are done.",n_done:"All sent ✓",n_nophone:"no number",both:"Both clubs",c_main:"Salem Happy",c_aura:"Salem Happy Aura",c_main_f:"Rotary Club of Salem Happy",c_aura_f:"Rotary Club of Salem Happy Aura (satellite – ladies)",club_l:"Club",clubA:"Satellite club name",feeA:"Aura annual fee (₹, blank = same as main)",stmt:"Statement",st_title:"Member statement",imp:"Import Excel",imp_title:"Import from Excel",imp_go:"Import",imp_done:"Imported",imp_bad:"Could not read this file. Save it as .xlsx or .csv with a header row.",imp_lib:"Loading Excel reader…",fee_years:"Fee for each year (₹) – blank uses the annual fee above",st_tip:"Send each member only their own statement – download or copy the image, tap “Send on WhatsApp” and attach it.",st_msg:(s,m,rows,due)=>`Dear ${m.name},\nYour subscription statement from ${s.club}:\n\n${rows}\n\nTotal outstanding: ₹${due}${PAY.en(s,due)}\n\nThank you – Service Above Self.`,req_title:"Payment request",rq_tip:"Download or copy this image, tap “Send on WhatsApp”, and attach it in the member’s chat. They scan the QR with GPay, PhonePe, Paytm or any UPI app – the amount fills in by itself.",no_upi:"Add the club’s UPI ID in Settings first – the QR needs it.",req_msg:(s,m,a,yr,n)=>`Dear ${m.name},\nGreetings from ${s.club}!\n\nKindly pay ₹${a} towards your club subscription for ${yr}${n?" ("+n+")":""}.${PAY.en(s,a)}\nOr scan the attached QR with GPay / PhonePe / Paytm – the amount fills in automatically.\n\nAfter paying, please reply with the screenshot or UTR number and we will send your receipt.${s.tr?"\n\n"+s.tr+", Treasurer":""}`,sigs:"Digital signatures",sig_draw:"✍ Draw",sig_draw_t:"Sign here",sig_draw_h:"Sign with your finger (or mouse) inside the box. Tap Clear to start again.",sig_clear:"Clear",sig_empty:"Please sign in the box first",sig_note:"Upload a clear photo of each signature on white paper. The white background is removed automatically, and the signature prints above the name on every receipt.",upload:"Upload",remove:"Remove",no_sig:"No signature",sig_saved:"Signature saved",sig_bad:"Could not read that image",copy_img:"Copy image",img_copied:"Image copied – paste it in WhatsApp",dl_ok:"Image saved",dl_no:"Download was not completed",rc_tip:"Save or copy the receipt image, then tap “Send on WhatsApp” and attach it in that member’s chat. On a phone you can also long-press the image to share it.",close:"Close",all:"All",paid:"Paid",fee:"Fee",balance:"Balance",status:"Status",actions:"",remind:"Remind",collect_b:"Collect",edit:"Edit",receipt:"Receipt",no_mem:"No members yet. Add them one by one or paste your list with Bulk add.",no_pay:"No payments recorded for this year yet.",inactive:"Inactive",due_now:"Due till now",sure:"Tap again to delete",saved:"Saved",copied:"Copied",copy_fail:"Copy blocked here – select the text and copy",receipt_no:"Receipt no",received_from:"Received from",towards:"Towards",sub_for:"Subscription",thanks:"Thank you for your support.",pay_saved:"Payment saved",bal_line:(p,f,b)=>`Paid ₹${p} of ₹${f} · balance ₹${b}`,
+remind_msg:(s,m,rows,due)=>`Dear ${m.name},\n\nGreetings from ${s.club}!\n\nThis is a gentle reminder about your club subscription:\n\n${rows}\n\nTotal balance to pay: ₹${due}${lastD(s)?"\n📅 Last date to pay: "+lastD(s):""}${PAY.en(s,due)}\n\nKindly clear the balance at the earliest. Thank you for your continued support.\n\nWith warm regards,${s.tr?"\n"+s.tr+", Treasurer":""}\n${s.club}\nService Above Self`,
 rc_msg:(s,p,m,b)=>`Dear ${m.name},\n\nThank you for your subscription payment to ${s.club}.\n\nReceipt No: ${p.no}\nDate: ${p.date}\nAmount received: ₹${p.amt} (${p.mode}${p.ref?" · Ref "+p.ref:""})\nTowards: Club subscription ${p.yr}${p.note?" – "+p.note:""}\n\nYour receipt is attached for your records.${b!=="0"?`\n\nBalance for ${p.yr}: ₹${b}${PAY.en(s,b)}`:`\n\nYour subscription for ${p.yr} is now fully paid. Thank you!`}\n\nWith warm regards,${s.tr?"\n"+s.tr+", Treasurer":""}\n${s.club}\nService Above Self`,
 local:"Saved on this device only – open from claude.ai while signed in to share with your officers.",live:"Live – shared with club officers who can open this page",conn:"Connecting…",rofail:"You can view but not edit – ask the owner for edit access."},
-ta:{yr:"ரோட்டரி ஆண்டு",collected_of:"இந்த ஆண்டு வசூலான சந்தா",fully_paid:"முழுமையாக செலுத்தியவர்கள்",on_track:"சரியான நிலையில்",behind:"நிலுவையில்",pending_now:"இதுவரை நிலுவை",members:"உறுப்பினர்கள்",collect:"வசூல்",payments:"வரவுகள்",settings:"அமைப்புகள்",search:"பெயர், கைபேசி, உறுப்பினர் எண் தேடு",search_p:"வரவுகளைத் தேடு",add_member:"+ உறுப்பினர் சேர்",edit_member:"உறுப்பினர் திருத்து",bulk_add:"மொத்தமாக சேர்",copy_csv:"CSV ஆக நகலெடு",record_payment:"கட்டணம் பதிவு செய்",member:"உறுப்பினர்",amount:"தொகை (₹)",date:"தேதி",mode:"செலுத்தும் முறை",cash:"ரொக்கம்",cheque:"காசோலை",ref:"குறிப்பு / UTR / காசோலை எண்",note_l:"குறிப்பு",save_receipt:"சேமித்து ரசீது உருவாக்கு",all_modes:"அனைத்து முறைகள்",club:"சங்கத்தின் பெயர்",year_start:"சந்தா ஆண்டு தொடக்கம் (ஜூன் 1)",annual_fee:"ஒரு உறுப்பினருக்கான ஆண்டுச் சந்தா (₹)",inst:"ஆண்டுக்கு தவணைகள்",treasurer:"பொருளாளர்",pres:"தலைவர்",sec:"செயலாளர்",tr_phone:"பொருளாளர் கைபேசி",save:"சேமி",set_note:"ஒவ்வொரு உறுப்பினருக்கும் தனிக் கட்டணம் வைக்கலாம் (கௌரவ, துணைவர், தம்பதி). தவணைகள் “இதுவரை செலுத்த வேண்டியது” என்பதைத் தீர்மானிக்கும்: ஆண்டு ஜூன் 1 முதல் மே 31 வரை; காலாண்டு என்றால் ஜூனில் 25%, செப்டம்பரில் 50%…",name:"பெயர்",phone:"வாட்ஸ்அப் எண்",mno:"உறுப்பினர் எண் / RI ID",cat:"வகை",own_fee:"தனி ஆண்டுக் கட்டணம் (₹, காலி = சங்கக் கட்டணம்)",active:"செயலில் உள்ள உறுப்பினர்",delete:"நீக்கு",cancel:"ரத்து",bulk_help:"ஒரு வரிக்கு ஒருவர்: பெயர், கைபேசி, உறுப்பினர் எண்",add_all:"அனைத்தையும் சேர்",copy:"உரையை நகலெடு",send_wa:"வாட்ஸ்அப்பில் அனுப்பு",dl_img:"படத்தைப் பதிவிறக்கு",req:"₹ கோரு",nav_members:"உறுப்பினர்",nav_collect:"வசூல்",nav_payments:"வரவு",nav_vouchers:"வவுச்சர்",nav_settings:"அமைப்பு",col_bal:"மீதியை UPI-ல் வசூலி",bal_note:"மீதிச் சந்தா",vouchers:"வவுச்சர்",v_new:"புதிய செலவு வவுச்சர்",v_edit:"வவுச்சர் திருத்து",v_help:"சங்கம் வெளியே கொடுக்கும் பணத்துக்கு – நிகழ்ச்சி, திட்டம், கூட்டத்துக்கு உறுப்பினர் செலவு செய்தது. விவரங்களை நிரப்பினால் வவுச்சர் எண், தொகை எழுத்தில், கையொப்பங்களுடன் வவுச்சர் உருவாகும்.",v_to:"யாருக்கு (உறுப்பினர்)",v_cat:"செலவுத் தலைப்பு",v_purpose:"நோக்கம் – எதற்காக செலவு செய்யப்பட்டது",v_mode:"கொடுத்த முறை",v_bill:"பில் / இன்வாய்ஸ் எண் (தானாக உருவாகும் – மாற்றலாம்)",v_save:"சேமித்து வவுச்சர் உருவாக்கு",v_view:"வவுச்சர்",v_none:"இந்த ஆண்டுக்கு இன்னும் வவுச்சர் இல்லை.",v_saved:"வவுச்சர் சேமிக்கப்பட்டது",charter:"சார்ட்டர் தேதி",v_msg:(s,v,m)=>`அன்புள்ள ${m.name},\n${s.club} – செலவு வவுச்சர் ${v.no}\n\nதொகை: ₹${v.amt}\nநோக்கம்: ${v.pur}\nசெலவுத் தலைப்பு: ${v.cat}\nகொடுத்த முறை: ${v.mode}${v.ref?" · "+v.ref:""}\nதேதி: ${v.date}\n\nவவுச்சர் இணைக்கப்பட்டுள்ளது. உங்கள் சேவைக்கு நன்றி – Service Above Self.${s.tr?"\n"+s.tr+", பொருளாளர்":""}`,yr_for:"இந்தக் கட்டணம் எந்த ரோட்டரி ஆண்டுக்கு?",old_h:"ஏற்கனவே செலுத்தியது (பழைய பில்) – விருப்பம்",edit_pay:"கட்டணம் திருத்து",pays_of:"செலுத்தியவை – திருத்த அல்லது நீக்க “திருத்து” அழுத்தவும்",extra:(y,p,f,x)=>`${y}: கட்டணம் ₹${f}, ஆனால் ₹${p} பதிவாகியுள்ளது – ₹${x} அதிகம். இரட்டைப் பதிவா என்று சரிபார்க்கவும்.`,no_upi_msg:"சங்கத்தின் UPI ID இன்னும் சேர்க்கப்படவில்லை; அதனால் செய்திகளில் பணம் செலுத்தும் வசதி இல்லை. சேர்க்க:",q_due:"நிலுவை",q_paid:"செலுத்தப்பட்டது",q_send_rem:"வாட்ஸ்அப்பில் மீதி நினைவூட்டல் அனுப்பு",tot_bal:"வசூலிக்க வேண்டிய மொத்த மீதி",all_clear:"அனைத்து ஆண்டுகளும் முழுமையாகச் செலுத்தப்பட்டது",col_upi:a=>`₹${a} UPI-ல் வசூலி (QR)`,q_send_st:"வாட்ஸ்அப்பில் அறிக்கை அனுப்பு",st_yr:"எந்த ஆண்டு",all_yrs:"அனைத்து ஆண்டுகளும் சேர்த்து",notify:"அனைவருக்கும் வாட்ஸ்அப் அறிவிப்பு",n_type:"செய்தி",n_rem:"கட்டண நினைவூட்டல்",n_st:"கணக்கு அறிக்கை",n_cus:"தனிச் செய்தி",n_who:"யாருக்கு",n_due:"நிலுவை உள்ளவர்கள்",n_all:"அனைத்து உறுப்பினர்கள்",n_cus_l:"உங்கள் செய்தி – {name}, {due}, {balance}, {club} ஒவ்வொருவருக்கும் தானாக நிரம்பும்",n_next:"அடுத்த உறுப்பினருக்கு அனுப்பு",n_reset:"மீண்டும் தொடங்கு",n_tip:"ஒவ்வொரு முறை அழுத்தும்போதும் ஒரு உறுப்பினரின் வாட்ஸ்அப் சாட் அவருக்கான செய்தியுடன் திறக்கும். வாட்ஸ்அப்பில் Send அழுத்தி, திரும்பி வந்து, அடுத்தவருக்கு மீண்டும் அழுத்துங்கள். டிக் ஆனவர்களுக்கு அனுப்பப்பட்டது.",n_done:"அனைவருக்கும் அனுப்பப்பட்டது ✓",n_nophone:"எண் இல்லை",both:"இரு சங்கங்களும்",c_main:"சேலம் ஹாப்பி",c_aura:"சேலம் ஹாப்பி ஆரா",c_main_f:"Rotary Club of Salem Happy",c_aura_f:"Rotary Club of Salem Happy Aura (துணைச் சங்கம் – மகளிர்)",club_l:"சங்கம்",clubA:"துணைச் சங்கத்தின் பெயர்",feeA:"ஆரா ஆண்டுக் கட்டணம் (₹, காலி = முதன்மைச் சங்கக் கட்டணம்)",stmt:"கணக்கு அறிக்கை",st_title:"உறுப்பினர் கணக்கு அறிக்கை",imp:"Excel இறக்கு",imp_title:"Excel-லிருந்து இறக்கு",imp_go:"இறக்கு",imp_done:"இறக்கப்பட்டது",imp_bad:"இந்தக் கோப்பைப் படிக்க முடியவில்லை. தலைப்பு வரியுடன் .xlsx அல்லது .csv ஆகச் சேமிக்கவும்.",imp_lib:"Excel படிப்பான் ஏற்றப்படுகிறது…",fee_years:"ஒவ்வொரு ஆண்டுக்கான கட்டணம் (₹) – காலி என்றால் மேலே உள்ள ஆண்டுக் கட்டணம்",st_tip:"ஒவ்வொரு உறுப்பினருக்கும் அவருடைய அறிக்கையை மட்டும் அனுப்புங்கள் – படத்தைப் பதிவிறக்கி/நகலெடுத்து “வாட்ஸ்அப்பில் அனுப்பு” அழுத்தி இணைக்கவும்.",st_msg:(s,m,rows,due)=>`அன்புள்ள ${m.name},\n${s.club} சந்தா கணக்கு அறிக்கை:\n\n${rows}\n\nமொத்த நிலுவை: ₹${due}${PAY.ta(s,due)}\n\nநன்றி – Service Above Self.`,req_title:"கட்டணக் கோரிக்கை",rq_tip:"இந்தப் படத்தைப் பதிவிறக்கவும் அல்லது நகலெடுக்கவும், “வாட்ஸ்அப்பில் அனுப்பு” அழுத்தி உறுப்பினரின் சாட்டில் இணைக்கவும். அவர்கள் GPay, PhonePe, Paytm அல்லது எந்த UPI ஆப்பிலும் QR ஸ்கேன் செய்தால் தொகை தானாக வரும்.",no_upi:"முதலில் Settings-ல் சங்கத்தின் UPI ID சேர்க்கவும் – QR-க்கு அது தேவை.",req_msg:(s,m,a,yr,n)=>`அன்புள்ள ${m.name},\n${s.club} சார்பில் வணக்கம்!\n\n${yr} ஆண்டுச் சந்தாவாக ₹${a}${n?" ("+n+")":""} செலுத்துமாறு கேட்டுக்கொள்கிறோம்.${PAY.ta(s,a)}\nஅல்லது இணைக்கப்பட்ட QR-ஐ GPay / PhonePe / Paytm-ல் ஸ்கேன் செய்யுங்கள் – தொகை தானாக வரும்.\n\nசெலுத்திய பின் ஸ்கிரீன்ஷாட் அல்லது UTR எண்ணை அனுப்புங்கள்; உங்கள் ரசீதை அனுப்புகிறோம்.${s.tr?"\n\n"+s.tr+", பொருளாளர்":""}`,sigs:"டிஜிட்டல் கையொப்பங்கள்",sig_note:"வெள்ளைத் தாளில் போட்ட கையொப்பத்தின் தெளிவான படத்தை அப்லோட் செய்யுங்கள். வெள்ளைப் பின்னணி தானாக நீங்கும்; ஒவ்வொரு ரசீதிலும் பெயருக்கு மேலே கையொப்பம் வரும்.",upload:"அப்லோட்",remove:"நீக்கு",no_sig:"கையொப்பம் இல்லை",sig_saved:"கையொப்பம் சேமிக்கப்பட்டது",sig_bad:"இந்தப் படத்தைப் படிக்க முடியவில்லை",copy_img:"படத்தை நகலெடு",img_copied:"படம் நகலெடுக்கப்பட்டது – வாட்ஸ்அப்பில் ஒட்டவும்",dl_ok:"படம் சேமிக்கப்பட்டது",dl_no:"பதிவிறக்கம் முடியவில்லை",rc_tip:"ரசீது படத்தைப் பதிவிறக்கவும் அல்லது நகலெடுக்கவும், பின் “வாட்ஸ்அப்பில் அனுப்பு” அழுத்தி அந்த உறுப்பினரின் சாட்டில் இணைக்கவும். போனில் படத்தை நீண்ட நேரம் அழுத்தியும் பகிரலாம்.",close:"மூடு",all:"அனைவரும்",paid:"செலுத்தியது",fee:"கட்டணம்",balance:"மீதி",status:"நிலை",actions:"",remind:"நினைவூட்டு",collect_b:"வசூல்",edit:"திருத்து",receipt:"ரசீது",no_mem:"இன்னும் உறுப்பினர்கள் இல்லை. ஒவ்வொருவராகச் சேர்க்கவும் அல்லது மொத்தமாக ஒட்டவும்.",no_pay:"இந்த ஆண்டுக்கு இன்னும் வரவு பதிவு இல்லை.",inactive:"செயலில் இல்லை",due_now:"இதுவரை செலுத்த வேண்டியது",sure:"நீக்க மீண்டும் தட்டவும்",saved:"சேமிக்கப்பட்டது",copied:"நகலெடுக்கப்பட்டது",copy_fail:"இங்கு நகல் தடுக்கப்பட்டது – உரையைத் தேர்ந்தெடுத்து நகலெடுக்கவும்",receipt_no:"ரசீது எண்",received_from:"பெற்றது",towards:"எதற்காக",sub_for:"சந்தா",thanks:"உங்கள் ஆதரவுக்கு நன்றி.",pay_saved:"கட்டணம் சேமிக்கப்பட்டது",bal_line:(p,f,b)=>`செலுத்தியது ₹${p} / ₹${f} · மீதி ₹${b}`,
-remind_msg:(s,m,rows,due)=>`அன்புள்ள ${m.name},\n\n${s.club} சார்பில் வணக்கம்!\n\nஉங்கள் சங்கச் சந்தா குறித்த அன்பான நினைவூட்டல்:\n\n${rows}\n\nசெலுத்த வேண்டிய மொத்த மீதி: ₹${due}${PAY.ta(s,due)}\n\nமீதித் தொகையை விரைவில் செலுத்துமாறு கேட்டுக்கொள்கிறோம். உங்கள் தொடர் ஆதரவுக்கு நன்றி.\n\nஅன்புடன்,${s.tr?"\n"+s.tr+", பொருளாளர்":""}\n${s.club}\nService Above Self`,
+ta:{yr:"ரோட்டரி ஆண்டு",collected_of:"இந்த ஆண்டு வசூலான சந்தா",fully_paid:"முழுமையாக செலுத்தியவர்கள்",on_track:"சரியான நிலையில்",behind:"நிலுவையில்",pending_now:"இதுவரை நிலுவை",members:"உறுப்பினர்கள்",collect:"வசூல்",payments:"வரவுகள்",settings:"அமைப்புகள்",search:"பெயர், கைபேசி, உறுப்பினர் எண் தேடு",search_p:"வரவுகளைத் தேடு",add_member:"+ உறுப்பினர் சேர்",edit_member:"உறுப்பினர் திருத்து",bulk_add:"மொத்தமாக சேர்",copy_csv:"CSV ஆக நகலெடு",record_payment:"கட்டணம் பதிவு செய்",member:"உறுப்பினர்",amount:"தொகை (₹)",date:"தேதி",mode:"செலுத்தும் முறை",cash:"ரொக்கம்",cheque:"காசோலை",ref:"குறிப்பு / UTR / காசோலை எண்",note_l:"குறிப்பு",save_receipt:"சேமித்து ரசீது உருவாக்கு",all_modes:"அனைத்து முறைகள்",club:"சங்கத்தின் பெயர்",year_start:"சந்தா ஆண்டு தொடக்கம் (ஜூன் 1)",annual_fee:"ஒரு உறுப்பினருக்கான ஆண்டுச் சந்தா (₹)",inst:"ஆண்டுக்கு தவணைகள்",treasurer:"பொருளாளர்",pres:"தலைவர்",sec:"செயலாளர்",tr_phone:"பொருளாளர் கைபேசி",save:"சேமி",set_note:"ஒவ்வொரு உறுப்பினருக்கும் தனிக் கட்டணம் வைக்கலாம் (கௌரவ, துணைவர், தம்பதி). தவணைகள் “இதுவரை செலுத்த வேண்டியது” என்பதைத் தீர்மானிக்கும்: ஆண்டு ஜூன் 1 முதல் மே 31 வரை; காலாண்டு என்றால் ஜூனில் 25%, செப்டம்பரில் 50%…",name:"பெயர்",phone:"வாட்ஸ்அப் எண்",mno:"உறுப்பினர் எண் / RI ID",cat:"வகை",own_fee:"தனி ஆண்டுக் கட்டணம் (₹, காலி = சங்கக் கட்டணம்)",active:"செயலில் உள்ள உறுப்பினர்",delete:"நீக்கு",cancel:"ரத்து",bulk_help:"ஒரு வரிக்கு ஒருவர்: பெயர், கைபேசி, உறுப்பினர் எண்",add_all:"அனைத்தையும் சேர்",copy:"உரையை நகலெடு",send_wa:"வாட்ஸ்அப்பில் அனுப்பு",dl_img:"படத்தைப் பதிவிறக்கு",req:"₹ கோரு",lay_mod:"மாடர்ன்",lay_pro:"ப்ரொஃபஷனல்",t_home:"← முகப்பு",t_mem:"உறுப்பினர்கள்",t_left:"வசூலிக்க",t_rcpt:"ரசீதுகள்",t_spent:"செலவு",t_coll:"வசூலானது",nav_tag:"சந்தா & கணக்குகள்",logo_h:"சங்க லோகோ",xl_up:"Excel கோப்பு அப்லோட்",xl_up_m:"Excel கோப்பு அப்லோட்",xl_tpl:"மாதிரி Excel பதிவிறக்கு",xl_h_mem:"Excel-லிருந்து உறுப்பினர்கள்",xl_h_pay:"Excel-லிருந்து வரவுகள்",xl_h_vch:"Excel-லிருந்து வவுச்சர்கள்",upd_btn:"இப்போது அப்டேட் செய்",upd_title:"ஆப் அப்டேட்",upd_chk2:"அப்டேட்",upd_new:"புதிய அப்டேட் தயார்",upd_chk:"அப்டேட் உள்ளதா பார்",upd_ver:"ஆப் பதிப்பு",upd_latest:"நீங்கள் சமீபத்திய பதிப்பில் உள்ளீர்கள்",nav_reports:"கணக்கு",rp_dl:"அறிக்கை பதிவிறக்கு",rp_exp:"செலவுகள் & சங்க இருப்பு",rp_t:"வசூல் அறிக்கை",rp_full:"முழுமையாகச் செலுத்தியவர்",rp_part:"பகுதி செலுத்தியவர்",rp_none:"செலுத்தாதவர்",rp_target:"மொத்த வசூல் இலக்கு",rp_got:"வசூலானது",rp_bal:"இன்னும் வசூலிக்க",rp_last:"கடைசி தேதி",rp_spent:"செலவு (வவுச்சர்)",rp_net:"சங்க இருப்பு (வசூல் − செலவு)",rp_remind:"நினைவூட்டு",due_l:"செலுத்த கடைசி தேதி (இந்த ஆண்டு)",rem_l:"அடுத்த நினைவூட்டல் நாள்",ban_rem:(n,d)=>`நினைவூட்டல் நாள்${d?" ("+d+")":""} – ${n} உறுப்பினர்களுக்கு இன்னும் மீதி உள்ளது.`,ban_go:"இப்போதே நினைவூட்டல் அனுப்பு",ban_late:(n)=>`கடைசி தேதி கடந்துவிட்டது – ${n} உறுப்பினர்கள் முழுமையாகச் செலுத்தவில்லை.`,no_last:"அமைக்கவில்லை",asof:"தேதி",projects:"திட்டங்கள்",v_proj:"திட்டம் (விருப்பம்)",pj_none:"— திட்டம் இல்லை —",pj_help:"ஒவ்வொரு சங்கத் திட்டத்தையும் சேர்த்து, அதன் வவுச்சர்களில் தேர்ந்தெடுக்கவும். ஒவ்வொரு திட்டத்தின் செலவும் தெரியும். “உறுப்பினர்களுக்குக் காட்டு” என்பதை இயக்கினால் அந்தத் திட்டச் செலவு உறுப்பினர் பக்கத்தில் வரும்.",pj_add:"+ திட்டம் சேர்",pj_show:"உறுப்பினர்களுக்குக் காட்டு",pj_stmt:"செலவு அறிக்கை",pj_empty:"இன்னும் திட்டங்கள் இல்லை.",pj_n:n=>n+" வவுச்சர்",share_wa:"வாட்ஸ்அப்பில் பகிர்",pj_msg:(s,p,rows,tot)=>`${s.club}\nதிட்டச் செலவு அறிக்கை\n\n${p.name}${p.date?" ("+p.date+")":""}\n\n${rows}\n\nமொத்தச் செலவு: ₹${tot}\n\nService Above Self`,pj_hasv:"இந்தத் திட்டத்தில் வவுச்சர்கள் உள்ளன – முதலில் அவற்றை நீக்கவும்.",nav_members:"உறுப்பினர்",nav_collect:"வசூல்",nav_payments:"வரவு",nav_vouchers:"வவுச்சர்",nav_settings:"அமைப்பு",col_bal:"மீதியை UPI-ல் வசூலி",bal_note:"மீதிச் சந்தா",vouchers:"வவுச்சர்",v_new:"புதிய செலவு வவுச்சர்",v_edit:"வவுச்சர் திருத்து",v_help:"சங்கம் வெளியே கொடுக்கும் பணத்துக்கு – நிகழ்ச்சி, திட்டம், கூட்டத்துக்கு உறுப்பினர் செலவு செய்தது. விவரங்களை நிரப்பினால் வவுச்சர் எண், தொகை எழுத்தில், கையொப்பங்களுடன் வவுச்சர் உருவாகும்.",v_to:"யாருக்கு (உறுப்பினர்)",v_cat:"செலவுத் தலைப்பு",v_purpose:"நோக்கம் – எதற்காக செலவு செய்யப்பட்டது",v_mode:"கொடுத்த முறை",v_bill:"பில் / இன்வாய்ஸ் எண் (தானாக உருவாகும் – மாற்றலாம்)",v_save:"சேமித்து வவுச்சர் உருவாக்கு",v_view:"வவுச்சர்",v_none:"இந்த ஆண்டுக்கு இன்னும் வவுச்சர் இல்லை.",v_saved:"வவுச்சர் சேமிக்கப்பட்டது",charter:"சார்ட்டர் தேதி",v_msg:(s,v,m)=>`அன்புள்ள ${m.name},\n${s.club} – செலவு வவுச்சர் ${v.no}\n\nதொகை: ₹${v.amt}\nநோக்கம்: ${v.pur}\nசெலவுத் தலைப்பு: ${v.cat}\nகொடுத்த முறை: ${v.mode}${v.ref?" · "+v.ref:""}\nதேதி: ${v.date}\n\nவவுச்சர் இணைக்கப்பட்டுள்ளது. உங்கள் சேவைக்கு நன்றி – Service Above Self.${s.tr?"\n"+s.tr+", பொருளாளர்":""}`,yr_for:"இந்தக் கட்டணம் எந்த ரோட்டரி ஆண்டுக்கு?",old_h:"ஏற்கனவே செலுத்தியது (பழைய பில்) – விருப்பம்",edit_pay:"கட்டணம் திருத்து",pays_of:"செலுத்தியவை – திருத்த அல்லது நீக்க “திருத்து” அழுத்தவும்",extra:(y,p,f,x)=>`${y}: கட்டணம் ₹${f}, ஆனால் ₹${p} பதிவாகியுள்ளது – ₹${x} அதிகம். இரட்டைப் பதிவா என்று சரிபார்க்கவும்.`,no_upi_msg:"சங்கத்தின் UPI ID இன்னும் சேர்க்கப்படவில்லை; அதனால் செய்திகளில் பணம் செலுத்தும் வசதி இல்லை. சேர்க்க:",q_due:"நிலுவை",q_paid:"செலுத்தப்பட்டது",q_send_rem:"வாட்ஸ்அப்பில் மீதி நினைவூட்டல் அனுப்பு",tot_bal:"வசூலிக்க வேண்டிய மொத்த மீதி",all_clear:"அனைத்து ஆண்டுகளும் முழுமையாகச் செலுத்தப்பட்டது",col_upi:a=>`₹${a} UPI-ல் வசூலி (QR)`,q_send_st:"வாட்ஸ்அப்பில் அறிக்கை அனுப்பு",st_yr:"எந்த ஆண்டு",all_yrs:"அனைத்து ஆண்டுகளும் சேர்த்து",notify:"அனைவருக்கும் வாட்ஸ்அப் அறிவிப்பு",n_type:"செய்தி",n_rem:"கட்டண நினைவூட்டல்",n_st:"கணக்கு அறிக்கை",n_cus:"தனிச் செய்தி",n_who:"யாருக்கு",n_due:"நிலுவை உள்ளவர்கள்",n_all:"அனைத்து உறுப்பினர்கள்",n_cus_l:"உங்கள் செய்தி – {name}, {due}, {balance}, {club} ஒவ்வொருவருக்கும் தானாக நிரம்பும்",n_next:"அடுத்த உறுப்பினருக்கு அனுப்பு",n_reset:"மீண்டும் தொடங்கு",n_tip:"ஒவ்வொரு முறை அழுத்தும்போதும் ஒரு உறுப்பினரின் வாட்ஸ்அப் சாட் அவருக்கான செய்தியுடன் திறக்கும். வாட்ஸ்அப்பில் Send அழுத்தி, திரும்பி வந்து, அடுத்தவருக்கு மீண்டும் அழுத்துங்கள். டிக் ஆனவர்களுக்கு அனுப்பப்பட்டது.",n_done:"அனைவருக்கும் அனுப்பப்பட்டது ✓",n_nophone:"எண் இல்லை",both:"இரு சங்கங்களும்",c_main:"சேலம் ஹாப்பி",c_aura:"சேலம் ஹாப்பி ஆரா",c_main_f:"Rotary Club of Salem Happy",c_aura_f:"Rotary Club of Salem Happy Aura (துணைச் சங்கம் – மகளிர்)",club_l:"சங்கம்",clubA:"துணைச் சங்கத்தின் பெயர்",feeA:"ஆரா ஆண்டுக் கட்டணம் (₹, காலி = முதன்மைச் சங்கக் கட்டணம்)",stmt:"கணக்கு அறிக்கை",st_title:"உறுப்பினர் கணக்கு அறிக்கை",imp:"Excel இறக்கு",imp_title:"Excel-லிருந்து இறக்கு",imp_go:"இறக்கு",imp_done:"இறக்கப்பட்டது",imp_bad:"இந்தக் கோப்பைப் படிக்க முடியவில்லை. தலைப்பு வரியுடன் .xlsx அல்லது .csv ஆகச் சேமிக்கவும்.",imp_lib:"Excel படிப்பான் ஏற்றப்படுகிறது…",fee_years:"ஒவ்வொரு ஆண்டுக்கான கட்டணம் (₹) – காலி என்றால் மேலே உள்ள ஆண்டுக் கட்டணம்",st_tip:"ஒவ்வொரு உறுப்பினருக்கும் அவருடைய அறிக்கையை மட்டும் அனுப்புங்கள் – படத்தைப் பதிவிறக்கி/நகலெடுத்து “வாட்ஸ்அப்பில் அனுப்பு” அழுத்தி இணைக்கவும்.",st_msg:(s,m,rows,due)=>`அன்புள்ள ${m.name},\n${s.club} சந்தா கணக்கு அறிக்கை:\n\n${rows}\n\nமொத்த நிலுவை: ₹${due}${PAY.ta(s,due)}\n\nநன்றி – Service Above Self.`,req_title:"கட்டணக் கோரிக்கை",rq_tip:"இந்தப் படத்தைப் பதிவிறக்கவும் அல்லது நகலெடுக்கவும், “வாட்ஸ்அப்பில் அனுப்பு” அழுத்தி உறுப்பினரின் சாட்டில் இணைக்கவும். அவர்கள் GPay, PhonePe, Paytm அல்லது எந்த UPI ஆப்பிலும் QR ஸ்கேன் செய்தால் தொகை தானாக வரும்.",no_upi:"முதலில் Settings-ல் சங்கத்தின் UPI ID சேர்க்கவும் – QR-க்கு அது தேவை.",req_msg:(s,m,a,yr,n)=>`அன்புள்ள ${m.name},\n${s.club} சார்பில் வணக்கம்!\n\n${yr} ஆண்டுச் சந்தாவாக ₹${a}${n?" ("+n+")":""} செலுத்துமாறு கேட்டுக்கொள்கிறோம்.${PAY.ta(s,a)}\nஅல்லது இணைக்கப்பட்ட QR-ஐ GPay / PhonePe / Paytm-ல் ஸ்கேன் செய்யுங்கள் – தொகை தானாக வரும்.\n\nசெலுத்திய பின் ஸ்கிரீன்ஷாட் அல்லது UTR எண்ணை அனுப்புங்கள்; உங்கள் ரசீதை அனுப்புகிறோம்.${s.tr?"\n\n"+s.tr+", பொருளாளர்":""}`,sigs:"டிஜிட்டல் கையொப்பங்கள்",sig_draw:"✍ இங்கே கையொப்பமிடு",sig_draw_t:"இங்கே கையொப்பமிடுங்கள்",sig_draw_h:"பெட்டிக்குள் விரலால் (அல்லது மவுஸால்) கையொப்பமிடுங்கள். மீண்டும் தொடங்க “அழி” அழுத்தவும்.",sig_clear:"அழி",sig_empty:"முதலில் பெட்டிக்குள் கையொப்பமிடுங்கள்",sig_note:"வெள்ளைத் தாளில் போட்ட கையொப்பத்தின் தெளிவான படத்தை அப்லோட் செய்யுங்கள். வெள்ளைப் பின்னணி தானாக நீங்கும்; ஒவ்வொரு ரசீதிலும் பெயருக்கு மேலே கையொப்பம் வரும்.",upload:"அப்லோட்",remove:"நீக்கு",no_sig:"கையொப்பம் இல்லை",sig_saved:"கையொப்பம் சேமிக்கப்பட்டது",sig_bad:"இந்தப் படத்தைப் படிக்க முடியவில்லை",copy_img:"படத்தை நகலெடு",img_copied:"படம் நகலெடுக்கப்பட்டது – வாட்ஸ்அப்பில் ஒட்டவும்",dl_ok:"படம் சேமிக்கப்பட்டது",dl_no:"பதிவிறக்கம் முடியவில்லை",rc_tip:"ரசீது படத்தைப் பதிவிறக்கவும் அல்லது நகலெடுக்கவும், பின் “வாட்ஸ்அப்பில் அனுப்பு” அழுத்தி அந்த உறுப்பினரின் சாட்டில் இணைக்கவும். போனில் படத்தை நீண்ட நேரம் அழுத்தியும் பகிரலாம்.",close:"மூடு",all:"அனைவரும்",paid:"செலுத்தியது",fee:"கட்டணம்",balance:"மீதி",status:"நிலை",actions:"",remind:"நினைவூட்டு",collect_b:"வசூல்",edit:"திருத்து",receipt:"ரசீது",no_mem:"இன்னும் உறுப்பினர்கள் இல்லை. ஒவ்வொருவராகச் சேர்க்கவும் அல்லது மொத்தமாக ஒட்டவும்.",no_pay:"இந்த ஆண்டுக்கு இன்னும் வரவு பதிவு இல்லை.",inactive:"செயலில் இல்லை",due_now:"இதுவரை செலுத்த வேண்டியது",sure:"நீக்க மீண்டும் தட்டவும்",saved:"சேமிக்கப்பட்டது",copied:"நகலெடுக்கப்பட்டது",copy_fail:"இங்கு நகல் தடுக்கப்பட்டது – உரையைத் தேர்ந்தெடுத்து நகலெடுக்கவும்",receipt_no:"ரசீது எண்",received_from:"பெற்றது",towards:"எதற்காக",sub_for:"சந்தா",thanks:"உங்கள் ஆதரவுக்கு நன்றி.",pay_saved:"கட்டணம் சேமிக்கப்பட்டது",bal_line:(p,f,b)=>`செலுத்தியது ₹${p} / ₹${f} · மீதி ₹${b}`,
+remind_msg:(s,m,rows,due)=>`அன்புள்ள ${m.name},\n\n${s.club} சார்பில் வணக்கம்!\n\nஉங்கள் சங்கச் சந்தா குறித்த அன்பான நினைவூட்டல்:\n\n${rows}\n\nசெலுத்த வேண்டிய மொத்த மீதி: ₹${due}${lastD(s)?"\n📅 கடைசி தேதி: "+lastD(s):""}${PAY.ta(s,due)}\n\nமீதித் தொகையை விரைவில் செலுத்துமாறு கேட்டுக்கொள்கிறோம். உங்கள் தொடர் ஆதரவுக்கு நன்றி.\n\nஅன்புடன்,${s.tr?"\n"+s.tr+", பொருளாளர்":""}\n${s.club}\nService Above Self`,
 rc_msg:(s,p,m,b)=>`அன்புள்ள ${m.name},\n\n${s.club}-க்கு சந்தா செலுத்தியதற்கு நன்றி.\n\nரசீது எண்: ${p.no}\nதேதி: ${p.date}\nபெற்ற தொகை: ₹${p.amt} (${p.mode}${p.ref?" · குறிப்பு "+p.ref:""})\nஎதற்காக: சங்கச் சந்தா ${p.yr}${p.note?" – "+p.note:""}\n\nஉங்கள் ரசீது இணைக்கப்பட்டுள்ளது.${b!=="0"?`\n\n${p.yr} மீதி: ₹${b}${PAY.ta(s,b)}`:`\n\n${p.yr} சந்தா முழுமையாகச் செலுத்தப்பட்டது. நன்றி!`}\n\nஅன்புடன்,${s.tr?"\n"+s.tr+", பொருளாளர்":""}\n${s.club}\nService Above Self`,
 local:"இந்தச் சாதனத்தில் மட்டும் சேமிக்கப்படுகிறது.",live:"நேரலை – இப்பக்கத்தைத் திறக்கும் நிர்வாகிகளுடன் பகிரப்படுகிறது",conn:"இணைக்கிறது…",rofail:"பார்க்க மட்டும் முடியும் – திருத்த அனுமதி கேட்கவும்."}};
 
@@ -364,14 +474,14 @@ const DEF={club:"Rotary Club of Salem Happy",year:nowY(),fee:30000,inst:1,clubAu
 
 let lang="en";try{lang=localStorage.getItem("rcsh-lang")||"en"}catch(e){}
 const t=k=>(L[lang][k]??L.en[k]??k);
-const S={vouchers:[],members:[],payments:[],settings:{...DEF},year:null,sigs:{}};
+const S={projects:[],vouchers:[],members:[],payments:[],settings:{...DEF},year:null,sigs:{}};
 const sigImg={};
 let cf="all",dl=null,db=null,mode="pending",view="members",filter="all";
 
 /* ---------- storage ---------- */
 const LK="rcsh-data";
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||"{}");S.members=d.members||[];S.payments=d.payments||[];S.settings={...DEF,...(d.settings||{})};S.sigs=d.sigs||{};S.vouchers=d.vouchers||[]}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({vouchers:S.vouchers,members:S.members,payments:S.payments,settings:S.settings,sigs:S.sigs}))}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||"{}");S.members=d.members||[];S.payments=d.payments||[];S.settings={...DEF,...(d.settings||{})};S.sigs=d.sigs||{};S.vouchers=d.vouchers||[];S.projects=d.projects||[]}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({projects:S.projects,vouchers:S.vouchers,members:S.members,payments:S.payments,settings:S.settings,sigs:S.sigs}))}catch(e){}}
 async function put(col,id,obj){
  if(db){await db.doc(col+"/"+id).set(obj);return}
  if(col==="config"){S.settings={...DEF,...obj}}else{const a=S[col],i=a.findIndex(x=>x.id===id),o={id,...obj};i<0?a.push(o):a[i]=o}
@@ -390,8 +500,10 @@ async function boot(){
  try{db=await Promise.race([window.claude?.use?window.claude.use("db"):null,timer])}catch(e){db=null}
  if(!db){mode="local";loadLocal();render();renderSigs();return}
  mode="live";connMsg();
- try{window.claude.use("downloads").then(d=>{dl=d;$("#rcDl").hidden=!d;$("#rqDl").hidden=!d;$("#vcDl").hidden=!d;$("#stDl").hidden=!d}).catch(()=>{})}catch(e){}
+ try{window.claude.use("downloads").then(d=>{dl=d;$("#rcDl").hidden=!d;$("#rqDl").hidden=!d;$("#vcDl").hidden=!d;$("#pjDl").hidden=!d;$("#stDl").hidden=!d}).catch(()=>{})}catch(e){}
  db.collection("members").onSnapshot(s=>{S.members=s.docs.map(d=>({id:d.id,...d.data()}));render()},fail);
+ db.doc("config/app").onSnapshot(s=>{if(!s.exists)return;const v=s.data()||{};if(+v.version>APP_VER){$("#updTxt").textContent="🔄 "+t("upd_new")+" – v"+(+v.version).toFixed(1)+" (now v"+APP_VER.toFixed(1)+")"+(v.notes&&typeof v.notes==="string"?" – "+v.notes:"");$("#updBar").hidden=false}},()=>{});
+ db.collection("projects").onSnapshot(s=>{S.projects=s.docs.map(d=>({id:d.id,...d.data()}));renderVouchers()},fail);
  db.collection("vouchers").onSnapshot(s=>{S.vouchers=s.docs.map(d=>({id:d.id,...d.data()}));renderVouchers()},fail);
  db.collection("payments").onSnapshot(s=>{S.payments=s.docs.map(d=>({id:d.id,...d.data()}));render()},fail);
  db.collection("sigs").onSnapshot(s=>{S.sigs={};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v.img==="string"&&v.img.startsWith("data:image/"))S.sigs[d.id]=v.img});renderSigs()},fail);
@@ -432,9 +544,10 @@ function applyLang(){
  connMsg();
 }
 function render(){
+ if(view==="home")setTimeout(renderTiles,0);
  const y=curY(),R=rows(y),s=S.settings;
  $("#clubName").textContent=cf==="aura"?(s.clubAura||DEF.clubAura):cf==="main"?(s.club||DEF.club):(s.club||DEF.club)+" & Aura";
- $("#offs").textContent=[[t("pres"),s.pres],[t("sec"),s.sec],[t("treasurer"),s.tr]].filter(x=>x[1]).map(x=>x[0]+": "+x[1]).join("  ·  ");
+ $("#offs").innerHTML=[[t("pres"),s.pres,1],[t("sec"),s.sec],[t("treasurer"),s.tr]].filter(x=>x[1]).map(x=>`<span class="off${x[2]?" p":""}"><i>${esc(x[0])}</i><b>${esc(x[1])}</b></span>`).join("");
  $("#yrLab").textContent=t("yr")+" "+yrLabel(y);
  const ys=new Set([+s.year,...S.payments.map(p=>+p.yr)].filter(Boolean));
  $("#yearSel").innerHTML=[...ys].sort((a,b)=>b-a).map(v=>`<option value="${v}"${v===y?" selected":""}>${yrLabel(v)}</option>`).join("");
@@ -445,7 +558,7 @@ function render(){
  $("#kTrack").textContent=R.filter(r=>r.st==="track").length;
  $("#kBehind").textContent=R.filter(r=>r.st==="behind").length;
  $("#kPend").textContent="₹"+inr(R.reduce((a,r)=>a+r.dueBal,0));
- renderMembers();renderPayForm();renderPays();renderVouchers();connMsg();
+ renderMembers();renderPayForm();renderPays();renderVouchers();renderReports();connMsg();
 }
 function waLink(phone,msg){let p=String(phone||"").replace(/\D/g,"");if(p.length===10)p="91"+p;return "https://wa.me/"+p+"?text="+encodeURIComponent(msg)}
 function renderMembers(){
@@ -493,11 +606,13 @@ function renderPays(){
  $("#payList").innerHTML=`<div class="row" style="gap:18px"><b style="font-size:22px">₹${inr(sum)}</b>${Object.entries(bm).map(([k,v])=>`<span class="sub">${esc(k)} ₹${inr(v)}</span>`).join("")}</div>
  <table class="stack"><thead><tr><th>${esc(t("receipt_no"))}</th><th>${esc(t("date"))}</th><th>${esc(t("member"))}</th><th>${esc(t("mode"))}</th><th style="text-align:end">${esc(t("amount"))}</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td>${esc(x.p.no)}</td><td>${esc(x.p.date)}</td><td><div class="mname">${esc(x.m.name)}</div><div class="sub">${esc(x.p.note||"")}</div></td><td>${esc(x.p.mode)}${x.p.ref?`<div class="sub">${esc(x.p.ref)}</div>`:""}</td><td class="n"><b>₹${inr(x.p.amt)}</b></td><td><div class="acts"><button type="button" data-edp="${esc(x.p.id)}">${esc(t("edit"))}</button><button type="button" data-rc="${esc(x.p.id)}">${esc(t("receipt"))}</button><button type="button" data-delp="${esc(x.p.id)}" style="color:var(--bad)">${esc(t("delete"))}</button>${x.m.phone?`<a class="wa" target="_blank" rel="noopener" href="${esc(waLink(x.m.phone,rcText(x.p,x.m)))}">${esc(t("send_wa"))}</a>`:""}</div></td></tr>`).join("")}</tbody></table>`;
 }
-function fillSettings(){const s=S.settings;$("#sClub").value=s.club||"";$("#sClubA").value=s.clubAura||"";$("#sCid").value=s.clubId||"";$("#sZone").value=s.zone||"";$("#sCharter").value=s.charter||"";$("#sFeeA").value=s.feeAura??"";$("#sYear").value=s.year;$("#sFee").value=s.fee;$("#sInst").value=String(s.inst);$("#sUpi").value=s.upi||"";$("#sTr").value=s.tr||"";$("#sTrPh").value=s.trph||"";$("#sPres").value=s.pres||"";$("#sSec").value=s.sec||"";renderFeeYears()}
+function fillSettings(){const s=S.settings;$("#sDue").value=(s.dues||{})[s.year]||"";$("#sRem").value=s.remDay||"";$("#sClub").value=s.club||"";$("#sClubA").value=s.clubAura||"";$("#sCid").value=s.clubId||"";$("#sZone").value=s.zone||"";$("#sCharter").value=s.charter||"";$("#sFeeA").value=s.feeAura??"";$("#sYear").value=s.year;$("#sFee").value=s.fee;$("#sInst").value=String(s.inst);$("#sUpi").value=s.upi||"";$("#sTr").value=s.tr||"";$("#sTrPh").value=s.trph||"";$("#sPres").value=s.pres||"";$("#sSec").value=s.sec||"";renderFeeYears()}
 
 /* ---------- views ---------- */
 function show(v){
- if(!["members","collect","payments","vouchers","settings"].includes(v))v="members";view=v;
+ const V=["members","collect","payments","vouchers","reports","settings"];if(lay==="modern"){if(!V.includes(v))v="home"}else if(!V.includes(v))v="members";view=v;
+ if(v==="home")renderTiles();
+ document.body.classList.toggle("in-sec",v!=="home");
  $$("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
  $$("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
 }
@@ -705,14 +820,18 @@ function planImport(aoa){
  });
  return{mem,pay,nNew,nUpd,tot,yc:yc.map(c=>c[1])};
 }
-$("#impBtn").addEventListener("click",()=>{$("#impFile").value="";$("#impFile").click()});
+let impMode="mem";
+document.addEventListener("click",e=>{const u=e.target.closest("[data-xl]"),tp=e.target.closest("[data-xt]");
+ if(u){impMode=u.dataset.xl;$("#impFile").value="";$("#impFile").click()}
+ if(tp)xlTemplate(tp.dataset.xt)});
 $("#impFile").addEventListener("change",async e=>{
- const f=e.target.files[0];if(!f)return;impPlan=null;$("#impSum").textContent="";$("#impMsg").textContent="";open("#dImp");$("#impGo").disabled=true;
+ const f=e.target.files[0];if(!f)return;impPlan=null;$("#impSum").textContent="";$("#dImp h3").textContent={mem:t("xl_h_mem"),pay:t("xl_h_pay"),vch:t("xl_h_vch")}[impMode];$("#impMsg").textContent="";open("#dImp");$("#impGo").disabled=true;
  try{
   let aoa;
   if(/\.csv$/i.test(f.name))aoa=parseCSV(await f.text());
   else{$("#impSum").textContent=t("imp_lib");const X=await loadXLSX();const wb=X.read(await f.arrayBuffer(),{type:"array"});aoa=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""})}
-  impPlan=planImport(aoa);
+  if(impMode!=="mem"){impPlan=(impMode==="pay"?planPay:planVch)(aoa);$("#impSum").innerHTML=impPlan.lines.map(()=>`<p style="margin:6px 0"></p>`).join("");[...$("#impSum").children].forEach((p,i)=>p.textContent=impPlan.lines[i]);$("#impGo").disabled=!impPlan.all.length;return}
+  impPlan=planImport(aoa);impPlan.all=[...impPlan.mem.map(m=>["members",...m]),...impPlan.pay.map(p=>["payments",...p])];
   const lines=[`${impPlan.mem.length} members – ${impPlan.nNew} new, ${impPlan.nUpd} already in the list (will be updated)`,...Object.entries(impPlan.tot).map(([y,a])=>`${yrLabel(y)}: ${impPlan.pay.filter(p=>+p[1].yr===+y).length} payments, ₹${inr(a)}`)];
   if(!impPlan.yc.length)lines.push("No year columns found (e.g. “2025-26”) – only member details will be imported.");
   $("#impSum").innerHTML=lines.map(l=>`<p style="margin:6px 0"></p>`).join("");[...$("#impSum").children].forEach((p,i)=>p.textContent=lines[i]);
@@ -720,7 +839,7 @@ $("#impFile").addEventListener("change",async e=>{
  }catch(err){$("#impSum").textContent=t("imp_bad")}
 });
 $("#impGo").addEventListener("click",async()=>{
- if(!impPlan)return;$("#impGo").disabled=true;let i=0;const all=[...impPlan.mem.map(m=>["members",...m]),...impPlan.pay.map(p=>["payments",...p])];
+ if(!impPlan)return;$("#impGo").disabled=true;let i=0;const all=impPlan.all;
  try{for(const [col,id,o] of all){await put(col,id,o);i++;if(i%10===0)$("#impMsg").textContent=i+" / "+all.length}$("#impMsg").textContent=t("imp_done")+" ✓ "+all.length;setTimeout(()=>close("#dImp"),1200);renderFeeYears()}catch(err){fail(err);$("#impGo").disabled=false}
 });
 
@@ -755,6 +874,172 @@ $("#edpForm").addEventListener("submit",async e=>{e.preventDefault();
  if(!(o.amt>0))return;try{await put("payments",edpId,o);close("#dEdP")}catch(err){fail(err)}});
 $("#edpDel").addEventListener("click",e=>twoStep(e.currentTarget,async()=>{try{await del("payments",edpId);close("#dEdP")}catch(err){fail(err)}}));
 
+/* excel: payments & vouchers */
+const XT={mem:["Member ID","Name","Mobile","Club","2025-26","2026-27"],
+ pay:["Member ID","Name","Mobile","Amount","Date","Rotary year","Mode","Reference","Note"],
+ vch:["Member ID","Name","Amount","Date","Purpose","Expense head","Project","Mode","Reference","Bill no","Rotary year"]};
+const XS={mem:["1001","Rtn. Kumar","9876543210","Salem Happy","30000","15000"],
+ pay:["1001","Rtn. Kumar","9876543210","15000","15-12-2026","2026-27","UPI","UTR123456","First half"],
+ vch:["1001","Rtn. Kumar","4500","14-12-2026","Refreshments","Service project","Blood donation camp","Cash","","","2026-27"]};
+async function xlTemplate(k){
+ try{const X=await loadXLSX();const ws=X.utils.aoa_to_sheet([XT[k],XS[k]]);ws["!cols"]=XT[k].map(h=>({wch:Math.max(12,h.length+4)}));const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"Sheet1");
+  const buf=X.write(wb,{type:"array",bookType:"xlsx"}),blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  if(!dl)throw 0;await dl.save({filename:{mem:"Members",pay:"Payments",vch:"Vouchers"}[k]+"-template.xlsx",data:blob})}
+ catch(e){copyText(XT[k].join(",")+"\n"+XS[k].join(","),$("#vMsg"))}
+}
+function xDate(v){if(v===""||v==null)return"";if(typeof v==="number"){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")}
+ const t_=String(v).trim();let m=t_.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");
+ m=t_.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);if(m){const y=m[3].length===2?"20"+m[3]:m[3];return y+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0")}return""}
+function xYear(v,date){const m=String(v??"").match(/(20\d\d)/);if(m)return+m[1];if(date){const[a,b]=date.split("-");return +b>=6?+a:+a-1}return+S.settings.year}
+function xMode(v){const t_=String(v||"").toLowerCase();return/cash/.test(t_)?"Cash":/cheq|chq/.test(t_)?"Cheque":/bank|neft|imps|rtgs/.test(t_)?"Bank":/open/.test(t_)?"Opening":"UPI"}
+function xCols(aoa){aoa=aoa.filter(r=>r&&r.some(c=>String(c??"").trim()!==""));if(aoa.length<2)throw new Error("empty");const H=aoa[0].map(h=>String(h??"").trim().toLowerCase());const fi=re=>H.findIndex(h=>re.test(h));return{rows:aoa.slice(1),fi}}
+function xMember(r,c){const no=c.no>=0?String(r[c.no]??"").trim().toLowerCase():"",ph=c.ph>=0?normPh(r[c.ph]):"",nm=c.nm>=0?String(r[c.nm]??"").trim().toLowerCase():"";
+ return S.members.find(m=>no&&String(m.no||"").trim().toLowerCase()===no)||S.members.find(m=>ph&&normPh(m.phone)===ph)||S.members.find(m=>nm&&String(m.name).trim().toLowerCase()===nm)}
+const hsh=s_=>{let h=5381;for(const ch of String(s_))h=((h<<5)+h+ch.charCodeAt(0))|0;return(h>>>0).toString(36)};
+function planPay(aoa){
+ const{rows,fi}=xCols(aoa),c={no:fi(/(member|club|ri)\s*(id|no)|^id$|எண்/),nm:fi(/name|பெயர்/),ph:fi(/mobile|phone|whats/),amt:fi(/amount|amt|தொகை|paid/),dt:fi(/date|தேதி/),yr:fi(/year|ஆண்டு/),md:fi(/mode|முறை/),rf:fi(/ref|utr|cheque no/),nt:fi(/note|குறிப்பு/)};
+ if(c.amt<0)throw new Error("amt");
+ const cnt={},all=[],miss=[];let tot=0;
+ rows.forEach(r=>{const m=xMember(r,c),a=num(r[c.amt]);if(!(a>0))return;if(!m){miss.push(String(r[c.nm]??r[c.no]??"?"));return}
+  const date=c.dt>=0?xDate(r[c.dt]):today(),y=xYear(c.yr>=0?r[c.yr]:"",date),mode=xMode(c.md>=0?r[c.md]:""),ref=c.rf>=0?String(r[c.rf]??"").trim():"";
+  const pre=(isAura(m)?"RCSHA/":"RCSH/")+yrLabel(y)+"/";if(cnt[pre]==null)cnt[pre]=S.payments.filter(p=>String(p.no||"").startsWith(pre)).reduce((x,p)=>Math.max(x,parseInt(String(p.no).slice(pre.length))||0),0);
+  const id="xp-"+hsh(m.id+"|"+date+"|"+a+"|"+ref+"|"+y);if(S.payments.some(p=>p.id===id))return;
+  cnt[pre]++;tot+=a;all.push(["payments",id,{mid:m.id,mname:m.name,amt:a,date,yr:y,mode,ref,note:c.nt>=0?String(r[c.nt]??"").trim():"",no:mode==="Opening"?"Old bill":pre+String(cnt[pre]).padStart(3,"0"),at:new Date().toISOString()}])});
+ const lines=[`${all.length} payments · ₹${inr(tot)} will be added (receipt numbers made automatically).`];
+ if(miss.length)lines.push(`Not matched to any member (skipped): ${miss.slice(0,8).join(", ")}${miss.length>8?" …":""}`);
+ if(!all.length&&!miss.length)lines.push("Nothing new to add – these payments are already in the app.");
+ return{all,lines};
+}
+function planVch(aoa){
+ const{rows,fi}=xCols(aoa),c={no:fi(/(member|club|ri)\s*(id|no)|^id$|எண்/),nm:fi(/name|பெயர்/),ph:fi(/mobile|phone/),amt:fi(/amount|amt|தொகை/),dt:fi(/date|தேதி/),pu:fi(/purpose|நோக்கம்|description/),ct:fi(/head|category|தலைப்பு/),pj:fi(/project|திட்டம்/),md:fi(/mode|முறை/),rf:fi(/ref|utr/),bl:fi(/bill|invoice/),yr:fi(/year|ஆண்டு/)};
+ if(c.amt<0)throw new Error("amt");
+ const all=[],miss=[],newP={},pNames={},vc={},bc={};let tot=0;
+ const projId=name=>{const n=String(name||"").trim();if(!n)return"";const ex=S.projects.find(p=>p.name.trim().toLowerCase()===n.toLowerCase());if(ex)return ex.id;const k=n.toLowerCase();if(!newP[k]){newP[k]="pj-"+hsh(k);pNames[k]=n;all.push(["projects",newP[k],{name:n,date:"",visible:false,at:new Date().toISOString()}])}return newP[k]};
+ rows.forEach(r=>{const m=xMember(r,c),a=num(r[c.amt]);if(!(a>0))return;if(!m){miss.push(String(r[c.nm]??r[c.no]??"?"));return}
+  const date=c.dt>=0?xDate(r[c.dt])||today():today(),y=xYear(c.yr>=0?r[c.yr]:"",date),pur=c.pu>=0?String(r[c.pu]??"").trim():"",ref=c.rf>=0?String(r[c.rf]??"").trim():"";
+  const id="xv-"+hsh(m.id+"|"+date+"|"+a+"|"+pur+"|"+ref);if(S.vouchers.some(v=>v.id===id))return;
+  const pre=(isAura(m)?"VCHA/":"VCH/")+yrLabel(y)+"/";if(vc[pre]==null)vc[pre]=S.vouchers.filter(v=>String(v.no||"").startsWith(pre)).reduce((x,v)=>Math.max(x,parseInt(String(v.no).slice(pre.length))||0),0);vc[pre]++;
+  let bill=c.bl>=0?String(r[c.bl]??"").trim():"";if(!bill){const bp=(isAura(m)?"INVA/":"INV/")+yrLabel(y)+"/";if(bc[bp]==null)bc[bp]=S.vouchers.filter(v=>String(v.bill||"").startsWith(bp)).reduce((x,v)=>Math.max(x,parseInt(String(v.bill).slice(bp.length))||0),0);bc[bp]++;bill=bp+String(bc[bp]).padStart(3,"0")}
+  tot+=a;all.push(["vouchers",id,{mid:m.id,mname:m.name,mno:m.no||"",club:isAura(m)?"aura":"main",amt:a,date,yr:y,cat:c.ct>=0&&String(r[c.ct]??"").trim()?String(r[c.ct]).trim():"Other",proj:c.pj>=0?projId(r[c.pj]):"",pur,mode:xMode(c.md>=0?r[c.md]:"Cash")==="Opening"?"Cash":xMode(c.md>=0?r[c.md]:"Cash"),ref,bill,no:pre+String(vc[pre]).padStart(3,"0"),at:new Date().toISOString()}])});
+ const nv=all.filter(x=>x[0]==="vouchers").length,np=Object.keys(newP).length;
+ const lines=[`${nv} vouchers · ₹${inr(tot)} will be added (voucher and bill numbers made automatically).`];
+ if(np)lines.push(`${np} new project(s) will be created: ${Object.values(pNames).join(", ")}`);
+ if(miss.length)lines.push(`Not matched to any member (skipped): ${miss.slice(0,8).join(", ")}${miss.length>8?" …":""}`);
+ if(!nv&&!miss.length)lines.push("Nothing new to add – these vouchers are already in the app.");
+ return{all,lines};
+}
+
+/* reports */
+function repData(){
+ const y=curY(),R=rows(y),g={full:[],part:[],none:[]};
+ R.forEach(r=>{(r.paid>=r.fee?g.full:r.paid>0?g.part:g.none).push(r)});
+ g.part.sort((a,b)=>b.bal-a.bal);g.none.sort((a,b)=>String(a.m.name).localeCompare(b.m.name));g.full.sort((a,b)=>String(a.m.name).localeCompare(b.m.name));
+ const target=R.reduce((a,r)=>a+r.fee,0),got=R.reduce((a,r)=>a+r.paid,0),bal=R.reduce((a,r)=>a+r.bal,0);
+ const vs=S.vouchers.filter(v=>+v.yr===y&&(cf==="all"||(cf==="aura")===(v.club==="aura"))),spent=vs.reduce((a,v)=>a+(+v.amt||0),0);
+ const byP={};vs.forEach(v=>{const k=pjName(v.proj)||v.cat||"Other";byP[k]=(byP[k]||0)+(+v.amt||0)});
+ return{y,R,g,target,got,bal,spent,byP,last:lastD({...S.settings,year:y})}
+}
+const COL={full:"#1d7a46",part:"#f7a81b",none:"#c0283a"};
+function donut(g,pct){
+ const tot=g.full.length+g.part.length+g.none.length||1,r=70,C=2*Math.PI*r;let off=0;
+ const seg=["full","part","none"].map(k=>{const f=g[k].length/tot,d=`<circle r="${r}" cx="90" cy="90" fill="none" stroke="${COL[k]}" stroke-width="26" stroke-dasharray="${(f*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off*C).toFixed(2)}" transform="rotate(-90 90 90)"/>`;off+=f;return f?d:""}).join("");
+ return `<svg viewBox="0 0 180 180" style="width:min(220px,100%);display:block;margin:10px auto 0"><circle r="${r}" cx="90" cy="90" fill="none" stroke="var(--line)" stroke-width="26"/>${seg}<text x="90" y="88" text-anchor="middle" font-size="28" font-weight="800" fill="currentColor">${pct}%</text><text x="90" y="110" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${esc(t("rp_got"))}</text></svg>
+ <div class="lg">${["full","part","none"].map(k=>`<span><i style="background:${COL[k]}"></i>${esc(t("rp_"+k))} · ${g[k].length}</span>`).join("")}</div>`;
+}
+function renderReports(){
+ if(!$("#rpK"))return;const d=repData(),pct=d.target?Math.round(d.got/d.target*100):0,sf=S.settings;
+ $("#rpTitle").textContent=t("rp_t")+" "+yrLabel(d.y);$("#rpSub").textContent=$("#clubName").textContent;
+ $("#rpDonut").innerHTML=donut(d.g,pct);
+ $("#rpK").innerHTML=[[t("rp_target"),"₹"+inr(d.target)],[t("rp_got"),"₹"+inr(d.got),"var(--ok)"],[t("rp_bal"),"₹"+inr(d.bal),"var(--bad)"],[t("rp_last"),d.last||t("no_last")]].map(k=>`<div><span>${esc(k[0])}</span><b style="${k[2]?"color:"+k[2]:""}">${esc(k[1])}</b></div>`).join("");
+ const it=(r,k)=>`<div class="rp-it"><span><b style="font-weight:600">${esc(r.m.name)}</b><br><span class="sub">${k==="full"?"₹"+inr(r.paid):k==="part"?esc(t("paid"))+" ₹"+inr(r.paid)+" · "+esc(t("balance"))+" ₹"+inr(r.bal):"₹"+inr(r.bal)}</span></span>${k!=="full"?`<button type="button" data-q="${esc(r.m.id)}" style="min-height:36px;font-size:13px;padding:0 10px">${esc(t("rp_remind"))}</button>`:""}</div>`;
+ $("#rpLists").innerHTML=["none","part","full"].map(k=>`<section><h3><span style="color:${COL[k]}">${esc(t("rp_"+k))}</span><span>${d.g[k].length}</span></h3>${d.g[k].map(r=>it(r,k)).join("")||'<p class="note">—</p>'}</section>`).join("");
+ $("#rpExp").innerHTML=Object.entries(d.byP).sort((a,b)=>b[1]-a[1]).map(([k,a])=>`<div class="rp-it"><span>${esc(k)}</span><b>₹${inr(a)}</b></div>`).join("")+`<div class="rp-it"><b>${esc(t("rp_spent"))}</b><b>₹${inr(d.spent)}</b></div><div class="rp-it" style="font-size:18px"><b>${esc(t("rp_net"))}</b><b style="color:${d.got-d.spent>=0?"var(--ok)":"var(--bad)"}">₹${inr(d.got-d.spent)}</b></div>`;
+ // reminder banner
+ const owe=d.g.part.length+d.g.none.length,td=today(),due=(sf.dues||{})[d.y],rd=sf.remDay;let ban="";
+ if(owe&&due&&td>due)ban=t("ban_late")(owe);else if(owe&&rd&&td>=rd)ban=t("ban_rem")(owe,rd.split("-").reverse().join("-"));
+ const bh=ban?`<div class="ban"><span>🔔 ${esc(ban)}</span><button type="button" class="pri" data-ban>${esc(t("ban_go"))}</button></div>`:"";
+ $("#remBan").innerHTML=bh;const mb=$("#memBan");if(mb)mb.innerHTML=bh;
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-ban]")){location.hash="members";show("members");$("#nWho").value="due";$("#nType").value="rem";yrOpts($("#nYr"));nSent=new Set();renderNot();open("#dNot")}});
+$("#rpLists").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b){qId=b.dataset.q;location.hash="members";show("members");renderMembers();scrollTo({top:0,behavior:"smooth"})}});
+$("#rpCsv").addEventListener("click",()=>{const d=repData(),q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+ const txt=["Status,Name,Member no,Phone,Fee,Paid,Balance",...["full","part","none"].flatMap(k=>d.g[k].map(r=>[t("rp_"+k),r.m.name,r.m.no,r.m.phone,r.fee,r.paid,r.bal].map(q).join(",")))].join("\n");copyText(txt,$("#rpMsg"))});
+$("#rpImg").addEventListener("click",async()=>{
+ const d=repData(),W=1000,F="'Open Sans',system-ui,sans-serif",B="#17458f",G="#f7a81b",K="#13203a",M="#5b6880";
+ const n=d.g.none.length+d.g.part.length+d.g.full.length,H=1000+n*38+Object.keys(d.byP).length*36+300,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const txt=(s_,X,Y,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s_,X,Y)};
+ try{await document.fonts.load("800 44px 'Open Sans'")}catch(e){}
+ x.fillStyle="#fff";x.fillRect(0,0,W,H);x.strokeStyle=B;x.lineWidth=6;x.strokeRect(18,18,W-36,H-36);
+ x.fillStyle=B;x.fillRect(30,30,W-60,190);txt($("#clubName").textContent,W/2,100,"800 38px "+F,"#fff","center");txt("Collection Report "+yrLabel(d.y),W/2,148,"700 30px "+F,G,"center");
+ const nw=new Date();txt("As on "+String(nw.getDate()).padStart(2,"0")+"-"+String(nw.getMonth()+1).padStart(2,"0")+"-"+nw.getFullYear()+(d.last?"  ·  Last date "+d.last:""),W/2,192,"400 22px "+F,"#c9d6ee","center");
+ // donut
+ const cx=220,cy=430,r=130,tot=n||1;let a0=-Math.PI/2;["full","part","none"].forEach(k=>{const f=d.g[k].length/tot;if(!f)return;x.beginPath();x.strokeStyle=COL[k];x.lineWidth=60;x.arc(cx,cy,r,a0,a0+f*2*Math.PI);x.stroke();a0+=f*2*Math.PI});
+ if(!n){x.beginPath();x.strokeStyle="#e2e7f0";x.lineWidth=60;x.arc(cx,cy,r,0,2*Math.PI);x.stroke()}
+ txt((d.target?Math.round(d.got/d.target*100):0)+"%",cx,cy+10,"800 46px "+F,K,"center");txt("collected",cx,cy+44,"400 20px "+F,M,"center");
+ [["Total to collect",d.target,K],["Collected",d.got,"#1d7a46"],["Still to collect",d.bal,"#c0283a"]].forEach((k,i)=>{txt(k[0],440,320+i*90,"400 22px "+F,M);txt("₹ "+inr(k[1]),440,360+i*90,"800 36px "+F,k[2])});
+ let y=640;["full","part","none"].forEach((k,i)=>{x.fillStyle=COL[k];x.fillRect(70+i*290,y-18,18,18);txt(["Fully paid","Partly paid","Not paid"][i]+" · "+d.g[k].length,96+i*290,y-2,"700 22px "+F,K)});
+ y+=60;[["none","Not paid"],["part","Partly paid"],["full","Fully paid"]].forEach(([k,lab])=>{if(!d.g[k].length)return;txt(lab,70,y,"800 26px "+F,COL[k]);y+=14;x.fillStyle=COL[k];x.fillRect(70,y,W-140,3);y+=34;
+  d.g[k].forEach(r=>{txt(r.m.name+(r.m.no?"  ("+r.m.no+")":""),70,y,"400 22px "+F,K);txt(k==="full"?"₹ "+inr(r.paid):k==="part"?"paid ₹"+inr(r.paid)+" · bal ₹"+inr(r.bal):"bal ₹"+inr(r.bal),W-70,y,"600 22px "+F,k==="full"?K:"#c0283a","right");y+=38});y+=20});
+ txt("Expenses",70,y,"800 26px "+F,B);y+=14;x.fillStyle=B;x.fillRect(70,y,W-140,3);y+=34;
+ Object.entries(d.byP).forEach(([k,a])=>{txt(k,70,y,"400 22px "+F,K);txt("₹ "+inr(a),W-70,y,"600 22px "+F,K,"right");y+=36});
+ txt("Total spent",70,y,"700 22px "+F,K);txt("₹ "+inr(d.spent),W-70,y,"700 22px "+F,K,"right");y+=44;
+ txt("Club balance (collected − spent)",70,y,"800 24px "+F,K);txt("₹ "+inr(d.got-d.spent),W-70,y,"800 26px "+F,d.got-d.spent>=0?"#1d7a46":"#c0283a","right");
+ x.fillStyle=G;x.fillRect(30,H-80,W-60,50);txt("Service Above Self",W/2,H-46,"700 24px "+F,K,"center");
+ c.toBlob(async b=>{if(!dl){flash($("#rpMsg"),t("dl_no"));return}try{await dl.save({filename:"Collection-Report-"+yrLabel(d.y)+".png",data:b});flash($("#rpMsg"),t("dl_ok"))}catch(e){flash($("#rpMsg"),t("dl_no"))}},"image/png");
+});
+
+/* projects */
+const pjName=id=>{const p=S.projects.find(x=>x.id===id);return p?p.name:""};
+const pjVs=id=>S.vouchers.filter(v=>v.proj===id).sort((a,b)=>String(a.date).localeCompare(b.date)||String(a.no).localeCompare(b.no));
+function renderProjects(){
+ const box=$("#pjList");
+ if(!S.projects.length){box.innerHTML=`<p class="note">${esc(t("pj_empty"))}</p>`;return}
+ const ps=[...S.projects].sort((a,b)=>String(b.date).localeCompare(a.date));
+ box.innerHTML=ps.map(p=>{const vs=pjVs(p.id),tot=vs.reduce((a,v)=>a+(+v.amt||0),0);return `<div class="pj"><div><div class="mname" style="font-size:17px">${esc(p.name)}</div><div class="sub">${esc([p.date?dmy(p.date):"",t("pj_n")(vs.length)].filter(Boolean).join(" · "))}</div>
+  <label class="sw" style="margin-top:6px"><input type="checkbox" data-pvis="${esc(p.id)}"${p.visible?" checked":""}><span>${esc(t("pj_show"))}</span></label></div>
+  <div style="text-align:end"><b class="tot">₹${inr(tot)}</b><div class="acts" style="justify-content:flex-end;margin-top:6px"><button type="button" class="pri" data-pst="${esc(p.id)}">${esc(t("pj_stmt"))}</button><button type="button" data-pdel="${esc(p.id)}" style="color:var(--bad)">${esc(t("delete"))}</button></div></div></div>`}).join("");
+}
+$("#pjForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("#pjName").value.trim();if(!name)return;
+ try{await put("projects",uid(),{name,date:$("#pjDate").value||today(),visible:false,at:new Date().toISOString()});$("#pjName").value="";$("#pjDate").value=""}catch(err){fail(err)}});
+$("#pjList").addEventListener("click",async e=>{
+ const st=e.target.closest("[data-pst]"),dl_=e.target.closest("[data-pdel]");
+ if(st)showProject(st.dataset.pst);
+ if(dl_){const id=dl_.dataset.pdel;if(pjVs(id).length){flash($("#vMsg"),t("pj_hasv"));dl_.textContent=t("pj_hasv");setTimeout(()=>{if(dl_.isConnected)dl_.textContent=t("delete")},3000);return}
+  if(dl_.dataset.arm){del("projects",id).catch(fail)}else{dl_.dataset.arm=1;dl_.textContent=t("sure");setTimeout(()=>{if(dl_.isConnected){delete dl_.dataset.arm;dl_.textContent=t("delete")}},4000)}}
+});
+$("#pjList").addEventListener("change",async e=>{const c=e.target.closest("[data-pvis]");if(!c)return;const p=S.projects.find(x=>x.id===c.dataset.pvis);if(!p)return;try{await put("projects",p.id,{...strip(p),visible:c.checked})}catch(err){fail(err)}});
+let pjBlob=null,pjFile="";
+function drawProject(p,H0){
+ const s=S.settings,vs=pjVs(p.id),tot=vs.reduce((a,v)=>a+(+v.amt||0),0),W=1000,H=H0||(640+vs.length*46+300),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const F="'Open Sans',system-ui,sans-serif",B="#17458f",G="#f7a81b",K="#13203a",M="#5b6880";
+ const txt=(t,X,Y,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||"left";x.fillText(t,X,Y)};
+ const fit=(t,w,f)=>{x.font=f;let u=String(t);while(u.length>3&&x.measureText(u).width>w)u=u.slice(0,-2);return u===String(t)?u:u+"…"};
+ x.fillStyle="#fff";x.fillRect(0,0,W,H);x.strokeStyle=B;x.lineWidth=6;x.strokeRect(18,18,W-36,H-36);x.strokeStyle=G;x.lineWidth=2;x.strokeRect(30,30,W-60,H-60);
+ x.fillStyle=B;x.fillRect(30,30,W-60,210);
+ txt(s.club||DEF.club,W/2,100,"800 44px "+F,"#fff","center");txt("Project Expense Statement",W/2,150,"700 30px "+F,G,"center");
+ const info=[s.clubId?"Club ID: "+s.clubId:"",s.zone||"",s.charter?"Chartered "+charterTxt(s.charter):""].filter(Boolean).join("  ·  ");if(info)txt(info,W/2,200,"400 22px "+F,"#c9d6ee","center");
+ txt(fit(p.name,860,"800 36px "+F),70,315,"800 36px "+F,K);if(p.date)txt(dmy(p.date),70,352,"400 22px "+F,M);
+ let y=420;txt("Date",70,y,"600 21px "+F,M);txt("Voucher",210,y,"600 21px "+F,M);txt("Purpose",420,y,"600 21px "+F,M);txt("Amount",W-70,y,"600 21px "+F,M,"right");x.fillStyle=B;x.fillRect(70,y+14,W-140,3);y+=56;
+ vs.forEach(v=>{txt(dmy(v.date),70,y,"400 21px "+F,K);txt(v.no||"",210,y,"400 19px "+F,M);txt(fit(v.pur||v.cat||"",370,"400 21px "+F),420,y,"400 21px "+F,K);txt("₹ "+inr(v.amt),W-70,y,"700 22px "+F,K,"right");x.fillStyle="#e2e7f0";x.fillRect(70,y+16,W-140,1);y+=46});
+ y+=24;x.fillStyle="#fff7e6";x.fillRect(70,y,W-140,84);txt("Total spent",100,y+54,"700 28px "+F,K);txt("₹ "+inr(tot),W-100,y+57,"800 38px "+F,B,"right");
+ txt(words(tot)+" Only",70,y+124,"italic 600 22px "+F,M);
+ const sy=y+260;if(!H0)return drawProject(p,sy+200);
+ const cols=[[s.sec,"Secretary","sec"],[s.pres,"President","pres"],[s.tr,"Treasurer","tr"]],cw=(W-140)/3;
+ cols.forEach((c,i)=>{if(!c[0])return;const cx=70+cw*i+cw/2;x.strokeStyle="#9aa6bb";x.lineWidth=2;x.beginPath();x.moveTo(cx-cw/2+20,sy);x.lineTo(cx+cw/2-20,sy);x.stroke();const im=sigImg[c[2]];if(im&&im.complete&&im.naturalWidth){const k=Math.min((cw-50)/im.naturalWidth,100/im.naturalHeight);const w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,cx-w/2,sy-6-h,w,h)}txt(c[0],cx,sy+36,"700 23px "+F,K,"center");txt(c[1],cx,sy+66,"400 21px "+F,M,"center")});
+ x.fillStyle=G;x.fillRect(30,H-80,W-60,50);txt("Service Above Self",W/2,H-46,"700 24px "+F,K,"center");
+ return c;
+}
+async function showProject(id){
+ const p=S.projects.find(x=>x.id===id);if(!p)return;pjBlob=null;$("#pjCard").innerHTML="";$("#pjMsg").textContent="";open("#dPj");
+ try{await document.fonts.load("800 44px 'Open Sans'");await document.fonts.load("italic 600 22px 'Open Sans'")}catch(e){}
+ const c=drawProject(p),img=new Image();img.alt=p.name;img.src=c.toDataURL("image/png");$("#pjCard").appendChild(img);c.toBlob(b=>{pjBlob=b},"image/png");
+ pjFile="Project-"+String(p.name).replace(/[^A-Za-z0-9]+/g,"-")+".png";
+ const vs=pjVs(id),rows=vs.map(v=>`▪ ${dmy(v.date)} – ${v.pur||v.cat}: ₹${inr(v.amt)}`).join("\n");
+ $("#pjWa").href="https://wa.me/?text="+encodeURIComponent(t("pj_msg")(S.settings,{...p,date:p.date?dmy(p.date):""},rows,inr(vs.reduce((a,v)=>a+(+v.amt||0),0))));
+}
+$("#pjDl").addEventListener("click",async()=>{if(!dl||!pjBlob)return;try{await dl.save({filename:pjFile,data:pjBlob});flash($("#pjMsg"),t("dl_ok"))}catch(e){flash($("#pjMsg"),t("dl_no"))}});
+$("#pjCopyImg").addEventListener("click",async()=>{try{if(!pjBlob)throw 0;await navigator.clipboard.write([new ClipboardItem({"image/png":pjBlob})]);flash($("#pjMsg"),t("img_copied"))}catch(e){flash($("#pjMsg"),t("copy_fail"))}});
+
 /* vouchers */
 let vEdit=null,vcBlob=null,vcName="";
 const charterTxt=d=>{const a=String(d||"").split("-");if(a.length!==3)return"";const M=["January","February","March","April","May","June","July","August","September","October","November","December"];return(+a[2])+" "+M[+a[1]-1]+" "+a[0]};
@@ -764,18 +1049,19 @@ function vFormFill(){
  sel.innerHTML=`<option value="">—</option>`+ms.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}${m.no?" ("+esc(m.no)+")":""}${isAura(m)?" – Aura":""}</option>`).join("");sel.value=ms.some(m=>m.id===v)?v:"";
  const ys=$("#vYr"),yv=ys.value||String(S.settings.year);ys.innerHTML=yrList().map(y=>`<option value="${y}">${yrLabel(y)}</option>`).join("");ys.value=[...ys.options].some(o=>o.value===yv)?yv:String(S.settings.year);
  const m=S.members.find(x=>x.id===sel.value);$("#vMemInfo").textContent=m?[clubOf(m),m.no?"ID "+m.no:"",m.phone].filter(Boolean).join(" · "):"";
+ const ps=$("#vProj"),pv=ps.value;ps.innerHTML=`<option value="">${esc(t("pj_none"))}</option>`+[...S.projects].sort((a,b)=>String(b.date).localeCompare(a.date)).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");ps.value=S.projects.some(p=>p.id===pv)?pv:"";
  if(!$("#vDate").value)$("#vDate").value=today();
  if(!vEdit&&(!$("#vBill").value||$("#vBill").dataset.auto===$("#vBill").value)){const nb=billNext(+$("#vYr").value,m);$("#vBill").value=nb;$("#vBill").dataset.auto=nb}
 }
 function billNext(y,m){const pre=(isAura(m)?"INVA/":"INV/")+yrLabel(y)+"/";const mx=S.vouchers.filter(v=>String(v.bill||"").startsWith(pre)).reduce((a,v)=>Math.max(a,parseInt(String(v.bill).slice(pre.length))||0),0);return pre+String(mx+1).padStart(3,"0")}
 function renderVouchers(){
- vFormFill();
+ vFormFill();renderProjects();
  const y=curY(),list=S.vouchers.filter(v=>+v.yr===y&&(cf==="all"||(cf==="aura")===(v.club==="aura"))).sort((a,b)=>String(b.date).localeCompare(a.date)||String(b.no).localeCompare(a.no));
  const tot=list.reduce((a,v)=>a+(+v.amt||0),0),bc={};list.forEach(v=>bc[v.cat]=(bc[v.cat]||0)+(+v.amt||0));
  $("#vTot").textContent="₹"+inr(tot);$("#vByCat").textContent=Object.entries(bc).map(([k,a])=>k+" ₹"+inr(a)).join(" · ");
  if(!list.length){$("#vList").innerHTML=`<div class="empty">${esc(t("v_none"))}</div>`;return}
  const byId=Object.fromEntries(S.members.map(m=>[m.id,m]));
- $("#vList").innerHTML=`<table class="stack"><thead><tr><th>No</th><th>${esc(t("date"))}</th><th>${esc(t("v_to"))}</th><th>${esc(t("v_purpose"))}</th><th style="text-align:end">${esc(t("amount"))}</th><th></th></tr></thead><tbody>${list.map(v=>`<tr><td>${esc(v.no)}</td><td>${esc(dmy(v.date))}</td><td><div class="mname">${esc((byId[v.mid]||{}).name||v.mname)}</div></td><td>${esc(v.pur)}<div class="sub">${esc(v.cat)} · ${esc(v.mode)}</div></td><td class="n"><b>₹${inr(v.amt)}</b></td><td><div class="acts"><button type="button" data-vv="${esc(v.id)}">${esc(t("v_view"))}</button><button type="button" data-ve="${esc(v.id)}">${esc(t("edit"))}</button><button type="button" data-vd="${esc(v.id)}" style="color:var(--bad)">${esc(t("delete"))}</button></div></td></tr>`).join("")}</tbody></table>`;
+ $("#vList").innerHTML=`<table class="stack"><thead><tr><th>No</th><th>${esc(t("date"))}</th><th>${esc(t("v_to"))}</th><th>${esc(t("v_purpose"))}</th><th style="text-align:end">${esc(t("amount"))}</th><th></th></tr></thead><tbody>${list.map(v=>`<tr><td>${esc(v.no)}</td><td>${esc(dmy(v.date))}</td><td><div class="mname">${esc((byId[v.mid]||{}).name||v.mname)}</div></td><td>${esc(v.pur)}<div class="sub">${esc([pjName(v.proj),v.cat,v.mode].filter(Boolean).join(" · "))}</div></td><td class="n"><b>₹${inr(v.amt)}</b></td><td><div class="acts"><button type="button" data-vv="${esc(v.id)}">${esc(t("v_view"))}</button><button type="button" data-ve="${esc(v.id)}">${esc(t("edit"))}</button><button type="button" data-vd="${esc(v.id)}" style="color:var(--bad)">${esc(t("delete"))}</button></div></td></tr>`).join("")}</tbody></table>`;
 }
 $("#vMem").addEventListener("change",vFormFill);$("#vYr").addEventListener("change",vFormFill);
 function vReset(){vEdit=null;$("#vForm").reset();delete $("#vBill").dataset.auto;$("#vYr").value=String(S.settings.year);$("#vDate").value=today();$("#vTitle").textContent=t("v_new");$("#vCancel").hidden=true;vFormFill()}
@@ -783,13 +1069,13 @@ $("#vCancel").addEventListener("click",vReset);
 $("#vForm").addEventListener("submit",async e=>{e.preventDefault();
  const m=S.members.find(x=>x.id===$("#vMem").value),amt=+$("#vAmt").value;if(!m||!(amt>0))return;
  const y=+$("#vYr").value,old=vEdit&&S.vouchers.find(v=>v.id===vEdit);
- const v={mid:m.id,mname:m.name,mno:m.no||"",club:isAura(m)?"aura":"main",amt,date:$("#vDate").value||today(),yr:y,cat:$("#vCat").value,pur:$("#vPur").value.trim(),mode:$("#vMode").value,ref:$("#vRef").value.trim(),bill:$("#vBill").value.trim(),no:old&&+old.yr===y&&old.club===(isAura(m)?"aura":"main")?old.no:vNext(y,m),at:old?old.at:new Date().toISOString()};
+ const v={mid:m.id,mname:m.name,mno:m.no||"",club:isAura(m)?"aura":"main",amt,date:$("#vDate").value||today(),yr:y,cat:$("#vCat").value,proj:$("#vProj").value,pur:$("#vPur").value.trim(),mode:$("#vMode").value,ref:$("#vRef").value.trim(),bill:$("#vBill").value.trim(),no:old&&+old.yr===y&&old.club===(isAura(m)?"aura":"main")?old.no:vNext(y,m),at:old?old.at:new Date().toISOString()};
  const id=vEdit||uid();
  try{await put("vouchers",id,v);flash($("#vMsg"),t("v_saved")+" · "+v.no);vReset();showVoucher({id,...v})}catch(err){fail(err)}});
 $("#vList").addEventListener("click",e=>{
  const vv=e.target.closest("[data-vv]"),ve=e.target.closest("[data-ve]"),vd=e.target.closest("[data-vd]");
  if(vv){const v=S.vouchers.find(x=>x.id===vv.dataset.vv);if(v)showVoucher(v)}
- if(ve){const v=S.vouchers.find(x=>x.id===ve.dataset.ve);if(!v)return;vEdit=v.id;vFormFill();$("#vMem").value=v.mid;$("#vYr").value=String(v.yr);vFormFill();$("#vAmt").value=v.amt;$("#vDate").value=v.date;$("#vCat").value=v.cat;$("#vPur").value=v.pur;$("#vMode").value=v.mode;$("#vRef").value=v.ref||"";$("#vBill").value=v.bill||"";$("#vTitle").textContent=t("v_edit")+" "+v.no;$("#vCancel").hidden=false;$("#vForm").scrollIntoView({behavior:"smooth"})}
+ if(ve){const v=S.vouchers.find(x=>x.id===ve.dataset.ve);if(!v)return;vEdit=v.id;vFormFill();$("#vMem").value=v.mid;$("#vYr").value=String(v.yr);vFormFill();$("#vAmt").value=v.amt;$("#vDate").value=v.date;$("#vCat").value=v.cat;$("#vProj").value=v.proj||"";$("#vPur").value=v.pur;$("#vMode").value=v.mode;$("#vRef").value=v.ref||"";$("#vBill").value=v.bill||"";$("#vTitle").textContent=t("v_edit")+" "+v.no;$("#vCancel").hidden=false;$("#vForm").scrollIntoView({behavior:"smooth"})}
  if(vd){if(vd.dataset.arm){del("vouchers",vd.dataset.vd).catch(fail)}else{const v=S.vouchers.find(x=>x.id===vd.dataset.vd);vd.dataset.arm=1;vd.textContent=t("sure")+(v?" (₹"+inr(v.amt)+")":"");vd.style.background="var(--bad)";vd.style.color="#fff";setTimeout(()=>{if(vd.isConnected){delete vd.dataset.arm;vd.textContent=t("delete");vd.style.background="";vd.style.color="var(--bad)"}},4000)}}
 });
 function drawVoucher(v,m,H0){
@@ -922,10 +1208,58 @@ function openReq(id){
 $("#rqDl").addEventListener("click",async()=>{if(!dl||!rqBlob)return;try{await dl.save({filename:rqName,data:rqBlob});flash($("#rqMsg"),t("dl_ok"))}catch(e){flash($("#rqMsg"),t("dl_no"))}});
 $("#rqCopyImg").addEventListener("click",async()=>{try{if(!rqBlob)throw 0;await navigator.clipboard.write([new ClipboardItem({"image/png":rqBlob})]);flash($("#rqMsg"),t("img_copied"))}catch(e){flash($("#rqMsg"),t("copy_fail"))}});
 
+/* layouts */
+let lay="modern";try{lay=localStorage.getItem("rcsh-layout")||"modern"}catch(e){}
+const TILE_V=["members","collect","payments","vouchers","reports","settings"];
+function setLay(l){lay=l;document.body.classList.toggle("lay-modern",l==="modern");document.body.classList.toggle("lay-pro",l==="pro");try{localStorage.setItem("rcsh-layout",l)}catch(e){}
+ $("#layBtn").textContent=l==="modern"?"▦ "+t("lay_mod"):"☰ "+t("lay_pro");
+ show(l==="modern"?(location.hash.slice(1)||"home"):location.hash.slice(1));}
+$("#layBtn").addEventListener("click",()=>{setLay(lay==="modern"?"pro":"modern")});
+function tileStat(v){const y=curY(),R=rows(y),tot=R.reduce((a,r)=>a+r.fee,0),got=R.reduce((a,r)=>a+r.paid,0);
+ if(v==="members")return R.length+" "+t("t_mem");if(v==="collect")return"₹"+inr(R.reduce((a,r)=>a+r.bal,0))+" "+t("t_left");
+ if(v==="payments"){const ps=S.payments.filter(p=>+p.yr===y);return ps.length+" "+t("t_rcpt")}if(v==="vouchers")return"₹"+inr(S.vouchers.filter(x=>+x.yr===y).reduce((a,x)=>a+(+x.amt||0),0))+" "+t("t_spent");
+ if(v==="reports")return(tot?Math.round(got/tot*100):0)+"% "+t("t_coll");return"v"+APP_VER.toFixed(1)}
+function renderTiles(){const box=$("#tiles");if(!box)return;box.innerHTML=TILE_V.map(v=>{const a=$(`#nav a[data-v="${v}"]`),ic=a?a.querySelector("svg").outerHTML:"",lb=a?a.textContent.trim():v;return `<a class="tile" href="#${v}"><span class="ic">${ic}</span><b></b><span>${esc(tileStat(v))}</span></a>`}).join("");
+ [...box.querySelectorAll(".tile b")].forEach((b,i)=>{const a=$(`#nav a[data-v="${TILE_V[i]}"]`);b.textContent=a?a.textContent.trim():TILE_V[i]})}
+TILE_V.forEach(v=>{const sec=$("#v-"+v);if(!sec)return;const b=document.createElement("button");b.type="button";b.className="backH";b.dataset.t="t_home";b.textContent="← Home";b.onclick=()=>{location.hash="home";show("home")};sec.prepend(b)});
+/* club logo */
+function applyLogo(){const u=S.sigs.logo;["#logoBox","#logoBox2","#logoBox3"].forEach(id=>{const el=$(id);if(!el)return;el.innerHTML="";if(u){const im=new Image();im.src=u;im.alt="Club logo";el.appendChild(im)}else{const sp=document.createElement("span");sp.textContent="RCSH";el.appendChild(sp)}});const nc=$("#navClub");if(nc)nc.textContent=S.settings.club||DEF.club}
+$("#logoUp").addEventListener("click",()=>{$("#logoFile").value="";$("#logoFile").click()});
+$("#logoFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=async()=>{URL.revokeObjectURL(u);const k=Math.min(1,400/im.naturalWidth,400/im.naturalHeight),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);await saveSig("logo",c.toDataURL("image/png"));applyLogo()};im.onerror=()=>flash($("#sigMsg"),t("sig_bad"));im.src=u});
+$("#logoRm").addEventListener("click",async()=>{await saveSig("logo",null);applyLogo()});
+
+/* app update */
+function doUpdate(){try{location.reload()}catch(e){}}
+$("#updBtn").addEventListener("click",doUpdate);
+$("#chkUpd").addEventListener("click",async()=>{
+ try{if(db){const s=await db.doc("config/app").get();const v=s.exists?s.data():{};if(+v.version>APP_VER){doUpdate();return}}}catch(e){}
+ const e=$("#verTxt");e.textContent="✓ "+t("upd_latest")+" (v"+APP_VER.toFixed(1)+")";setTimeout(()=>{e.textContent=t("upd_ver")+": v"+APP_VER.toFixed(1)},4000);
+});
+setTimeout(()=>{$("#verTxt").textContent=t("upd_ver")+": v"+APP_VER.toFixed(1)},0);
+
+/* signature pad */
+let padKey=null,padInk=false;
+function openPad(k,who){padKey=k;$("#sigWho").textContent=who;open("#dSig");requestAnimationFrame(()=>{const c=$("#sigPad"),r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);x.lineCap="round";x.lineJoin="round";x.lineWidth=2.8;x.strokeStyle="#0b2a6b";padInk=false})}
+{const c=$("#sigPad");let on=false,lx=0,ly=0;
+ const pt=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ c.addEventListener("pointerdown",e=>{e.preventDefault();c.setPointerCapture(e.pointerId);on=true;[lx,ly]=pt(e);const x=c.getContext("2d");x.beginPath();x.arc(lx,ly,1.2,0,7);x.fillStyle="#0b2a6b";x.fill();padInk=true});
+ c.addEventListener("pointermove",e=>{if(!on)return;e.preventDefault();const[nx,ny]=pt(e),x=c.getContext("2d");x.beginPath();x.moveTo(lx,ly);x.lineTo(nx,ny);x.stroke();lx=nx;ly=ny});
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>c.addEventListener(ev,()=>{on=false}));}
+$("#sigClr").addEventListener("click",()=>{const c=$("#sigPad");c.getContext("2d").clearRect(0,0,c.width,c.height);padInk=false});
+$("#sigOk").addEventListener("click",async()=>{
+ if(!padInk){flash($("#sigMsg"),t("sig_empty"));$("#sigWho").textContent=t("sig_empty");return}
+ const c=$("#sigPad"),x=c.getContext("2d"),d=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e2=0,f=0;
+ for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++)if(d[(y*c.width+i)*4+3]>10){if(i<a)a=i;if(i>e2)e2=i;if(y<b)b=y;if(y>f)f=y}
+ const pad=8,sx=Math.max(0,a-pad),sy=Math.max(0,b-pad),w=Math.min(c.width,e2+pad)-sx,h=Math.min(c.height,f+pad)-sy;
+ const k=Math.min(1,600/w,240/h),o=document.createElement("canvas");o.width=Math.max(1,Math.round(w*k));o.height=Math.max(1,Math.round(h*k));o.getContext("2d").drawImage(c,sx,sy,w,h,0,0,o.width,o.height);
+ await saveSig(padKey,o.toDataURL("image/png"));close("#dSig");
+});
+
 /* signatures */
 const SIGK=[["pres","pres"],["sec","sec"],["tr","treasurer"]];
 let sigKey=null;
 function renderSigs(){
+ try{applyLogo()}catch(e){}
  SIGK.forEach(([k])=>{const u=S.sigs[k];if(u){if(!sigImg[k]||sigImg[k].src!==u){const im=new Image();im.src=u;sigImg[k]=im}}else delete sigImg[k]});
  const box=$("#sigRows");box.innerHTML="";
  SIGK.forEach(([k,lab])=>{
@@ -934,6 +1268,7 @@ function renderSigs(){
   const pv=document.createElement("div");pv.className="pv";if(S.sigs[k]){const im=new Image();im.src=S.sigs[k];im.alt=t("sigs");pv.appendChild(im)}else pv.textContent=t("no_sig");
   const a=document.createElement("div");a.className="acts";
   const up=document.createElement("button");up.type="button";up.className="pri";up.textContent=t("upload");up.onclick=()=>{sigKey=k;$("#sigFile").value="";$("#sigFile").click()};a.appendChild(up);
+  const dr=document.createElement("button");dr.type="button";dr.className="gold";dr.textContent=t("sig_draw");dr.onclick=()=>openPad(k,S.settings[k]||t(lab));a.appendChild(dr);
   if(S.sigs[k]){const rm=document.createElement("button");rm.type="button";rm.textContent=t("remove");rm.onclick=e=>twoStep(e.currentTarget,()=>saveSig(k,null));a.appendChild(rm)}
   r.append(n,pv,a);box.appendChild(r)});
 }
@@ -962,13 +1297,13 @@ $("#sigFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!
 
 /* settings + header */
 $("#setForm").addEventListener("submit",async e=>{e.preventDefault();
- const o={club:$("#sClub").value.trim()||DEF.club,clubAura:$("#sClubA").value.trim()||DEF.clubAura,clubId:$("#sCid").value.trim(),zone:$("#sZone").value.trim(),charter:$("#sCharter").value,feeAura:$("#sFeeA").value===""?"":+$("#sFeeA").value,year:+$("#sYear").value||nowY(),fee:+$("#sFee").value||0,inst:+$("#sInst").value,upi:$("#sUpi").value.trim(),tr:$("#sTr").value.trim(),trph:$("#sTrPh").value.trim(),pres:$("#sPres").value.trim(),sec:$("#sSec").value.trim(),fees:Object.fromEntries($$("#feeYears input").filter(i=>i.value!=="").map(i=>[i.dataset.y,+i.value]))};
+ const o={dues:{...(S.settings.dues||{}),[+$("#sYear").value||nowY()]:$("#sDue").value},remDay:$("#sRem").value,club:$("#sClub").value.trim()||DEF.club,clubAura:$("#sClubA").value.trim()||DEF.clubAura,clubId:$("#sCid").value.trim(),zone:$("#sZone").value.trim(),charter:$("#sCharter").value,feeAura:$("#sFeeA").value===""?"":+$("#sFeeA").value,year:+$("#sYear").value||nowY(),fee:+$("#sFee").value||0,inst:+$("#sInst").value,upi:$("#sUpi").value.trim(),tr:$("#sTr").value.trim(),trph:$("#sTrPh").value.trim(),pres:$("#sPres").value.trim(),sec:$("#sSec").value.trim(),fees:Object.fromEntries($$("#feeYears input").filter(i=>i.value!=="").map(i=>[i.dataset.y,+i.value]))};
  try{await put("config","settings",o);S.year=null;flash($("#setMsg"),t("saved"))}catch(err){fail(err)}});
 $("#yearSel").addEventListener("change",e=>{S.year=+e.target.value;render()});
 $("#clubSel").addEventListener("change",e=>{cf=e.target.value;render()});
-$("#langBtn").addEventListener("click",()=>{lang=lang==="en"?"ta":"en";try{localStorage.setItem("rcsh-lang",lang)}catch(e){}applyLang();render();renderSigs()});
+$("#langBtn").addEventListener("click",()=>{lang=lang==="en"?"ta":"en";try{localStorage.setItem("rcsh-lang",lang)}catch(e){}applyLang();setLay(lay);render();renderSigs()});
 
-show(location.hash.slice(1));fillSettings();applyLang();render();renderSigs();boot();
+fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
 }
 </script>
 </body>

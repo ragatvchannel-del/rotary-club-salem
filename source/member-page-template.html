@@ -61,6 +61,24 @@ h2{font-size:18px;margin:22px 0 8px}
 @media(max-width:480px){.qr{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
 </style>
  <div id="out" hidden></div>
+<style>
+body.in #out,body.in #pj{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#wm{position:fixed;inset:0;pointer-events:none;z-index:5;display:none;opacity:.13}
+body.in #wm{display:block}
+body.hide #out,body.hide #pj{filter:blur(18px)}
+#lock{display:none;position:fixed;inset:0;z-index:6;background:rgba(13,22,38,.55);color:#fff;font-weight:700;align-items:center;justify-content:center;text-align:center;padding:20px}
+body.hide #lock{display:flex}
+@media print{body{display:none!important}}
+#pj h2{font-size:22px;margin:30px 0 4px}
+#pj details{border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden}
+#pj summary{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 16px;cursor:pointer;list-style:none;font-weight:700}
+#pj summary::-webkit-details-marker{display:none}
+#pj summary b{color:var(--blue);font-size:20px;white-space:nowrap}
+#pj .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 16px;border-top:1px solid var(--line)}
+#pj .it span{font-size:13px;color:var(--mute)}
+</style>
+ <div id="wm"></div><div id="lock" data-t="lock">Tap here to view again</div>
+ <section id="pj" hidden><h2 data-t="pjh">Club projects</h2><p class="note" style="margin:0" data-t="pjs">What each project cost – tap a project to see the details.</p><div id="pjl"></div></section>
  <p class="note" id="upd"></p>
 </main>
 
@@ -68,8 +86,8 @@ h2{font-size:18px;margin:22px 0 8px}
 <script>
 {
 const D=__DATA__;
-const L={en:{h:"My subscription statement",sub:"Enter your member ID and the mobile number registered with the club. You will see only your own account.",mid:"Member ID",mob:"Registered mobile number",view:"View my statement",wait:"Checking…",nf:"No match. Check your member ID and the mobile number registered with the club, or contact the treasurer.",yr:"Rotary year",fee:"Fee",paid:"Paid",bal:"Balance",out:"Total outstanding",clear:"All paid – thank you!",pays:"Payments received",earlier:"Earlier record",scan:"Scan to pay with GPay, PhonePe, Paytm or any UPI app",after:"After paying, send the screenshot or UTR to the treasurer for your receipt.",upd:"Statements updated on ",mno:"Member no. "},
-ta:{h:"என் சந்தா கணக்கு அறிக்கை",sub:"உங்கள் உறுப்பினர் எண்ணையும் சங்கத்தில் பதிவு செய்த கைபேசி எண்ணையும் உள்ளிடுங்கள். உங்கள் கணக்கு மட்டுமே தெரியும்.",mid:"உறுப்பினர் எண்",mob:"பதிவு செய்த கைபேசி எண்",view:"என் அறிக்கையைப் பார்",wait:"சரிபார்க்கிறது…",nf:"பொருந்தவில்லை. உறுப்பினர் எண், பதிவு செய்த கைபேசி எண்ணைச் சரிபார்க்கவும் அல்லது பொருளாளரைத் தொடர்பு கொள்ளவும்.",yr:"ரோட்டரி ஆண்டு",fee:"கட்டணம்",paid:"செலுத்தியது",bal:"மீதி",out:"மொத்த நிலுவை",clear:"முழுமையாகச் செலுத்தப்பட்டது – நன்றி!",pays:"பெற்ற தொகைகள்",earlier:"முந்தைய பதிவு",scan:"GPay, PhonePe, Paytm அல்லது எந்த UPI ஆப்பிலும் ஸ்கேன் செய்து செலுத்துங்கள்",after:"செலுத்திய பின் ஸ்கிரீன்ஷாட் அல்லது UTR-ஐ பொருளாளருக்கு அனுப்பி ரசீது பெறுங்கள்.",upd:"அறிக்கைகள் புதுப்பிக்கப்பட்ட தேதி: ",mno:"உறுப்பினர் எண் "}};
+const L={en:{h:"My subscription statement",sub:"Enter your member ID and the mobile number registered with the club. You will see only your own account.",mid:"Member ID",mob:"Registered mobile number",view:"View my statement",wait:"Checking…",nf:"No match. Check your member ID and the mobile number registered with the club, or contact the treasurer.",yr:"Rotary year",fee:"Fee",paid:"Paid",bal:"Balance",out:"Total outstanding",clear:"All paid – thank you!",pays:"Payments received",earlier:"Earlier record",scan:"Scan to pay with GPay, PhonePe, Paytm or any UPI app",after:"After paying, send the screenshot or UTR to the treasurer for your receipt.",upd:"Statements updated on ",lastd:"Last date to pay",lock:"Hidden for privacy – tap to view again",out_msg:"Closed after 3 minutes for privacy. Enter your details again.",pjh:"Club projects",pjs:"What each project cost – tap a project to see the details.",tot:"Total spent",mno:"Member no. "},
+ta:{h:"என் சந்தா கணக்கு அறிக்கை",sub:"உங்கள் உறுப்பினர் எண்ணையும் சங்கத்தில் பதிவு செய்த கைபேசி எண்ணையும் உள்ளிடுங்கள். உங்கள் கணக்கு மட்டுமே தெரியும்.",mid:"உறுப்பினர் எண்",mob:"பதிவு செய்த கைபேசி எண்",view:"என் அறிக்கையைப் பார்",wait:"சரிபார்க்கிறது…",nf:"பொருந்தவில்லை. உறுப்பினர் எண், பதிவு செய்த கைபேசி எண்ணைச் சரிபார்க்கவும் அல்லது பொருளாளரைத் தொடர்பு கொள்ளவும்.",yr:"ரோட்டரி ஆண்டு",fee:"கட்டணம்",paid:"செலுத்தியது",bal:"மீதி",out:"மொத்த நிலுவை",clear:"முழுமையாகச் செலுத்தப்பட்டது – நன்றி!",pays:"பெற்ற தொகைகள்",earlier:"முந்தைய பதிவு",scan:"GPay, PhonePe, Paytm அல்லது எந்த UPI ஆப்பிலும் ஸ்கேன் செய்து செலுத்துங்கள்",after:"செலுத்திய பின் ஸ்கிரீன்ஷாட் அல்லது UTR-ஐ பொருளாளருக்கு அனுப்பி ரசீது பெறுங்கள்.",upd:"அறிக்கைகள் புதுப்பிக்கப்பட்ட தேதி: ",lastd:"செலுத்த கடைசி தேதி",lock:"தனியுரிமைக்காக மறைக்கப்பட்டது – மீண்டும் பார்க்கத் தட்டவும்",out_msg:"தனியுரிமைக்காக 3 நிமிடத்தில் மூடப்பட்டது. மீண்டும் விவரங்களை உள்ளிடவும்.",pjh:"சங்கத் திட்டங்கள்",pjs:"ஒவ்வொரு திட்டத்தின் செலவு – விவரம் காண திட்டத்தைத் தட்டவும்.",tot:"மொத்தச் செலவு",mno:"உறுப்பினர் எண் "}};
 let lang="en";try{lang=localStorage.getItem("rcsh-lang")||"en"}catch(e){}
 const t=k=>L[lang][k],$=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -92,10 +110,14 @@ async function find(id,ph){
  try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(r.iv)},key,unb(r.ct))))}catch(e){return null}
 }
 function show(m){
- const o=$("#out");o.hidden=false;
+ const o=$("#out");o.hidden=false;document.body.classList.add("in");
+ const P=m.projects||[];$("#pj").hidden=!P.length;
+ $("#pjl").innerHTML=P.map(p=>`<details><summary><span>${esc(p.name)}<br><span class="note" style="font-weight:400">${esc(p.date?dmy(p.date):"")}</span></span><b>₹${inr(p.total)}</b></summary>${p.items.map(i=>`<div class="it"><div>${esc(i.pur||i.cat)}<br><span>${esc(dmy(i.date))}${i.cat?" · "+esc(i.cat):""}</span></div><b>₹${inr(i.amt)}</b></div>`).join("")}<div class="it" style="background:var(--card)"><b>${esc(t("tot"))}</b><b>₹${inr(p.total)}</b></div></details>`).join("");
+
+ wm(m);idle();
  o.innerHTML=`<div class="card"><div class="ch"><b></b><span></span></div>
  <table><thead><tr><th>${esc(t("yr"))}</th><th class="n">${esc(t("fee"))}</th><th class="n">${esc(t("paid"))}</th><th class="n">${esc(t("bal"))}</th></tr></thead><tbody>${m.rows.map(r=>`<tr><td><b>${esc(yl(r.y))}</b></td><td class="n">₹${inr(r.fee)}</td><td class="n" style="color:var(--ok);font-weight:700">₹${inr(r.paid)}</td><td class="n" style="font-weight:700;color:${r.bal?"var(--bad)":"var(--ok)"}">${r.bal?"₹"+inr(r.bal):"✓"}</td></tr>`).join("")}</tbody></table>
- <div class="due${m.due?"":" ok"}"><span>${esc(m.due?t("out"):t("clear"))}</span><b>₹${inr(m.due)}</b></div></div>
+ <div class="due${m.due?"":" ok"}"><span>${esc(m.due?t("out"):t("clear"))}</span><b>₹${inr(m.due)}</b></div>${m.due&&m.last?`<div style="padding:10px 18px;font-weight:700;background:color-mix(in srgb,var(--gold) 25%,transparent)">🔔 ${esc(t("lastd"))}: ${esc(m.last)}</div>`:""}</div>
  ${m.pays.length?`<h2>${esc(t("pays"))}</h2>${m.pays.map(p=>`<div class="pay"><div>${esc(p.mode==="Opening"?t("earlier"):(p.no||"")+" · "+p.mode)}<br><span>${esc([p.date?dmy(p.date):"",yl(p.yr)].filter(Boolean).join(" · "))}</span></div><b>₹${inr(p.amt)}</b></div>`).join("")}`:""}
  ${m.due&&D.upi?`<div class="qr"><canvas id="qc" width="340" height="340"></canvas><div><b>₹${inr(m.due)}</b><p style="margin:6px 0">${esc(t("scan"))}</p><p style="margin:6px 0;font-weight:700;color:var(--blue)">UPI: ${esc(D.upi)}</p><p class="note" style="margin:0">${esc(t("after"))}${D.tr?" ("+esc(D.tr)+")":""}</p></div></div>`:""}`;
  o.querySelector(".ch b").textContent=m.name;o.querySelector(".ch span").textContent=[m.club,m.no?t("mno")+m.no:""].filter(Boolean).join(" · ");
@@ -112,6 +134,19 @@ $("#f").addEventListener("submit",async e=>{
  if(!m){$("#msg").textContent=t("nf");return}
  cur=m;show(m);$("#out").scrollIntoView({behavior:"smooth",block:"start"});
 });
+function wm(m){const d=new Date(),tx=(m.name||"")+" · "+(m.no||"")+" · "+String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
+ const sv=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170"><text x="10" y="100" transform="rotate(-24 150 85)" font-family="sans-serif" font-size="16" font-weight="700" fill="#17458f">${esc(tx)}</text></svg>`;
+ $("#wm").style.backgroundImage="url('data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sv)+"')"}
+let it=null;function idle(){clearTimeout(it);it=setTimeout(()=>{cur=null;$("#out").hidden=true;$("#pj").hidden=true;document.body.classList.remove("in","hide");$("#mob").value="";$("#msg").textContent=t("out_msg");scrollTo(0,0)},180000)}
+["pointerdown","keydown","scroll"].forEach(ev=>addEventListener(ev,()=>{if(cur)idle()},{passive:true}));
+const hideNow=()=>{if(cur)document.body.classList.add("hide")};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)hideNow()});
+addEventListener("blur",hideNow);
+$("#lock").addEventListener("click",()=>document.body.classList.remove("hide"));
+addEventListener("keyup",e=>{if(e.key==="PrintScreen"){hideNow();try{navigator.clipboard.writeText("")}catch(x){}}});
+document.addEventListener("contextmenu",e=>{if(document.body.classList.contains("in"))e.preventDefault()});
+document.addEventListener("dragstart",e=>e.preventDefault());
+document.addEventListener("copy",e=>{if(document.body.classList.contains("in"))e.preventDefault()});
 $("#lang").addEventListener("click",()=>{lang=lang==="en"?"ta":"en";try{localStorage.setItem("rcsh-lang",lang)}catch(e){}apply()});
 apply();
 }
