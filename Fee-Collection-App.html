@@ -246,6 +246,7 @@ body.lay-modern{padding-bottom:20px!important}
   </div>
   <div id="rcptWrap" hidden>
    <div class="bulk"><button type="button" class="pri" data-shown="rcpt">🧾 <span id="shR"></span></button><button type="button" class="gold" data-shown="rem">🔔 <span id="shB"></span></button></div>
+   <div class="fbar"><input id="rq" type="search" placeholder="Search name, member ID, mobile" data-tp="search"></div>
    <div class="row chips" id="rFilt"></div>
    <div id="rcSum"></div>
    <h3 style="font-size:20px;margin:24px 0 10px" data-t="all_rc">All receipts</h3>
@@ -674,7 +675,7 @@ window.SBDB=(function(){
 </script>
 <script>
 {
-const APP_VER=45;
+const APP_VER=46;
 const lastD=s=>{const d=(s.dues||{})[s.year];if(!d)return"";const a=d.split("-");return a[2]+"-"+a[1]+"-"+a[0]};
 const PAY={en:(s,a)=>!s.upi||a==="0"?"":`\n\n💳 Pay ₹${a} now by UPI\nUPI ID: ${s.upi}\n(Long-press the UPI ID to copy it, then pay in GPay / PhonePe / Paytm. Please send the screenshot after paying.)`,
  ta:(s,a)=>!s.upi||a==="0"?"":`\n\n💳 ₹${a} இப்போதே UPI-ல் செலுத்துங்கள்\nUPI ID: ${s.upi}\n(UPI ID-ஐ நீண்ட நேரம் அழுத்தி நகலெடுத்து GPay / PhonePe / Paytm-ல் செலுத்தவும். செலுத்திய பின் ஸ்கிரீன்ஷாட் அனுப்பவும்.)`};
@@ -1315,7 +1316,8 @@ const fOk=(k,r)=>k==="all"||(k==="owe"&&r.bal>0)||(k==="none"&&r.paid<=0)||(k===
 const scLabel=()=>fSc==="all"?t("both_yrs"):yrLabel(fSc);
 const rcsMsg=(r)=>t("rcs_msg")(sFor(r.m),r.m,scLabel(),inr(r.fee),inr(r.paid),inr(r.bal))+(r.bal>0?PAY[lang](sFor(r.m),inr(r.bal)):"");
 let rcShown=[];
-function renderRcSum(){const box=$("#rcSum");if(!box)return;const R=scopeR();
+function renderRcSum(){const box=$("#rcSum");if(!box)return;const q=($("#rq")||{value:""}).value.trim().toLowerCase(),qd=q.replace(/\D/g,"");
+ const R=scopeR().filter(r=>!q||String(r.m.name||"").toLowerCase().includes(q)||String(r.m.no||"").toLowerCase().includes(q)||(qd.length>=3&&String(r.m.phone||"").replace(/\D/g,"").includes(qd)));
  const cnt=k=>R.filter(r=>fOk(k,r)).length;
  $("#rFilt").innerHTML=[["all",t("all")],["paid",t("rc_paid")],["owe",t("d_owe")],["none",t("rp_none")],["part",t("rp_part")],["full",t("rp_full")]].map(([k,l])=>`<button type="button" data-rf="${k}" class="${rF===k?"on":""}">${esc(l)} · ${cnt(k)}</button>`).join("");
  const L=R.filter(r=>fOk(rF,r)).sort((a,b)=>String(a.m.name).localeCompare(b.m.name));rcShown=L;
@@ -1325,6 +1327,7 @@ function renderRcSum(){const box=$("#rcSum");if(!box)return;const R=scopeR();
  <td><div class="acts rca">${r.paid>0?`<button type="button" class="rb-img" data-rimg="${esc(r.m.id)}">🧾 ${esc(t("rc_img"))}</button>`:`<button type="button" class="rb-img rb-off" disabled aria-disabled="true">🧾 ${esc(t("rc_img"))}</button>`}${r.paid>0&&r.m.phone?`<a class="wa rb-wa" target="_blank" rel="noopener" href="${esc(waLink(r.m.phone,rcsMsg(r)))}">✓ ${esc(t("rc_wa"))}</a>`:`<span class="wa rb-wa rb-off" aria-disabled="true">✓ ${esc(t("rc_wa"))}</span>`}${r.bal>0&&r.m.phone?`<a class="wa rb-bal" target="_blank" rel="noopener" href="${esc(waOne(r.m))}">🔔 ${esc(t("bal_wa"))}</a>`:`<span class="wa rb-bal rb-off" aria-disabled="true">🔔 ${esc(t("bal_wa"))}</span>`}</div></td></tr>`).join("")}
  <tr style="background:var(--card)"><td><b>${esc(t("total"))} · ${L.length}</b></td><td></td><td class="n"><b>₹${inr(L.reduce((a,r)=>a+r.fee,0))}</b></td><td class="n" style="color:var(--ok)"><b>₹${inr(L.reduce((a,r)=>a+r.paid,0))}</b></td><td class="n" style="color:var(--bad)"><b>₹${inr(L.reduce((a,r)=>a+r.bal,0))}</b></td><td></td></tr></tbody></table>`;
 }
+$("#rq").addEventListener("input",renderRcSum);
 $("#rFilt").addEventListener("click",e=>{const b=e.target.closest("[data-rf]");if(b){rF=b.dataset.rf;renderRcSum()}});
 $("#rcSum").addEventListener("click",e=>{const b=e.target.closest("[data-rimg]");if(b){stTitle="Payment Receipt";openSt(b.dataset.rimg);$("#stYr").value=fSc;drawStDlg().finally(()=>{stTitle="Subscription Statement"})}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-shown]");if(!b)return;const ty=b.dataset.shown;
