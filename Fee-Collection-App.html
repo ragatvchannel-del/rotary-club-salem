@@ -349,6 +349,9 @@ body.lay-modern{padding-bottom:20px!important}
    <div class="row" style="margin:18px 0 0"><button class="pri" type="submit" data-t="save">Save</button><span class="note" id="setMsg"></span></div>
    <h3 style="font-size:20px;margin:26px 0 6px" data-t="logo_h">Club logo</h3>
    <div class="row" style="align-items:center"><div class="logo" style="width:72px;height:72px" id="logoBox3"><span>RCSH</span></div><button type="button" class="pri" id="logoUp" data-t="upload">Upload</button><button type="button" id="logoRm" data-t="remove">Remove</button><input type="file" id="logoFile" accept="image/*" hidden></div>
+   <h3 style="font-size:20px;margin:26px 0 6px">Club seal</h3>
+   <p class="note" style="margin:0 0 12px">Upload the club seal (PNG or JPG). The white background is removed automatically. It prints at the bottom-left of every receipt, statement, voucher and project report, and changes everywhere as soon as you upload a new one.</p>
+   <div class="row" style="align-items:center"><div class="pv" id="sealBox" style="width:110px;height:110px;border:1px dashed var(--line);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;color:#8a94a8;font-size:13px;overflow:hidden"></div><button type="button" class="pri" id="sealUp" data-t="upload">Upload</button><button type="button" id="sealRm" data-t="remove">Remove</button><input type="file" id="sealFile" accept="image/*" hidden></div>
    <h3 style="font-size:20px;margin:26px 0 6px" data-t="sigs">Digital signatures</h3>
    <p class="note" style="margin:0 0 12px" data-t="sig_note">Upload a clear photo of each signature on white paper. The white background is removed automatically, and the signature prints above the name on every receipt.</p>
    <div id="sigRows"></div>
@@ -675,7 +678,7 @@ window.SBDB=(function(){
 </script>
 <script>
 {
-const APP_VER=47;
+const APP_VER=48;
 const lastD=s=>{const d=(s.dues||{})[s.year];if(!d)return"";const a=d.split("-");return a[2]+"-"+a[1]+"-"+a[0]};
 const PAY={en:(s,a)=>!s.upi||a==="0"?"":`\n\n💳 Pay ₹${a} now by UPI\nUPI ID: ${s.upi}\n(Long-press the UPI ID to copy it, then pay in GPay / PhonePe / Paytm. Please send the screenshot after paying.)`,
  ta:(s,a)=>!s.upi||a==="0"?"":`\n\n💳 ₹${a} இப்போதே UPI-ல் செலுத்துங்கள்\nUPI ID: ${s.upi}\n(UPI ID-ஐ நீண்ட நேரம் அழுத்தி நகலெடுத்து GPay / PhonePe / Paytm-ல் செலுத்தவும். செலுத்திய பின் ஸ்கிரீன்ஷாட் அனுப்பவும்.)`};
@@ -996,8 +999,19 @@ const two=n=>n<20?ONE[n]:TEN[Math.floor(n/10)]+(n%10?" "+ONE[n%10]:"");
 const three=n=>(n>=100?ONE[Math.floor(n/100)]+" Hundred"+(n%100?" ":""):"")+(n%100?two(n%100):"");
 function words(n){n=Math.round(+n||0);if(!n)return"Zero";const o=[],cr=Math.floor(n/1e7);n%=1e7;const lk=Math.floor(n/1e5);n%=1e5;const th=Math.floor(n/1e3);n%=1e3;if(cr)o.push(words(cr)+" Crore");if(lk)o.push(two(lk)+" Lakh");if(th)o.push(two(th)+" Thousand");if(n)o.push(three(n));return o.join(" ")}
 const dmy=d=>{const a=String(d||"").split("-");return a.length===3?a[2]+"-"+a[1]+"-"+a[0]:String(d||"")};
+/* club seal footer: seal on the left, divider, note on the right (falls back to centred note) */
+const SEAL_H=190;
+const hasSeal=()=>{const im=sigImg.seal;return!!(im&&im.complete&&im.naturalWidth)};
+function sealFoot(x,W,H,note,F){
+ const M="#5b6880";x.font="400 20px "+F;x.fillStyle=M;
+ if(!hasSeal()){x.textAlign="center";x.fillText(note,W/2,H-110);return}
+ const im=sigImg.seal,S0=170,k=Math.min(S0/im.naturalWidth,S0/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,cx=70+S0/2,cy=H-100-S0/2-8;
+ x.drawImage(im,cx-w/2,cy-h/2,w,h);
+ const dx=70+S0+30;x.strokeStyle="#9aa6bb";x.lineWidth=2;x.beginPath();x.moveTo(dx,cy-55);x.lineTo(dx,cy+55);x.stroke();
+ x.textAlign="left";x.fillStyle=M;x.fillText(note,dx+36,cy+7);
+}
 function drawReceipt(p,m){
- const s=sFor(m),W=1000,H=((m.id&&rowFor(m,p.yr).bal>0&&s.upi)?1420:1300)+130,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const s=sFor(m),W=1000,H=((m.id&&rowFor(m,p.yr).bal>0&&s.upi)?1420:1300)+130+(hasSeal()?SEAL_H:0),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const F="'Open Sans',system-ui,sans-serif",B="#17458f",G="#f7a81b",K="#13203a",M="#5b6880";
  const txt=(t,X,Y,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||"left";x.fillText(t,X,Y)};
  const wrap=(t,X,Y,w,lh,f,col)=>{x.font=f;x.fillStyle=col;x.textAlign="left";let line="";for(const wd of String(t).split(" ")){const tst=line?line+" "+wd:wd;if(x.measureText(tst).width>w&&line){x.fillText(line,X,Y);Y+=lh;line=wd}else line=tst}x.fillText(line,X,Y);return Y};
@@ -1028,7 +1042,7 @@ function drawReceipt(p,m){
   const q=qrcode(0,"M");q.addData(upiUrl(balNow,m,yrLabel(p.yr)));q.make();const n=q.getModuleCount(),cell=Math.floor(130/(n+2)),qs=cell*(n+2),qx=W-70-qs-10,qyy=qy+(150-qs)/2;x.fillStyle="#fff";x.fillRect(qx,qyy,qs,qs);x.fillStyle="#000";for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(q.isDark(r,cc))x.fillRect(qx+(cc+1)*cell,qyy+(r+1)*cell,cell,cell)}
  const sy=by+(balNow>0&&s.upi?420:300),cols=[[s.sec,"Secretary","sec"],[s.pres,"President","pres"],[s.tr,"Treasurer","tr"]],cw=(W-140)/3;
  cols.forEach((c,i)=>{if(!c[0])return;const cx=70+cw*i+cw/2;x.strokeStyle="#9aa6bb";x.lineWidth=2;x.beginPath();x.moveTo(cx-cw/2+20,sy);x.lineTo(cx+cw/2-20,sy);x.stroke();const im=sigImg[c[2]];if(im&&im.complete&&im.naturalWidth){const k=Math.min((cw-50)/im.naturalWidth,100/im.naturalHeight);const w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,cx-w/2,sy-6-h,w,h)}txt(c[0],cx,sy+36,"700 23px "+F,K,"center");txt(c[1],cx,sy+66,"400 21px "+F,M,"center")});
- txt("This is a computer-generated receipt.",W/2,H-110,"400 20px "+F,M,"center");
+ sealFoot(x,W,H,"This is a computer-generated receipt.",F);
  x.fillStyle=G;x.fillRect(30,H-80,W-60,50);txt("Service Above Self",W/2,H-46,"700 24px "+F,K,"center");
  return c;
 }
@@ -1071,7 +1085,7 @@ function stData(m,only){
  return{rows,pays,due:rows.reduce((a,r)=>a+r.bal,0)};
 }
 function drawSt(m,only){
- const s=sFor(m),d=stData(m,only),np=Math.min(d.pays.length,10),W=1000,H=620+130+d.rows.length*52+(np?60+np*44:0)+200,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const s=sFor(m),d=stData(m,only),np=Math.min(d.pays.length,10),W=1000,H=620+130+d.rows.length*52+(np?60+np*44:0)+200+(hasSeal()?SEAL_H:0),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const F="'Open Sans',system-ui,sans-serif",B="#17458f",G="#f7a81b",K="#13203a",M="#5b6880",R="#c0283a";
  const txt=(t,X,Y,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||"left";x.fillText(t,X,Y)};
  const now=new Date(),td=String(now.getDate()).padStart(2,"0")+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+now.getFullYear();
@@ -1086,8 +1100,8 @@ function drawSt(m,only){
  txt("Total outstanding",100,y+57,"700 28px "+F,K);txt("₹ "+inr(d.due),W-100,y+60,"800 40px "+F,d.due?R:"#1d7a46","right");y+=150;
  if(np){txt("Payments received",70,y,"700 26px "+F,K);y+=46;
   d.pays.slice(0,np).forEach(p=>{txt(dmy(p.date)||"—",70,y,"400 22px "+F,M);txt(p.mode==="Opening"?"Earlier record":(p.no||"")+"  ·  "+p.mode,260,y,"400 22px "+F,K);txt(yrLabel(p.yr),700,y,"400 22px "+F,M);txt("₹ "+inr(p.amt),W-70,y,"700 22px "+F,K,"right");y+=44})}
- if(s.upi&&d.due){txt("Pay by UPI: "+s.upi,W/2,H-140,"700 26px "+F,B,"center")}
- txt("This is a computer-generated statement.",W/2,H-100,"400 20px "+F,M,"center");
+ if(s.upi&&d.due){txt("Pay by UPI: "+s.upi,W/2,H-140-(hasSeal()?SEAL_H:0),"700 26px "+F,B,"center")}
+ sealFoot(x,W,H,"This is a computer-generated statement.",F);
  x.fillStyle=G;x.fillRect(30,H-80,W-60,50);txt("Service Above Self",W/2,H-46,"700 24px "+F,K,"center");
  return c;
 }
@@ -1625,7 +1639,7 @@ function drawProject(p,H0){
  vs.forEach(v=>{txt(dmy(v.date),70,y,"400 21px "+F,K);txt(v.no||"",210,y,"400 19px "+F,M);txt(fit((vIn(v)?"Sponsor: "+(v.spon||v.mname)+" – ":"")+(v.pur||v.cat||""),370,"400 21px "+F),420,y,"400 21px "+F,K);txt((vIn(v)?"+ ":"")+"₹ "+inr(v.amt),W-70,y,"700 22px "+F,vIn(v)?"#1d7a46":K,"right");x.fillStyle="#e2e7f0";x.fillRect(70,y+16,W-140,1);y+=46});
  y+=24;x.fillStyle="#fff7e6";x.fillRect(70,y,W-140,84);txt("Total spent",100,y+54,"700 28px "+F,K);txt("₹ "+inr(tot),W-100,y+57,"800 38px "+F,B,"right");
  txt(words(tot)+" Only",70,y+124,"italic 600 22px "+F,M);if(pinc)txt("Sponsorship received: ₹ "+inr(pinc)+"   ·   Net cost to club: ₹ "+inr(Math.max(0,tot-pinc)),70,y+160,"700 22px "+F,"#1d7a46");
- const sy=y+260;if(!H0)return drawProject(p,sy+200);
+ const sy=y+260;if(!H0)return drawProject(p,sy+200+(hasSeal()?SEAL_H:0));if(hasSeal())sealFoot(x,W,H,"This is a computer-generated report.",F);
  const cols=[[s.sec,"Secretary","sec"],[s.pres,"President","pres"],[s.tr,"Treasurer","tr"]],cw=(W-140)/3;
  cols.forEach((c,i)=>{if(!c[0])return;const cx=70+cw*i+cw/2;x.strokeStyle="#9aa6bb";x.lineWidth=2;x.beginPath();x.moveTo(cx-cw/2+20,sy);x.lineTo(cx+cw/2-20,sy);x.stroke();const im=sigImg[c[2]];if(im&&im.complete&&im.naturalWidth){const k=Math.min((cw-50)/im.naturalWidth,100/im.naturalHeight);const w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,cx-w/2,sy-6-h,w,h)}txt(c[0],cx,sy+36,"700 23px "+F,K,"center");txt(c[1],cx,sy+66,"400 21px "+F,M,"center")});
  x.fillStyle=G;x.fillRect(30,H-80,W-60,50);txt("Service Above Self",W/2,H-46,"700 24px "+F,K,"center");
@@ -1722,10 +1736,10 @@ function drawVoucher(v,m,H0){
  txt("₹ "+inr(v.amt),270,by+82,"800 54px "+F,"#fff","center");
  x.strokeStyle="#9aa6bb";x.lineWidth=2;x.beginPath();x.moveTo(560,by+90);x.lineTo(W-70,by+90);x.stroke();
  txt("Receiver’s signature",(560+W-70)/2,by+122,"400 21px "+F,M,"center");
- const sy=by+280;if(!H0)return drawVoucher(v,m,sy+230);
+ const sy=by+280;if(!H0)return drawVoucher(v,m,sy+230+(hasSeal()?SEAL_H:0));
  const cols=[[s.sec,"Secretary","sec"],[s.pres,"President","pres"],[s.tr,"Treasurer","tr"]],cw=(W-140)/3;
  cols.forEach((c,i)=>{if(!c[0])return;const cx=70+cw*i+cw/2;x.strokeStyle="#9aa6bb";x.lineWidth=2;x.beginPath();x.moveTo(cx-cw/2+20,sy);x.lineTo(cx+cw/2-20,sy);x.stroke();const im=sigImg[c[2]];if(im&&im.complete&&im.naturalWidth){const k=Math.min((cw-50)/im.naturalWidth,100/im.naturalHeight);const w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,cx-w/2,sy-6-h,w,h)}txt(c[0],cx,sy+36,"700 23px "+F,K,"center");txt(c[1],cx,sy+66,"400 21px "+F,M,"center")});
- txt("This is a computer-generated voucher.",W/2,H-110,"400 20px "+F,M,"center");
+ sealFoot(x,W,H,"This is a computer-generated voucher.",F);
  x.fillStyle=G;x.fillRect(30,H-80,W-60,50);txt("Service Above Self",W/2,H-46,"700 24px "+F,K,"center");
  return c;
 }
@@ -1846,6 +1860,18 @@ function applyLogo(){const u=S.sigs.logo;["#logoBox","#logoBox2","#logoBox3"].fo
 $("#logoUp").addEventListener("click",()=>{$("#logoFile").value="";$("#logoFile").click()});
 $("#logoFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=async()=>{URL.revokeObjectURL(u);const k=Math.min(1,400/im.naturalWidth,400/im.naturalHeight),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);await saveSig("logo",c.toDataURL("image/png"));applyLogo()};im.onerror=()=>flash($("#sigMsg"),t("sig_bad"));im.src=u});
 $("#logoRm").addEventListener("click",async()=>{await saveSig("logo",null);applyLogo()});
+/* club seal: white background made see-through, empty margins trimmed */
+function applySeal(){const el=$("#sealBox");if(!el)return;el.innerHTML="";const u=S.sigs.seal;if(u){const im=new Image();im.src=u;im.alt="Club seal";im.style.cssText="max-width:100%;max-height:100%;display:block";el.appendChild(im)}else el.textContent=t("no_sig")}
+$("#sealUp").addEventListener("click",()=>{$("#sealFile").value="";$("#sealFile").click()});
+$("#sealFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+ im.onload=async()=>{URL.revokeObjectURL(u);const k=Math.min(1,500/im.naturalWidth,500/im.naturalHeight),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k));
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h),a=d.data;let mnx=w,mny=h,mxx=-1,mxy=-1;
+  for(let i=0;i<a.length;i+=4){if(a[i+3]<10||(a[i]>235&&a[i+1]>235&&a[i+2]>235)){a[i+3]=0;continue}const p=i/4,px=p%w,py=(p-px)/w;if(px<mnx)mnx=px;if(px>mxx)mxx=px;if(py<mny)mny=py;if(py>mxy)mxy=py}
+  x.putImageData(d,0,0);if(mxx<0){flash($("#sigMsg"),t("sig_bad"));return}
+  const pad=4,cx=Math.max(0,mnx-pad),cy=Math.max(0,mny-pad),cw=Math.min(w,mxx+pad+1)-cx,ch=Math.min(h,mxy+pad+1)-cy,o=document.createElement("canvas");o.width=cw;o.height=ch;o.getContext("2d").drawImage(c,cx,cy,cw,ch,0,0,cw,ch);
+  await saveSig("seal",o.toDataURL("image/png"));applySeal()};
+ im.onerror=()=>flash($("#sigMsg"),t("sig_bad"));im.src=u});
+$("#sealRm").addEventListener("click",async()=>{await saveSig("seal",null);applySeal()});
 
 /* one-click Excel downloads: members, receipts, report */
 const xlDmy=d=>{const a=String(d||"").split("-");return a.length===3?a[2]+"-"+a[1]+"-"+a[0]:String(d||"")};
@@ -1906,8 +1932,8 @@ $("#sigOk").addEventListener("click",async()=>{
 const SIGK=[["pres","pres"],["sec","sec"],["tr","treasurer"]];
 let sigKey=null;
 function renderSigs(){
- try{applyLogo()}catch(e){}
- SIGK.forEach(([k])=>{const u=S.sigs[k];if(u){if(!sigImg[k]||sigImg[k].src!==u){const im=new Image();im.src=u;sigImg[k]=im}}else delete sigImg[k]});
+ try{applyLogo();applySeal()}catch(e){}
+ [...SIGK,["seal"]].forEach(([k])=>{const u=S.sigs[k];if(u){if(!sigImg[k]||sigImg[k].src!==u){const im=new Image();im.src=u;sigImg[k]=im}}else delete sigImg[k]});
  const box=$("#sigRows");box.innerHTML="";
  SIGK.forEach(([k,lab])=>{
   const r=document.createElement("div");r.className="sig";
