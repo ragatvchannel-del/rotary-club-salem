@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rotary Salem Happy – My statement</title>
+<link rel="manifest" href="/mysubscription.webmanifest">
+<meta name="theme-color" content="#17458f">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Rotary">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="A member self-service page for a Rotary club's subscription dues: a member enters their member ID and registered mobile number to see only their own yearly fee, payments and balance, with a UPI QR to pay what is due. Blue-and-gold club styling, English and Tamil. Also called a dues statement lookup or member account check.">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -24,6 +32,9 @@ header{background:var(--blue);color:#fff;padding:22px 0 90px}
 header small{color:var(--gold);font-weight:700;font-size:14px;display:block}
 header h1{font-size:clamp(26px,6vw,38px);font-weight:800;margin-top:4px}
 header p{color:#c9d6ee;margin:10px 0 0}
+#inst{background:var(--gold);border:0;color:#13203a;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:800}
+#inst[hidden],.ios[hidden]{display:none}
+header .ios{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 12px;font-size:14px;color:#fff}
 #lang{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:600}
 form{background:var(--bg);border-radius:18px;padding:22px;margin-top:-66px;box-shadow:0 8px 30px rgba(10,25,60,.18);border:1px solid var(--line)}
 label{display:block;font-weight:600;font-size:14px;color:var(--mute);margin-bottom:14px}
@@ -33,7 +44,8 @@ input{display:block;width:100%;min-height:48px;border:1px solid var(--line);bord
 .note{font-size:13px;color:var(--mute)}
 </style>
 <header><div class="wrap">
- <div class="top"><div><small id="club">Rotary Club of Salem Happy &amp; Aura</small><h1 data-t="h">My subscription statement</h1></div><button id="lang" type="button">தமிழ்</button></div>
+ <div class="top"><div><small id="club">Rotary Club of Salem Happy &amp; Aura</small><h1 data-t="h">My subscription statement</h1></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button id="inst" type="button" hidden data-t="inst">📲 Install app</button><button id="lang" type="button">தமிழ்</button></div></div>
+ <p class="ios" id="iosHint" hidden data-t="ios">On iPhone / iPad: tap Share, then “Add to Home Screen” to install this as an app.</p>
  <p data-t="sub">Enter your member ID and the mobile number registered with the club. You will see only your own account.</p>
 </div></header>
 <main class="wrap">
@@ -93,8 +105,8 @@ body.hide #lock{display:flex}
 <script>
 {
 const D={club:"Rotary Club of Salem Happy & Aura",upi:"",tr:"",updated:"live"};
-const L={en:{h:"My subscription statement",sub:"Enter your member ID and the mobile number registered with the club. You will see only your own account.",mid:"Member ID",mob:"Registered mobile number",view:"View my statement",wait:"Checking…",nf:"No match. Check your member ID and the mobile number registered with the club, or contact the treasurer.",yr:"Rotary year",fee:"Fee",paid:"Paid",bal:"Balance",out:"Total outstanding",clear:"All paid – thank you!",pays:"Payments received",earlier:"Earlier record",scan:"Scan to pay with GPay, PhonePe, Paytm or any UPI app",after:"After paying, send the screenshot or UTR to the treasurer for your receipt.",upd:"Statements updated on ",lastd:"Last date to pay",lock:"Hidden for privacy – tap to view again",out_msg:"Closed after 3 minutes for privacy. Enter your details again.",pjh:"Club projects",live:"● Live – always shows the latest figures from the club records.",neterr:"Could not connect. Check your internet and try again.",all:"All years",per:{full:"Full year",half:"Half year",h1:"Half year",h2:"Half year",q:"Quarterly",m:"Monthly"},total:"Total",hon:"Honorary member – no club subscription fee applies to you. Thank you for being a valued Honorary Member of our club.",ty:{"Happy Club":"Happy Club","Happy Aura":"Aura Satellite Club","Both clubs":"Happy & Satellite Club","Honorary":"Honorary member"},fs:"My fee structure",pjs:"What each project cost – tap a project to see the details.",tot:"Total spent",mno:"Member no. "},
-ta:{h:"என் சந்தா கணக்கு அறிக்கை",sub:"உங்கள் உறுப்பினர் எண்ணையும் சங்கத்தில் பதிவு செய்த கைபேசி எண்ணையும் உள்ளிடுங்கள். உங்கள் கணக்கு மட்டுமே தெரியும்.",mid:"உறுப்பினர் எண்",mob:"பதிவு செய்த கைபேசி எண்",view:"என் அறிக்கையைப் பார்",wait:"சரிபார்க்கிறது…",nf:"பொருந்தவில்லை. உறுப்பினர் எண், பதிவு செய்த கைபேசி எண்ணைச் சரிபார்க்கவும் அல்லது பொருளாளரைத் தொடர்பு கொள்ளவும்.",yr:"ரோட்டரி ஆண்டு",fee:"கட்டணம்",paid:"செலுத்தியது",bal:"மீதி",out:"மொத்த நிலுவை",clear:"முழுமையாகச் செலுத்தப்பட்டது – நன்றி!",pays:"பெற்ற தொகைகள்",earlier:"முந்தைய பதிவு",scan:"GPay, PhonePe, Paytm அல்லது எந்த UPI ஆப்பிலும் ஸ்கேன் செய்து செலுத்துங்கள்",after:"செலுத்திய பின் ஸ்கிரீன்ஷாட் அல்லது UTR-ஐ பொருளாளருக்கு அனுப்பி ரசீது பெறுங்கள்.",upd:"அறிக்கைகள் புதுப்பிக்கப்பட்ட தேதி: ",lastd:"செலுத்த கடைசி தேதி",lock:"தனியுரிமைக்காக மறைக்கப்பட்டது – மீண்டும் பார்க்கத் தட்டவும்",out_msg:"தனியுரிமைக்காக 3 நிமிடத்தில் மூடப்பட்டது. மீண்டும் விவரங்களை உள்ளிடவும்.",pjh:"சங்கத் திட்டங்கள்",live:"● நேரடி – சங்கப் பதிவுகளின் சமீபத்திய விவரங்கள் எப்போதும் காட்டப்படும்.",neterr:"இணைக்க முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",all:"அனைத்து ஆண்டுகள்",per:{full:"முழு ஆண்டு",half:"அரையாண்டு",h1:"அரையாண்டு",h2:"அரையாண்டு",q:"காலாண்டு",m:"மாதம்"},total:"மொத்தம்",hon:"கௌரவ உறுப்பினர் – உங்களுக்கு சங்க சந்தா கட்டணம் இல்லை. எங்கள் சங்கத்தின் மதிப்புமிக்க கௌரவ உறுப்பினராக இருப்பதற்கு நன்றி.",ty:{"Happy Club":"Happy Club","Happy Aura":"Aura Satellite Club","Both clubs":"Happy & Satellite Club","Honorary":"கௌரவ உறுப்பினர்"},fs:"என் கட்டண அமைப்பு",pjs:"ஒவ்வொரு திட்டத்தின் செலவு – விவரம் காண திட்டத்தைத் தட்டவும்.",tot:"மொத்தச் செலவு",mno:"உறுப்பினர் எண் "}};
+const L={en:{h:"My subscription statement",sub:"Enter your member ID and the mobile number registered with the club. You will see only your own account.",mid:"Member ID",mob:"Registered mobile number",view:"View my statement",inst:"📲 Install app",ios:"On iPhone / iPad: tap Share, then “Add to Home Screen” to install this as an app.",wait:"Checking…",nf:"No match. Check your member ID and the mobile number registered with the club, or contact the treasurer.",yr:"Rotary year",fee:"Fee",paid:"Paid",bal:"Balance",out:"Total outstanding",clear:"All paid – thank you!",pays:"Payments received",earlier:"Earlier record",scan:"Scan to pay with GPay, PhonePe, Paytm or any UPI app",after:"After paying, send the screenshot or UTR to the treasurer for your receipt.",upd:"Statements updated on ",lastd:"Last date to pay",lock:"Hidden for privacy – tap to view again",out_msg:"Closed after 3 minutes for privacy. Enter your details again.",pjh:"Club projects",live:"● Live – always shows the latest figures from the club records.",neterr:"Could not connect. Check your internet and try again.",all:"All years",per:{full:"Full year",half:"Half year",h1:"Half year",h2:"Half year",q:"Quarterly",m:"Monthly"},total:"Total",hon:"Honorary member – no club subscription fee applies to you. Thank you for being a valued Honorary Member of our club.",ty:{"Happy Club":"Happy Club","Happy Aura":"Aura Satellite Club","Both clubs":"Happy & Satellite Club","Honorary":"Honorary member"},fs:"My fee structure",pjs:"What each project cost – tap a project to see the details.",tot:"Total spent",mno:"Member no. "},
+ta:{h:"என் சந்தா கணக்கு அறிக்கை",sub:"உங்கள் உறுப்பினர் எண்ணையும் சங்கத்தில் பதிவு செய்த கைபேசி எண்ணையும் உள்ளிடுங்கள். உங்கள் கணக்கு மட்டுமே தெரியும்.",mid:"உறுப்பினர் எண்",mob:"பதிவு செய்த கைபேசி எண்",view:"என் அறிக்கையைப் பார்",inst:"📲 ஆப்பாக நிறுவு",ios:"iPhone / iPad-ல்: Share அழுத்தி “Add to Home Screen” தேர்ந்தெடுத்து ஆப்பாக நிறுவவும்.",wait:"சரிபார்க்கிறது…",nf:"பொருந்தவில்லை. உறுப்பினர் எண், பதிவு செய்த கைபேசி எண்ணைச் சரிபார்க்கவும் அல்லது பொருளாளரைத் தொடர்பு கொள்ளவும்.",yr:"ரோட்டரி ஆண்டு",fee:"கட்டணம்",paid:"செலுத்தியது",bal:"மீதி",out:"மொத்த நிலுவை",clear:"முழுமையாகச் செலுத்தப்பட்டது – நன்றி!",pays:"பெற்ற தொகைகள்",earlier:"முந்தைய பதிவு",scan:"GPay, PhonePe, Paytm அல்லது எந்த UPI ஆப்பிலும் ஸ்கேன் செய்து செலுத்துங்கள்",after:"செலுத்திய பின் ஸ்கிரீன்ஷாட் அல்லது UTR-ஐ பொருளாளருக்கு அனுப்பி ரசீது பெறுங்கள்.",upd:"அறிக்கைகள் புதுப்பிக்கப்பட்ட தேதி: ",lastd:"செலுத்த கடைசி தேதி",lock:"தனியுரிமைக்காக மறைக்கப்பட்டது – மீண்டும் பார்க்கத் தட்டவும்",out_msg:"தனியுரிமைக்காக 3 நிமிடத்தில் மூடப்பட்டது. மீண்டும் விவரங்களை உள்ளிடவும்.",pjh:"சங்கத் திட்டங்கள்",live:"● நேரடி – சங்கப் பதிவுகளின் சமீபத்திய விவரங்கள் எப்போதும் காட்டப்படும்.",neterr:"இணைக்க முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",all:"அனைத்து ஆண்டுகள்",per:{full:"முழு ஆண்டு",half:"அரையாண்டு",h1:"அரையாண்டு",h2:"அரையாண்டு",q:"காலாண்டு",m:"மாதம்"},total:"மொத்தம்",hon:"கௌரவ உறுப்பினர் – உங்களுக்கு சங்க சந்தா கட்டணம் இல்லை. எங்கள் சங்கத்தின் மதிப்புமிக்க கௌரவ உறுப்பினராக இருப்பதற்கு நன்றி.",ty:{"Happy Club":"Happy Club","Happy Aura":"Aura Satellite Club","Both clubs":"Happy & Satellite Club","Honorary":"கௌரவ உறுப்பினர்"},fs:"என் கட்டண அமைப்பு",pjs:"ஒவ்வொரு திட்டத்தின் செலவு – விவரம் காண திட்டத்தைத் தட்டவும்.",tot:"மொத்தச் செலவு",mno:"உறுப்பினர் எண் "}};
 let lang="en";try{lang=localStorage.getItem("rcsh-lang")||"en"}catch(e){}
 const t=k=>L[lang][k],$=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -180,6 +192,14 @@ document.addEventListener("dragstart",e=>e.preventDefault());
 document.addEventListener("copy",e=>{if(document.body.classList.contains("in"))e.preventDefault()});
 $("#lang").addEventListener("click",()=>{lang=lang==="en"?"ta":"en";try{localStorage.setItem("rcsh-lang",lang)}catch(e){}apply()});
 apply();
+/* install as an app (members' page only) */
+{const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;let ask=null;
+ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/mysubscription-sw.js",{scope:"/mysubscription"}).catch(()=>{});
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;if(!standalone)$("#inst").hidden=false});
+ $("#inst").addEventListener("click",async()=>{if(!ask)return;ask.prompt();try{await ask.userChoice}catch(e){}ask=null;$("#inst").hidden=true});
+ addEventListener("appinstalled",()=>{$("#inst").hidden=true});
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(ios&&!standalone)$("#iosHint").hidden=false}
 }
 </script>
 </body>

@@ -678,7 +678,7 @@ window.SBDB=(function(){
 </script>
 <script>
 {
-const APP_VER=51;
+const APP_VER=52;
 const lastD=s=>{const d=(s.dues||{})[s.year];if(!d)return"";const a=d.split("-");return a[2]+"-"+a[1]+"-"+a[0]};
 const PAY={en:(s,a)=>!s.upi||a==="0"?"":`\n\n💳 Pay ₹${a} now by UPI\nUPI ID: ${s.upi}\n(Long-press the UPI ID to copy it, then pay in GPay / PhonePe / Paytm. Please send the screenshot after paying.)`,
  ta:(s,a)=>!s.upi||a==="0"?"":`\n\n💳 ₹${a} இப்போதே UPI-ல் செலுத்துங்கள்\nUPI ID: ${s.upi}\n(UPI ID-ஐ நீண்ட நேரம் அழுத்தி நகலெடுத்து GPay / PhonePe / Paytm-ல் செலுத்தவும். செலுத்திய பின் ஸ்கிரீன்ஷாட் அனுப்பவும்.)`};
@@ -1479,7 +1479,7 @@ $("#fToggle").addEventListener("click",()=>{const b=$("#fBox"),open=b.hidden;b.h
 $("#dClub").addEventListener("click",e=>{const dc=e.target.closest("[data-dc]");if(dc){dC=dc.dataset.dc;renderDues();renderRcSum()}});
 $("#dMy").addEventListener("click",e=>{const dm=e.target.closest("[data-dm]");if(dm){dM=dm.dataset.dm;if(dM[0]==="y")fSc=dM.slice(2);else if(dM[0]==="c")fSc="all";renderDues();renderRcSum();renderMembers()}});
 /* members' statement page – live link */
-const PT_URL=(/vercel\.app$/.test(location.hostname)?location.origin:"https://rotary-happy-fees.vercel.app")+"/statement.html";
+const PT_URL=(/vercel\.app$/.test(location.hostname)?location.origin:"https://rotary-happy-fees.vercel.app")+"/mysubscription";
 function ptInit(){const l=$("#ptLink");if(!l)return;l.value=PT_URL;$("#ptOpen").href=PT_URL;$("#ptWa").href="https://wa.me/?text="+encodeURIComponent(t("pt_wa")(S.settings.club||DEF.club,PT_URL))}
 $("#ptCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(PT_URL);$("#ptMsg").textContent="✓ "+t("pt_copied")}catch(e){$("#ptLink").select();$("#ptMsg").textContent=t("pt_sel")}});
 ptInit();
