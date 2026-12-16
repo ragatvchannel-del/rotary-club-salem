@@ -678,7 +678,7 @@ window.SBDB=(function(){
 </script>
 <script>
 {
-const APP_VER=50;
+const APP_VER=51;
 const lastD=s=>{const d=(s.dues||{})[s.year];if(!d)return"";const a=d.split("-");return a[2]+"-"+a[1]+"-"+a[0]};
 const PAY={en:(s,a)=>!s.upi||a==="0"?"":`\n\n💳 Pay ₹${a} now by UPI\nUPI ID: ${s.upi}\n(Long-press the UPI ID to copy it, then pay in GPay / PhonePe / Paytm. Please send the screenshot after paying.)`,
  ta:(s,a)=>!s.upi||a==="0"?"":`\n\n💳 ₹${a} இப்போதே UPI-ல் செலுத்துங்கள்\nUPI ID: ${s.upi}\n(UPI ID-ஐ நீண்ட நேரம் அழுத்தி நகலெடுத்து GPay / PhonePe / Paytm-ல் செலுத்தவும். செலுத்திய பின் ஸ்கிரீன்ஷாட் அனுப்பவும்.)`};
@@ -1010,6 +1010,15 @@ function sealFoot(x,W,H,note,F){
  const dx=70+S0+30;x.strokeStyle="#9aa6bb";x.lineWidth=2;x.beginPath();x.moveTo(dx,cy-55);x.lineTo(dx,cy+55);x.stroke();
  x.textAlign="left";x.fillStyle=M;x.fillText(note,dx+36,cy+7);
 }
+/* Secretary · President · Treasurer signature row (line at sy) */
+function sigRow(x,W,sy,s,F){
+ const K="#13203a",M="#5b6880",cols=[[s.sec,"Secretary","sec"],[s.pres,"President","pres"],[s.tr,"Treasurer","tr"]],cw=(W-140)/3;
+ cols.forEach((c,i)=>{if(!c[0])return;const cx=70+cw*i+cw/2;x.strokeStyle="#9aa6bb";x.lineWidth=2;x.beginPath();x.moveTo(cx-cw/2+20,sy);x.lineTo(cx+cw/2-20,sy);x.stroke();
+  const im=sigImg[c[2]];if(im&&im.complete&&im.naturalWidth){const k=Math.min((cw-50)/im.naturalWidth,100/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,cx-w/2,sy-6-h,w,h)}
+  x.textAlign="center";x.font="700 23px "+F;x.fillStyle=K;x.fillText(c[0],cx,sy+36);x.font="400 21px "+F;x.fillStyle=M;x.fillText(c[1],cx,sy+66)});
+}
+/* make sure seal + signature images have finished loading before drawing */
+const sigsReady=()=>Promise.all(["seal","sec","pres","tr"].map(k=>{const im=sigImg[k];if(!im||im.complete)return null;return(im.decode?im.decode():new Promise(r=>{im.onload=im.onerror=r})).catch(()=>{})}));
 function drawReceipt(p,m){
  const s=sFor(m),W=1000,H=((m.id&&rowFor(m,p.yr).bal>0&&s.upi)?1420:1300)+130+(hasSeal()?SEAL_H:0),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const F="'Open Sans',system-ui,sans-serif",B="#17458f",G="#f7a81b",K="#13203a",M="#5b6880";
@@ -1050,7 +1059,7 @@ async function showReceipt(p){
  rcId=p.id;rcBlob=null;const m=S.members.find(x=>x.id===p.mid)||{name:p.mname||"",phone:""};
  rcName="Receipt-"+String(p.no||"").replace(/[^A-Za-z0-9-]+/g,"-")+".png";
  $("#rcCard").innerHTML="";$("#rcMsg").textContent="";open("#dRc");
- try{await document.fonts.load("800 44px 'Open Sans'");await document.fonts.load("italic 700 30px 'Open Sans'")}catch(e){}
+ try{await document.fonts.load("800 44px 'Open Sans'");await document.fonts.load("italic 700 30px 'Open Sans'")}catch(e){}await sigsReady();
  await ensurePhoto(m);const c=drawReceipt(p,m),img=new Image();img.alt=t("receipt")+" "+(p.no||"");img.src=c.toDataURL("image/png");$("#rcCard").appendChild(img);
  c.toBlob(b=>{rcBlob=b},"image/png");
  const msg=rcText(p,m);
@@ -1085,7 +1094,7 @@ function stData(m,only){
  return{rows,pays,due:rows.reduce((a,r)=>a+r.bal,0)};
 }
 function drawSt(m,only){
- const s=sFor(m),d=stData(m,only),np=Math.min(d.pays.length,10),W=1000,H=620+130+d.rows.length*52+(np?60+np*44:0)+200+(hasSeal()?SEAL_H:0),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const s=sFor(m),d=stData(m,only),np=Math.min(d.pays.length,10),W=1000,H=620+130+d.rows.length*52+(np?60+np*44:0)+200+220+(hasSeal()?SEAL_H:0),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const F="'Open Sans',system-ui,sans-serif",B="#17458f",G="#f7a81b",K="#13203a",M="#5b6880",R="#c0283a";
  const txt=(t,X,Y,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||"left";x.fillText(t,X,Y)};
  const now=new Date(),td=String(now.getDate()).padStart(2,"0")+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+now.getFullYear();
@@ -1100,7 +1109,9 @@ function drawSt(m,only){
  txt("Total outstanding",100,y+57,"700 28px "+F,K);txt("₹ "+inr(d.due),W-100,y+60,"800 40px "+F,d.due?R:"#1d7a46","right");y+=150;
  if(np){txt("Payments received",70,y,"700 26px "+F,K);y+=46;
   d.pays.slice(0,np).forEach(p=>{txt(dmy(p.date)||"—",70,y,"400 22px "+F,M);txt(p.mode==="Opening"?"Earlier record":(p.no||"")+"  ·  "+p.mode,260,y,"400 22px "+F,K);txt(yrLabel(p.yr),700,y,"400 22px "+F,M);txt("₹ "+inr(p.amt),W-70,y,"700 22px "+F,K,"right");y+=44})}
- if(s.upi&&d.due){txt("Pay by UPI: "+s.upi,W/2,H-140-(hasSeal()?SEAL_H:0),"700 26px "+F,B,"center")}
+ const sgy=H-220-(hasSeal()?SEAL_H:0);
+ if(s.upi&&d.due){txt("Pay by UPI: "+s.upi,W/2,sgy-140,"700 26px "+F,B,"center")}
+ sigRow(x,W,sgy,s,F);
  sealFoot(x,W,H,"This is a computer-generated statement.",F);
  x.fillStyle=G;x.fillRect(30,H-80,W-60,50);txt("Service Above Self",W/2,H-46,"700 24px "+F,K,"center");
  return c;
@@ -1110,13 +1121,17 @@ const period=y=>lang==="ta"?"ஜூன் "+y+" – மே "+(+y+1):"June "+y+" 
 const stRows=d=>d.rows.map(r=>`▪ ${yrLabel(r.y)} (${period(r.y)})\n   ${t("fee")} ₹${inr(r.fee)}  |  ${t("paid")} ₹${inr(r.paid)}  |  ${r.bal?t("balance")+" ₹"+inr(r.bal):t("fully_paid")+" ✓"}`).join("\n\n");
 let stM=null,stTitle="Subscription Statement";
 $("#stYr").addEventListener("change",()=>{if(stM)drawStDlg()});
-function openSt(id){
- const m=S.members.find(x=>x.id===id);if(!m)return;stM=m;yrOpts($("#stYr"));$("#stMsg").textContent="";open("#dSt");drawStDlg();
+function openSt(id,yr){
+ const m=S.members.find(x=>x.id===id);if(!m)return Promise.resolve();stM=m;yrOpts($("#stYr"));
+ if(yr!=null&&[...$("#stYr").options].some(o=>o.value===String(yr)))$("#stYr").value=String(yr);
+ $("#stMsg").textContent="";open("#dSt");return drawStDlg();
 }
+let stTok=0;
 async function drawStDlg(){
- const m=stM,only=$("#stYr").value;stBlob=null;$("#stCard").innerHTML="";
+ const tok=++stTok,m=stM,only=$("#stYr").value;stBlob=null;$("#stCard").innerHTML="";
  try{await document.fonts.load("800 44px 'Open Sans'")}catch(e){}
- await ensurePhoto(m);const c=drawSt(m,only),img=new Image();img.alt=t("st_title");img.src=c.toDataURL("image/png");$("#stCard").appendChild(img);c.toBlob(b=>{stBlob=b},"image/png");
+ await ensurePhoto(m);await sigsReady();if(tok!==stTok)return;
+ $("#stCard").innerHTML="";const c=drawSt(m,only),img=new Image();img.alt=t("st_title");img.src=c.toDataURL("image/png");$("#stCard").appendChild(img);c.toBlob(b=>{stBlob=b},"image/png");
  stName="Statement-"+String(m.name||"member").replace(/[^A-Za-z0-9]+/g,"-")+(only!=="all"?"-"+yrLabel(only):"")+".png";
  const d=stData(m,only),rows=stRows(d);
  const wa=$("#stWa");if(m.phone){wa.href=waLink(m.phone,t("st_msg")(sFor(m),m,rows,inr(d.due)));wa.style.display=""}else wa.style.display="none";
@@ -1343,7 +1358,7 @@ function renderRcSum(){const box=$("#rcSum");if(!box)return;const q=($("#rq")||{
 }
 $("#rq").addEventListener("input",renderRcSum);
 $("#rFilt").addEventListener("click",e=>{const b=e.target.closest("[data-rf]");if(b){rF=b.dataset.rf;renderRcSum()}});
-$("#rcSum").addEventListener("click",e=>{const b=e.target.closest("[data-rimg]");if(b){stTitle="Payment Receipt";openSt(b.dataset.rimg);$("#stYr").value=fSc;drawStDlg().finally(()=>{stTitle="Subscription Statement"})}});
+$("#rcSum").addEventListener("click",e=>{const b=e.target.closest("[data-rimg]");if(b){stTitle="Payment Receipt";openSt(b.dataset.rimg,fSc).finally(()=>{stTitle="Subscription Statement"})}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-shown]");if(!b)return;const ty=b.dataset.shown;
  nOverride=rcShown.filter(r=>ty==="rcpt"?r.paid>0:r.bal>0).map(r=>r.m.id);yrOpts($("#nYr"));$("#nYr").value=fSc;$("#nType").value=ty;nSent=new Set();renderNot();open("#dNot")});
 
@@ -1584,7 +1599,7 @@ $("#rpImg").addEventListener("click",async()=>{
  const d=repData(),W=1000,F="'Open Sans',system-ui,sans-serif",B="#17458f",G="#f7a81b",K="#13203a",M="#5b6880";
  const n=d.g.none.length+d.g.part.length+d.g.full.length,H=1000+n*38+Object.keys(d.byP).length*36+300,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const txt=(s_,X,Y,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s_,X,Y)};
- try{await document.fonts.load("800 44px 'Open Sans'")}catch(e){}
+ try{await document.fonts.load("800 44px 'Open Sans'")}catch(e){}await sigsReady();
  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.strokeStyle=B;x.lineWidth=6;x.strokeRect(18,18,W-36,H-36);
  x.fillStyle=B;x.fillRect(30,30,W-60,190);txt($("#clubName").textContent,W/2,100,"800 38px "+F,"#fff","center");txt("Collection Report "+yrLabel(d.y),W/2,148,"700 30px "+F,G,"center");
  const nw=new Date();txt("As on "+String(nw.getDate()).padStart(2,"0")+"-"+String(nw.getMonth()+1).padStart(2,"0")+"-"+nw.getFullYear()+(d.last?"  ·  Last date "+d.last:""),W/2,192,"400 22px "+F,"#c9d6ee","center");
@@ -1647,7 +1662,7 @@ function drawProject(p,H0){
 }
 async function showProject(id){
  const p=S.projects.find(x=>x.id===id);if(!p)return;pjBlob=null;$("#pjCard").innerHTML="";$("#pjMsg").textContent="";open("#dPj");
- try{await document.fonts.load("800 44px 'Open Sans'");await document.fonts.load("italic 600 22px 'Open Sans'")}catch(e){}
+ try{await document.fonts.load("800 44px 'Open Sans'");await document.fonts.load("italic 600 22px 'Open Sans'")}catch(e){}await sigsReady();
  const c=drawProject(p),img=new Image();img.alt=p.name;img.src=c.toDataURL("image/png");$("#pjCard").appendChild(img);c.toBlob(b=>{pjBlob=b},"image/png");
  pjFile="Project-"+String(p.name).replace(/[^A-Za-z0-9]+/g,"-")+".png";
  const vs=pjVs(id),rows=vs.map(v=>`▪ ${dmy(v.date)} – ${v.pur||v.cat}: ₹${inr(v.amt)}`).join("\n");
@@ -1745,7 +1760,7 @@ function drawVoucher(v,m,H0){
 }
 async function showVoucher(v){
  const m=S.members.find(x=>x.id===v.mid)||{name:v.mname,no:v.mno,club:v.club,phone:""};vcBlob=null;$("#vcCard").innerHTML="";$("#vcMsg").textContent="";open("#dVc");
- try{await document.fonts.load("800 44px 'Open Sans'");await document.fonts.load("italic 700 30px 'Open Sans'")}catch(e){}
+ try{await document.fonts.load("800 44px 'Open Sans'");await document.fonts.load("italic 700 30px 'Open Sans'")}catch(e){}await sigsReady();
  await ensurePhoto(m);const c=drawVoucher(v,m),img=new Image();img.alt=t("v_view")+" "+(v.no||"");img.src=c.toDataURL("image/png");$("#vcCard").appendChild(img);c.toBlob(b=>{vcBlob=b},"image/png");
  vcName="Voucher-"+String(v.no||"").replace(/[^A-Za-z0-9-]+/g,"-")+".png";
  const wa=$("#vcWa");if(m.phone){wa.href=waLink(m.phone,t("v_msg")(sFor(m),{...v,amt:inr(v.amt),date:dmy(v.date)},m));wa.style.display=""}else wa.style.display="none";
@@ -1827,7 +1842,7 @@ async function renderReq(){
  rqBlob=null;$("#rqCard").innerHTML="";
  if(!s.upi){$("#rqWarn").textContent=t("no_upi");$("#rqWa").style.display="none";return}
  $("#rqWarn").textContent="";if(!(amt>0))return;
- try{await document.fonts.load("800 44px 'Open Sans'")}catch(e){}
+ try{await document.fonts.load("800 44px 'Open Sans'")}catch(e){}await sigsReady();
  const c=drawReq(m,amt,note),img=new Image();img.alt=t("req_title");img.src=c.toDataURL("image/png");$("#rqCard").appendChild(img);
  c.toBlob(b=>{rqBlob=b},"image/png");
  rqName="Payment-request-"+String(m.name||"member").replace(/[^A-Za-z0-9]+/g,"-")+".png";
