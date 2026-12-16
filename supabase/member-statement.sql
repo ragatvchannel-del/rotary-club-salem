@@ -29,6 +29,12 @@ begin
   return jsonb_build_object(
     'id', m.id,
     'member', m.data - 'photo',
+    'photo', case when m.data->>'photo' like 'data:image/%' then m.data->>'photo' end,
+    -- Secretary / President / Treasurer signatures and the club seal, for the statement PDF
+    'sigs', coalesce((
+      select jsonb_object_agg(g.id, g.data->>'img')
+      from app_docs g where g.col = 'sigs' and g.id in ('sec', 'pres', 'tr', 'seal')
+        and g.data->>'img' like 'data:image/%'), '{}'::jsonb),
     'payments', coalesce((
       select jsonb_agg(jsonb_build_object('date', p.data->>'date', 'no', p.data->>'no',
                'mode', p.data->>'mode', 'amt', p.data->'amt', 'yr', p.data->'yr', 'at', p.data->>'at'))
@@ -36,7 +42,8 @@ begin
     'settings', coalesce((
       select jsonb_build_object('club', s.data->'club', 'clubAura', s.data->'clubAura', 'year', s.data->'year',
                'fee', s.data->'fee', 'feeAura', s.data->'feeAura', 'fees', s.data->'fees',
-               'upi', s.data->'upi', 'tr', s.data->'tr', 'dues', s.data->'dues')
+               'upi', s.data->'upi', 'tr', s.data->'tr', 'dues', s.data->'dues',
+               'pres', s.data->'pres', 'sec', s.data->'sec')
       from app_docs s where s.col = 'config' and s.id = 'settings'), '{}'::jsonb),
     'projects', coalesce((
       select jsonb_agg(jsonb_build_object('name', pj.data->>'name', 'date', pj.data->>'date',
