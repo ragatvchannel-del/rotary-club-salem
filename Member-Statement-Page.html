@@ -81,6 +81,12 @@ h2{font-size:18px;margin:22px 0 8px}
 </style>
  <div id="out" hidden></div>
 <style>
+#acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-22px 0 34px}#acts[hidden]{display:none}
+#acts button{min-height:50px;border-radius:12px;font-weight:800;cursor:pointer;border:2px solid var(--blue);padding:0 10px}
+#dl{background:var(--blue);color:#fff}#pr{background:var(--bg);color:var(--blue)}#acts button:disabled{opacity:.6;cursor:wait}
+</style>
+ <div id="acts" hidden><button type="button" id="dl" data-t="dl">⬇ Download PDF</button><button type="button" id="pr" data-t="pr">🖨 Print statement</button></div>
+<style>
 body.in #out,body.in #pj{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #wm{position:fixed;inset:0;pointer-events:none;z-index:5;display:none;opacity:.13}
 body.in #wm{display:block}
@@ -105,8 +111,8 @@ body.hide #lock{display:flex}
 <script>
 {
 const D={club:"Rotary Club of Salem Happy & Aura",upi:"",tr:"",updated:"live"};
-const L={en:{h:"My subscription statement",sub:"Enter your member ID and the mobile number registered with the club. You will see only your own account.",mid:"Member ID",mob:"Registered mobile number",view:"View my statement",inst:"📲 Install app",ios:"On iPhone / iPad: tap Share, then “Add to Home Screen” to install this as an app.",wait:"Checking…",nf:"No match. Check your member ID and the mobile number registered with the club, or contact the treasurer.",yr:"Rotary year",fee:"Fee",paid:"Paid",bal:"Balance",out:"Total outstanding",clear:"All paid – thank you!",pays:"Payments received",earlier:"Earlier record",scan:"Scan to pay with GPay, PhonePe, Paytm or any UPI app",after:"After paying, send the screenshot or UTR to the treasurer for your receipt.",upd:"Statements updated on ",lastd:"Last date to pay",lock:"Hidden for privacy – tap to view again",out_msg:"Closed after 3 minutes for privacy. Enter your details again.",pjh:"Club projects",live:"● Live – always shows the latest figures from the club records.",neterr:"Could not connect. Check your internet and try again.",all:"All years",per:{full:"Full year",half:"Half year",h1:"Half year",h2:"Half year",q:"Quarterly",m:"Monthly"},total:"Total",hon:"Honorary member – no club subscription fee applies to you. Thank you for being a valued Honorary Member of our club.",ty:{"Happy Club":"Happy Club","Happy Aura":"Aura Satellite Club","Both clubs":"Happy & Satellite Club","Honorary":"Honorary member"},fs:"My fee structure",pjs:"What each project cost – tap a project to see the details.",tot:"Total spent",mno:"Member no. "},
-ta:{h:"என் சந்தா கணக்கு அறிக்கை",sub:"உங்கள் உறுப்பினர் எண்ணையும் சங்கத்தில் பதிவு செய்த கைபேசி எண்ணையும் உள்ளிடுங்கள். உங்கள் கணக்கு மட்டுமே தெரியும்.",mid:"உறுப்பினர் எண்",mob:"பதிவு செய்த கைபேசி எண்",view:"என் அறிக்கையைப் பார்",inst:"📲 ஆப்பாக நிறுவு",ios:"iPhone / iPad-ல்: Share அழுத்தி “Add to Home Screen” தேர்ந்தெடுத்து ஆப்பாக நிறுவவும்.",wait:"சரிபார்க்கிறது…",nf:"பொருந்தவில்லை. உறுப்பினர் எண், பதிவு செய்த கைபேசி எண்ணைச் சரிபார்க்கவும் அல்லது பொருளாளரைத் தொடர்பு கொள்ளவும்.",yr:"ரோட்டரி ஆண்டு",fee:"கட்டணம்",paid:"செலுத்தியது",bal:"மீதி",out:"மொத்த நிலுவை",clear:"முழுமையாகச் செலுத்தப்பட்டது – நன்றி!",pays:"பெற்ற தொகைகள்",earlier:"முந்தைய பதிவு",scan:"GPay, PhonePe, Paytm அல்லது எந்த UPI ஆப்பிலும் ஸ்கேன் செய்து செலுத்துங்கள்",after:"செலுத்திய பின் ஸ்கிரீன்ஷாட் அல்லது UTR-ஐ பொருளாளருக்கு அனுப்பி ரசீது பெறுங்கள்.",upd:"அறிக்கைகள் புதுப்பிக்கப்பட்ட தேதி: ",lastd:"செலுத்த கடைசி தேதி",lock:"தனியுரிமைக்காக மறைக்கப்பட்டது – மீண்டும் பார்க்கத் தட்டவும்",out_msg:"தனியுரிமைக்காக 3 நிமிடத்தில் மூடப்பட்டது. மீண்டும் விவரங்களை உள்ளிடவும்.",pjh:"சங்கத் திட்டங்கள்",live:"● நேரடி – சங்கப் பதிவுகளின் சமீபத்திய விவரங்கள் எப்போதும் காட்டப்படும்.",neterr:"இணைக்க முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",all:"அனைத்து ஆண்டுகள்",per:{full:"முழு ஆண்டு",half:"அரையாண்டு",h1:"அரையாண்டு",h2:"அரையாண்டு",q:"காலாண்டு",m:"மாதம்"},total:"மொத்தம்",hon:"கௌரவ உறுப்பினர் – உங்களுக்கு சங்க சந்தா கட்டணம் இல்லை. எங்கள் சங்கத்தின் மதிப்புமிக்க கௌரவ உறுப்பினராக இருப்பதற்கு நன்றி.",ty:{"Happy Club":"Happy Club","Happy Aura":"Aura Satellite Club","Both clubs":"Happy & Satellite Club","Honorary":"கௌரவ உறுப்பினர்"},fs:"என் கட்டண அமைப்பு",pjs:"ஒவ்வொரு திட்டத்தின் செலவு – விவரம் காண திட்டத்தைத் தட்டவும்.",tot:"மொத்தச் செலவு",mno:"உறுப்பினர் எண் "}};
+const L={en:{h:"My subscription statement",sub:"Enter your member ID and the mobile number registered with the club. You will see only your own account.",mid:"Member ID",mob:"Registered mobile number",view:"View my statement",inst:"📲 Install app",ios:"On iPhone / iPad: tap Share, then “Add to Home Screen” to install this as an app.",wait:"Checking…",nf:"No match. Check your member ID and the mobile number registered with the club, or contact the treasurer.",yr:"Rotary year",fee:"Fee",paid:"Paid",bal:"Balance",out:"Total outstanding",clear:"All paid – thank you!",pays:"Payments received",earlier:"Earlier record",scan:"Scan to pay with GPay, PhonePe, Paytm or any UPI app",after:"After paying, send the screenshot or UTR to the treasurer for your receipt.",upd:"Statements updated on ",lastd:"Last date to pay",lock:"Hidden for privacy – tap to view again",dl:"⬇ Download PDF",pr:"🖨 Print statement",mk:"Preparing…",gen:"Generated on ",pg:"Page ",fail:"Could not prepare the statement. Please try again.",out_msg:"Closed after 3 minutes for privacy. Enter your details again.",pjh:"Club projects",live:"● Live – always shows the latest figures from the club records.",neterr:"Could not connect. Check your internet and try again.",all:"All years",per:{full:"Full year",half:"Half year",h1:"Half year",h2:"Half year",q:"Quarterly",m:"Monthly"},total:"Total",hon:"Honorary member – no club subscription fee applies to you. Thank you for being a valued Honorary Member of our club.",ty:{"Happy Club":"Happy Club","Happy Aura":"Aura Satellite Club","Both clubs":"Happy & Satellite Club","Honorary":"Honorary member"},fs:"My fee structure",pjs:"What each project cost – tap a project to see the details.",tot:"Total spent",mno:"Member no. "},
+ta:{h:"என் சந்தா கணக்கு அறிக்கை",sub:"உங்கள் உறுப்பினர் எண்ணையும் சங்கத்தில் பதிவு செய்த கைபேசி எண்ணையும் உள்ளிடுங்கள். உங்கள் கணக்கு மட்டுமே தெரியும்.",mid:"உறுப்பினர் எண்",mob:"பதிவு செய்த கைபேசி எண்",view:"என் அறிக்கையைப் பார்",inst:"📲 ஆப்பாக நிறுவு",ios:"iPhone / iPad-ல்: Share அழுத்தி “Add to Home Screen” தேர்ந்தெடுத்து ஆப்பாக நிறுவவும்.",wait:"சரிபார்க்கிறது…",nf:"பொருந்தவில்லை. உறுப்பினர் எண், பதிவு செய்த கைபேசி எண்ணைச் சரிபார்க்கவும் அல்லது பொருளாளரைத் தொடர்பு கொள்ளவும்.",yr:"ரோட்டரி ஆண்டு",fee:"கட்டணம்",paid:"செலுத்தியது",bal:"மீதி",out:"மொத்த நிலுவை",clear:"முழுமையாகச் செலுத்தப்பட்டது – நன்றி!",pays:"பெற்ற தொகைகள்",earlier:"முந்தைய பதிவு",scan:"GPay, PhonePe, Paytm அல்லது எந்த UPI ஆப்பிலும் ஸ்கேன் செய்து செலுத்துங்கள்",after:"செலுத்திய பின் ஸ்கிரீன்ஷாட் அல்லது UTR-ஐ பொருளாளருக்கு அனுப்பி ரசீது பெறுங்கள்.",upd:"அறிக்கைகள் புதுப்பிக்கப்பட்ட தேதி: ",lastd:"செலுத்த கடைசி தேதி",lock:"தனியுரிமைக்காக மறைக்கப்பட்டது – மீண்டும் பார்க்கத் தட்டவும்",dl:"⬇ PDF பதிவிறக்கு",pr:"🖨 அறிக்கையை அச்சிடு",mk:"தயாராகிறது…",gen:"உருவாக்கிய நாள் ",pg:"பக்கம் ",fail:"அறிக்கையைத் தயாரிக்க முடியவில்லை. மீண்டும் முயலவும்.",out_msg:"தனியுரிமைக்காக 3 நிமிடத்தில் மூடப்பட்டது. மீண்டும் விவரங்களை உள்ளிடவும்.",pjh:"சங்கத் திட்டங்கள்",live:"● நேரடி – சங்கப் பதிவுகளின் சமீபத்திய விவரங்கள் எப்போதும் காட்டப்படும்.",neterr:"இணைக்க முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",all:"அனைத்து ஆண்டுகள்",per:{full:"முழு ஆண்டு",half:"அரையாண்டு",h1:"அரையாண்டு",h2:"அரையாண்டு",q:"காலாண்டு",m:"மாதம்"},total:"மொத்தம்",hon:"கௌரவ உறுப்பினர் – உங்களுக்கு சங்க சந்தா கட்டணம் இல்லை. எங்கள் சங்கத்தின் மதிப்புமிக்க கௌரவ உறுப்பினராக இருப்பதற்கு நன்றி.",ty:{"Happy Club":"Happy Club","Happy Aura":"Aura Satellite Club","Both clubs":"Happy & Satellite Club","Honorary":"கௌரவ உறுப்பினர்"},fs:"என் கட்டண அமைப்பு",pjs:"ஒவ்வொரு திட்டத்தின் செலவு – விவரம் காண திட்டத்தைத் தட்டவும்.",tot:"மொத்தச் செலவு",mno:"உறுப்பினர் எண் "}};
 let lang="en";try{lang=localStorage.getItem("rcsh-lang")||"en"}catch(e){}
 const t=k=>L[lang][k],$=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -146,7 +152,7 @@ async function find(id,ph){
  const r=await fetch(SB+"/rest/v1/rpc/member_statement",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({p_id:id,p_phone:ph})});
  if(!r.ok)throw new Error("net "+r.status);const d=await r.json();return d?build(d):null}
 function show(m){
- const o=$("#out");o.hidden=false;document.body.classList.add("in");
+ const o=$("#out");o.hidden=false;$("#acts").hidden=false;document.body.classList.add("in");
  const P=m.projects||[];$("#pj").hidden=!P.length;
  $("#pjl").innerHTML=P.map(p=>`<details><summary><span>${esc(p.name)}<br><span class="note" style="font-weight:400">${esc(p.date?dmy(p.date):"")}</span></span><b>₹${inr(p.total)}</b></summary>${p.items.map(i=>`<div class="it"><div>${esc(i.pur||i.cat)}<br><span>${esc(dmy(i.date))}${i.cat?" · "+esc(i.cat):""}</span></div><b>₹${inr(i.amt)}</b></div>`).join("")}<div class="it" style="background:var(--card)"><b>${esc(t("tot"))}</b><b>₹${inr(p.total)}</b></div></details>`).join("");
 
@@ -170,7 +176,7 @@ function show(m){
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(off+k*cell,off+r*cell,cell,cell)}
 }
 $("#f").addEventListener("submit",async e=>{
- e.preventDefault();const id=nid($("#mid").value),ph=nph($("#mob").value);$("#msg").textContent="";$("#out").hidden=true;cur=null;
+ e.preventDefault();const id=nid($("#mid").value),ph=nph($("#mob").value);$("#msg").textContent="";$("#out").hidden=true;$("#acts").hidden=true;cur=null;
  const b=$(".go");b.disabled=true;b.textContent=t("wait");
  let m=null,ne=false;try{if(id&&ph.length===10)m=await find(id,ph)}catch(err){ne=true}
  b.disabled=false;b.textContent=t("view");
@@ -180,9 +186,9 @@ $("#f").addEventListener("submit",async e=>{
 function wm(m){const d=new Date(),tx=(m.name||"")+" · "+(m.no||"")+" · "+String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
  const sv=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170"><text x="10" y="100" transform="rotate(-24 150 85)" font-family="sans-serif" font-size="16" font-weight="700" fill="#17458f">${esc(tx)}</text></svg>`;
  $("#wm").style.backgroundImage="url('data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sv)+"')"}
-let it=null;function idle(){clearTimeout(it);it=setTimeout(()=>{cur=null;$("#out").hidden=true;$("#pj").hidden=true;document.body.classList.remove("in","hide");$("#mob").value="";$("#msg").textContent=t("out_msg");scrollTo(0,0)},180000)}
+let it=null;function idle(){clearTimeout(it);it=setTimeout(()=>{cur=null;$("#out").hidden=true;$("#acts").hidden=true;$("#pj").hidden=true;document.body.classList.remove("in","hide");$("#mob").value="";$("#msg").textContent=t("out_msg");scrollTo(0,0)},180000)}
 ["pointerdown","keydown","scroll"].forEach(ev=>addEventListener(ev,()=>{if(cur)idle()},{passive:true}));
-const hideNow=()=>{if(cur)document.body.classList.add("hide")};
+let busy=false;const hideNow=()=>{if(cur&&!busy)document.body.classList.add("hide")};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)hideNow()});
 addEventListener("blur",hideNow);
 $("#lock").addEventListener("click",()=>document.body.classList.remove("hide"));
@@ -190,6 +196,65 @@ addEventListener("keyup",e=>{if(e.key==="PrintScreen"){hideNow();try{navigator.c
 document.addEventListener("contextmenu",e=>{if(document.body.classList.contains("in"))e.preventDefault()});
 document.addEventListener("dragstart",e=>e.preventDefault());
 document.addEventListener("copy",e=>{if(document.body.classList.contains("in"))e.preventDefault()});
+/* statement as A4 pages: download as PDF, or print */
+function sheets(m){
+ const W=1240,H=1754,X=80,R=W-80,F='"Open Sans","Noto Sans Tamil",system-ui,sans-serif',cs=[];let c,x,y;
+ const now=new Date(),p2=n=>String(n).padStart(2,"0"),today=p2(now.getDate())+"-"+p2(now.getMonth()+1)+"-"+now.getFullYear();
+ const T=(k,v)=>(L[lang][k]||{})[v]||v;
+ const R0=m.rows||[],rows=ysel==="all"?R0:R0.filter(r=>String(r.y)===ysel),pays=(m.pays||[]).filter(p=>ysel==="all"||String(p.yr)===ysel),due=rows.reduce((a,r)=>a+r.bal,0);
+ const font=(s,w)=>{x.font=(w||400)+" "+s+"px "+F};
+ const txt=(s,tx,ty,o={})=>{font(o.s||26,o.w);x.fillStyle=o.c||"#13203a";x.textAlign=o.a||"left";x.fillText(String(s??""),tx,ty)};
+ const wrap=(s,mw,sz,w)=>{font(sz,w);const out=[];let ln="";String(s||"").split(/\s+/).forEach(wd=>{const t2=ln?ln+" "+wd:wd;if(ln&&x.measureText(t2).width>mw){out.push(ln);ln=wd}else ln=t2});if(ln)out.push(ln);return out};
+ const box=(bx,by,bw,bh,col)=>{x.fillStyle=col;x.fillRect(bx,by,bw,bh)};
+ const hr=yy=>box(X,yy,R-X,2,"#e2e7f0");
+ const page=()=>{c=document.createElement("canvas");c.width=W;c.height=H;x=c.getContext("2d");box(0,0,W,H,"#fff");cs.push(c);
+  if(cs.length>1){box(0,0,W,110,"#17458f");box(0,110,W,8,"#f7a81b");txt(m.club,X,68,{s:28,w:700,c:"#fff"});txt((m.name||"")+(m.no?" · "+m.no:""),R,68,{s:24,c:"#c9d6ee",a:"right"});y=170}
+  else{box(0,0,W,220,"#17458f");box(0,220,W,8,"#f7a81b");txt(m.club,X,78,{s:30,w:700,c:"#f7a81b"});txt(t("h"),X,160,{s:50,w:800,c:"#fff"});txt(today,R,78,{s:24,c:"#c9d6ee",a:"right"});y=310}};
+ const need=h=>{if(y+h>H-120)page()};
+ page();
+ txt(m.name,X,y,{s:42,w:800});y+=48;
+ txt([m.club,m.no?t("mno")+m.no:""].filter(Boolean).join(" · "),X,y,{s:24,c:"#5b6880"});y+=26;
+ const ty=T("ty",m.type||"Happy Club");font(22,800);const bw=x.measureText(ty).width+36;box(X,y,bw,40,"#f7a81b");txt(ty,X+18,y+28,{s:22,w:800});y+=80;
+ if(m.hon){const ls=wrap("★ "+t("hon"),R-X-48,26,600);box(X,y,R-X,ls.length*40+40,"#fdf0d6");ls.forEach((l,i)=>txt(l,X+24,y+48+i*40,{s:26,w:600}));y+=ls.length*40+70}
+ else{
+  const cF=760,cP=960,cB=R-16;
+  txt(t("yr"),X+16,y,{s:22,w:600,c:"#5b6880"});[[t("fee"),cF],[t("paid"),cP],[t("bal"),cB]].forEach(([l,cx])=>txt(l,cx,y,{s:22,w:600,c:"#5b6880",a:"right"}));y+=18;hr(y);
+  rows.forEach(r=>{need(86);const tp=y;txt(yl(r.y),X+16,tp+42,{s:28,w:700});txt(T("per",r.per||"full"),X+16,tp+72,{s:20,c:"#5b6880"});
+   txt("₹"+inr(r.fee),cF,tp+52,{s:28,a:"right"});txt("₹"+inr(r.paid),cP,tp+52,{s:28,w:700,c:"#1d7a46",a:"right"});txt(r.bal?"₹"+inr(r.bal):"✓",cB,tp+52,{s:28,w:700,c:r.bal?"#c0283a":"#1d7a46",a:"right"});y=tp+86;hr(y)});
+  if(rows.length>1){need(70);box(X,y+2,R-X,66,"#f4f7fc");txt(t("total"),X+16,y+46,{s:26,w:800});txt("₹"+inr(rows.reduce((a,r)=>a+r.fee,0)),cF,y+46,{s:26,w:800,a:"right"});txt("₹"+inr(rows.reduce((a,r)=>a+r.paid,0)),cP,y+46,{s:26,w:800,c:"#1d7a46",a:"right"});txt("₹"+inr(due),cB,y+46,{s:26,w:800,c:due?"#c0283a":"#1d7a46",a:"right"});y+=68}
+  need(180);y+=16;box(X,y,R-X,104,due?"#fbe8ea":"#e4f3ea");txt(due?t("out"):t("clear"),X+24,y+64,{s:28,w:700});txt("₹"+inr(due),R-24,y+70,{s:46,w:800,c:due?"#c0283a":"#1d7a46",a:"right"});y+=104;
+  if(due&&m.last){box(X,y,R-X,60,"#fde7bd");txt(t("lastd")+": "+m.last,X+24,y+40,{s:24,w:700});y+=60}
+  y+=40}
+ if(pays.length){need(150);txt(t("pays"),X,y+10,{s:32,w:800});y+=34;
+  pays.forEach(p=>{need(86);const tp=y;hr(tp);
+   const d=p.mode==="Opening"?t("earlier"):!p.no||/^(Paid entry|Imported|Old bill)$/.test(p.no)?(p.mode||t("earlier")):(p.no||"")+" · "+p.mode;
+   txt(d,X+4,tp+40,{s:26});txt([p.date?dmy(p.date):"",yl(p.yr)].filter(Boolean).join(" · "),X+4,tp+70,{s:20,c:"#5b6880"});txt("₹"+inr(p.amt),R-4,tp+52,{s:28,w:700,a:"right"});y=tp+86});
+  hr(y);y+=40}
+ const qc=$("#qc");
+ if(!m.hon&&due&&D.upi){const ls1=wrap(t("scan"),R-X-320,22),ls2=wrap(t("after")+(D.tr?" ("+D.tr+")":""),R-X-320,20),h=Math.max(280,120+ls1.length*32+ls2.length*30);need(h+20);
+  box(X,y,R-X,h,"#f4f7fc");if(qc)x.drawImage(qc,X+24,y+(h-240)/2,240,240);const tx=X+290;let ty2=y+60;
+  txt("₹"+inr(due),tx,ty2,{s:38,w:800});ty2+=44;ls1.forEach(l=>{txt(l,tx,ty2,{s:22});ty2+=32});txt("UPI: "+D.upi,tx,ty2+6,{s:24,w:700,c:"#17458f"});ty2+=44;ls2.forEach(l=>{txt(l,tx,ty2,{s:20,c:"#5b6880"});ty2+=30})}
+ cs.forEach((cv,i)=>{x=cv.getContext("2d");box(X,H-96,R-X,2,"#e2e7f0");txt(t("gen")+today+" · "+(m.name||"")+(m.no?" · "+m.no:""),X,H-56,{s:20,c:"#5b6880"});txt(t("pg")+(i+1)+" / "+cs.length,R,H-56,{s:20,c:"#5b6880",a:"right"})});
+ return cs}
+function pdfOf(cs){const e=new TextEncoder(),parts=[],offs=[];let len=0;
+ const add=v=>{const b=typeof v==="string"?e.encode(v):v;parts.push(b);len+=b.length},at=i=>{offs[i]=len};
+ add("%PDF-1.4\n");at(1);add("1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n");
+ at(2);add("2 0 obj\n<</Type/Pages/Count "+cs.length+"/Kids["+cs.map((c,i)=>(3+3*i)+" 0 R").join(" ")+"]>>\nendobj\n");
+ cs.forEach((c,i)=>{const p=3+3*i,jpg=unb(c.toDataURL("image/jpeg",.9).split(",")[1]),s="q 595.28 0 0 841.89 0 0 cm /I Do Q";
+  at(p);add(p+" 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I "+(p+2)+" 0 R>>>>/Contents "+(p+1)+" 0 R>>\nendobj\n");
+  at(p+1);add((p+1)+" 0 obj\n<</Length "+s.length+">>\nstream\n"+s+"\nendstream\nendobj\n");
+  at(p+2);add((p+2)+" 0 obj\n<</Type/XObject/Subtype/Image/Width "+c.width+"/Height "+c.height+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+jpg.length+">>\nstream\n");add(jpg);add("\nendstream\nendobj\n")});
+ const n=3+3*cs.length,xr=len;let t2="xref\n0 "+n+"\n0000000000 65535 f \n";for(let i=1;i<n;i++)t2+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
+ add(t2+"trailer\n<</Size "+n+"/Root 1 0 R>>\nstartxref\n"+xr+"\n%%EOF\n");return new Blob(parts,{type:"application/pdf"})}
+const fname=m=>"Statement-"+String(m.no||m.name||"member").replace(/[^\w-]+/g,"_")+"-"+new Date().toISOString().slice(0,10);
+async function act(b,fn){if(!cur)return;const l=b.textContent;b.disabled=true;b.textContent=t("mk");
+ try{try{await document.fonts.ready}catch(e){}await fn(sheets(cur))}catch(err){alert(t("fail"))}finally{b.disabled=false;b.textContent=l}}
+$("#dl").addEventListener("click",e=>act(e.currentTarget,cs=>{const u=URL.createObjectURL(pdfOf(cs)),a=document.createElement("a");a.href=u;a.download=fname(cur)+".pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}));
+$("#pr").addEventListener("click",e=>act(e.currentTarget,async cs=>{const f=document.createElement("iframe");f.setAttribute("aria-hidden","true");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.appendChild(f);
+ const d=f.contentDocument;d.open();d.write('<!DOCTYPE html><html><head><title>'+esc(fname(cur))+'</title><style>@page{size:A4;margin:0}html,body{margin:0}img{display:block;width:210mm;height:296.5mm;break-after:page;page-break-after:always}img:last-child{break-after:auto;page-break-after:auto}</style></head><body>'+cs.map(c=>'<img alt="" src="'+c.toDataURL("image/png")+'">').join("")+'</body></html>');d.close();
+ await Promise.all([...d.images].map(i=>i.decode?i.decode().catch(()=>{}):0));
+ const old=document.title;busy=true;let done=false;const end=()=>{if(done)return;done=true;busy=false;document.title=old;setTimeout(()=>f.remove(),500)};
+ f.contentWindow.addEventListener("afterprint",end);document.title=fname(cur);f.contentWindow.focus();f.contentWindow.print();setTimeout(end,60000)}));
 $("#lang").addEventListener("click",()=>{lang=lang==="en"?"ta":"en";try{localStorage.setItem("rcsh-lang",lang)}catch(e){}apply()});
 apply();
 /* install as an app (members' page only) */
