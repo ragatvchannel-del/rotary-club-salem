@@ -551,6 +551,16 @@ body.lay-modern{padding-bottom:20px!important}
   #h360-root .sum.inc tfoot td{background:#c9efcf}
   #h360-root .sum.exp tfoot td{background:#fbd0d6}
   #h360-root .sum-tools{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  #h360-root .event-shows{min-width:0;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f8faff}
+  #h360-root .event-shows legend{padding:0 6px;font-weight:700;color:var(--navy)}
+  #h360-root .event-shows small{display:block;margin-top:6px;color:var(--muted)}
+  #h360-root .event-show-row{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  #h360-root .event-show-row label{display:grid;gap:4px;font-size:12px;min-width:0}
+  #h360-root .event-show-row label:first-child{flex:1 1 160px}
+  #h360-root .event-show-row label.show-check{display:flex;align-items:center;min-height:34px}
+  #h360-root .show-check input{width:auto}
+  #h360-root .show-list{display:flex;gap:5px;flex-wrap:wrap}
+  #h360-root .available-show{margin:5px 0;padding:3px 8px;border-radius:6px;background:#e5f3ed;color:#175841;font-size:12px;overflow-wrap:anywhere}
   #h360-root .sum-entry{padding:9px 10px;border-top:1px dashed var(--line);display:grid;gap:6px}
   #h360-root .sum.inc .sum-entry{background:#f3fbf4}
   #h360-root .sum.exp .sum-entry{background:#fff5f6}
@@ -2926,6 +2936,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       id: p.id,
       code: p.code || `${d.settings.shortCode}/${p.type === 'Event' || p.type === 'Fundraising' ? 'EVT' : 'PRJ'}/${String(idx + 1).padStart(3, '0')}`,
       name: p.name || '',
+      eventShows: Array.isArray(p.eventShows) ? p.eventShows : [],
       category: p.category || 'Service Project',
       subCategory: p.subCategory || '',
       type: p.type || 'Project',
@@ -3531,12 +3542,18 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     <tfoot><tr><td></td><td>Total ${cls === 'inc' ? 'Income' : 'Expenses'}</td><td class="num">${inr(total)}</td>${interactive ? '<td></td>' : ''}</tr></tfoot></table>${entryHtml}</div>`;
   }
 
+  function availableShows(shows) {
+    return (shows || []).filter(show => show.available && show.name).map(show =>
+      `<span class="available-show">${esc(show.name)} &middot; ${show.admission === 'Paid' ? 'Paid' : 'Free'}</span>`
+    ).join('');
+  }
+
   function eventsTable(list, opts2 = {}) {
     if (!list.length) return `<table class="t"><tr><td class="empty">No events / projects found. Click “Create Event / Project” to add one.</td></tr></table>`;
     return `<table class="t"><thead><tr><th>#</th><th>Event / Project ID</th><th>Event / Project Name</th><th>Category</th><th>Date</th>
       ${opts2.target ? '<th class="num">Target (₹)</th>' : ''}<th class="num">Income (₹)</th><th class="num">Expense (₹)</th><th class="num">Balance (₹)</th><th>Status</th><th>Action</th></tr></thead><tbody>
       ${list.map((e, i) => { const inc = evIncome(e.id), ex = evExpense(e.id), bal = inc - ex;
-        return `<tr><td>${i + 1}</td><td>${esc(e.code)}</td><td><a href="javascript:void(0)" onclick="viewEvent('${e.id}')" style="font-weight:700;text-decoration:none;color:var(--navy)">${esc(e.name)}</a></td><td>${catBadge(e.category)}${e.subCategory ? `<br><small style="color:var(--muted)">${esc(e.subCategory)}</small>` : ''}</td><td>${fmtDate(e.date) || '–'}</td>
+        return `<tr><td>${i + 1}</td><td>${esc(e.code)}</td><td><a href="javascript:void(0)" onclick="viewEvent('${e.id}')" style="font-weight:700;text-decoration:none;color:var(--navy)">${esc(e.name)}</a><div class="show-list">${availableShows(e.eventShows)}</div></td><td>${catBadge(e.category)}${e.subCategory ? `<br><small style="color:var(--muted)">${esc(e.subCategory)}</small>` : ''}</td><td>${fmtDate(e.date) || '–'}</td>
         ${opts2.target ? `<td class="num">${inr(e.target)}</td>` : ''}
         <td class="num">${inr(inc)}</td><td class="num">${inr(ex)}</td><td class="num ${bal >= 0 ? 'pos' : 'neg'}">${inr(bal)}</td><td>${statusBadge(e.status)}</td>
         <td class="actions"><button type="button" class="icon-btn" title="View" onclick="viewEvent('${e.id}')">👁</button><button type="button" class="icon-btn" title="Edit" onclick="editEvent('${e.id}')">✏️</button><button type="button" class="icon-btn" title="Report" onclick="eventReport('${e.id}')">📊</button><button type="button" class="icon-btn" title="More" onclick="eventMenu(event,'${e.id}')">⋯</button></td></tr>`; }).join('')}
@@ -3618,6 +3635,12 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
           <div>
             <div class="field"><label>Event / Project Name <span class="req">*</span></label>
               <div class="name-box"><input id="ef_name" value="${esc(e.name)}" placeholder="Type project/event name to open AI Suggestion..." autocomplete="off"><button type="button" id="ef_analyzeBtn" title="Open / Refresh AI Suggestions">🔍</button></div></div>
+            <fieldset class="event-shows"><legend>Event shows</legend>
+              <div id="ef_shows"></div>
+              <button type="button" class="btn sm" id="ef_addShow">+ Add show</button>
+              <small>Tick Available to display the show in the event list and details.</small>
+              <div class="show-list" id="ef_showPreview" aria-live="polite"></div>
+            </fieldset>
             <div class="field" style="margin-top:10px"><label>Event Purpose / Beneficiaries <small style="color:var(--muted)">(Optional)</small></label>
               <textarea id="ef_purpNote" rows="2" placeholder="e.g. Promote logical thinking among students and raise funds for education">${esc(e.purposeNote || '')}</textarea></div>
             <div class="grid2" style="margin-top:10px">
@@ -3746,6 +3769,28 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     </div>`;
 
     const q = s => container.querySelector(s);
+    const showRows = q('#ef_shows');
+    const readShows = () => Array.from(showRows.children, row => ({
+      name: row.querySelector('[data-name]').value.trim(),
+      admission: row.querySelector('select').value,
+      available: row.querySelector('[type=checkbox]').checked
+    }));
+    const previewShows = () => { q('#ef_showPreview').innerHTML = availableShows(readShows()); };
+    function addShow(show = {}) {
+      const row = document.createElement('div');
+      row.className = 'event-show-row';
+      row.innerHTML = `<label>Show name<input data-name placeholder="e.g. Yoga session" value="${esc(show.name || '')}"></label>
+        <label>Admission<select>${opts(['Free', 'Paid'], show.admission || 'Free')}</select></label>
+        <label class="show-check"><input type="checkbox" ${show.available ? 'checked' : ''}> Available</label>
+        <button type="button" class="icon-btn" aria-label="Remove show" title="Remove show">&times;</button>`;
+      row.querySelector('button').onclick = () => { row.remove(); previewShows(); };
+      showRows.append(row);
+      return row;
+    }
+    (e.eventShows || []).forEach(addShow);
+    previewShows();
+    showRows.oninput = previewShows;
+    q('#ef_addShow').onclick = () => addShow().querySelector('input').focus();
     const dashLower = container.closest('.dash-lower');
     const setAiLayout = showAi => {
       aiExpanded = showAi;
@@ -4104,6 +4149,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       const scom = q('#ef_scom')?.value.trim() || (aiExpanded ? q('#ef_ai_scom')?.value.trim() : '') || e.supportingCommittee || '';
       const desc = q('#ef_desc')?.value.trim() || (aiExpanded ? q('#ef_ai_desc')?.value.trim() : '') || '';
       return {
+        eventShows: readShows(),
         name: q('#ef_name').value.trim(), purposeNote: q('#ef_purpNote') ? q('#ef_purpNote').value.trim() : '',
         category: cat, subCategory: subCat, avenue: ave, director: dir, supportingCommittee: scom,
         type, date: q('#ef_date').value, target: num(q('#ef_target').value), venue: q('#ef_venue').value.trim(),
@@ -4115,6 +4161,13 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     };
     const doSave = async () => {
       const d = collect();
+      const unnamed = d.eventShows.findIndex(show => !show.name);
+      if (unnamed >= 0) {
+        showTab(0);
+        showRows.children[unnamed].querySelector('input').focus();
+        toast('Enter the show name or remove the empty show', true);
+        return null;
+      }
       if (!d.name) { showTab(0); q('#ef_name').focus(); toast('Please enter the Event / Project name', true); return null; }
       if (!d.date) { showTab(0); toast('Please select the date', true); return null; }
       if (d.category && !DB.masters.eventCategory.some(c => c.name === d.category)) {
@@ -4201,6 +4254,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       <label style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="h360_evVis" style="width:auto" ${e.visible ? 'checked' : ''}><span>Show on member statement</span></label>
     </div>
 
+    <div class="show-list">${availableShows(e.eventShows)}</div>
     <div class="ev-team-grid ${officers.length > 3 ? 'has-mentor' : ''}">
       ${officers.map(o => `
         <div class="ev-officer-card">
