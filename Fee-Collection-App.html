@@ -6098,15 +6098,23 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
   PAGES.create = function () {
     if (!WZ.d) { WZ.d = wzBlank(); WZ.touched = {}; WZ.id = null; WZ.step = 0; }
     const d = WZ.d, steps = ['Event Details', 'Finance (Income / Expense)', 'Committee & Team', 'Review & Save'];
+    const ry = UI.ry || DB.settings.rotaryYear;
+    const recs = DB.receipts.filter(r => inRyItem(r, ry, UI.period));
+    const vchs = DB.vouchers.filter(v => inRyItem(v, ry, UI.period));
+    const income = sum(recs, rTotal), expense = sum(vchs, 'amount');
     main().innerHTML = `
-    <div class="kpis" id="wzKpis"></div>
-    <div class="wz-head">
-      <div class="wz-title">🗓️ ${WZ.id ? 'Edit' : 'Create'} Event / Project${WZ.id ? ` <small style="font-size:14px;opacity:.85">${esc(d.code)}</small>` : ''}</div>
+    <div class="kpis" id="wzKpis">
       <div class="kpi k1"><div class="k-ic">📅</div><div><small>Total Events / Projects</small><b>${DB.events.length}</b></div></div>
       <div class="kpi k2"><div class="k-ic">🤝</div><div><small>Total Sponsors</small><b>${DB.sponsors.length}</b></div></div>
       <div class="kpi k3"><div class="k-ic">₹</div><div><small>Total Income</small><b>${rs(income)}</b></div></div>
       <div class="kpi k4"><div class="k-ic">👛</div><div><small>Total Expenses</small><b>${rs(expense)}</b></div></div>
-      <div class="kpi k5"><div class="k-ic">🪙</div><div><small>Net Balance</small><b>${rs(income - expense)}</b></div></div>`;
+      <div class="kpi k5"><div class="k-ic">🪙</div><div><small>Net Balance</small><b>${rs(income - expense)}</b></div></div>
+    </div>
+    <div class="wz-head">
+      <div class="wz-title">🗓️ ${WZ.id ? 'Edit' : 'Create'} Event / Project${WZ.id ? ` <small style="font-size:14px;opacity:.85">${esc(d.code)}</small>` : ''}</div>
+      <div class="steps">${steps.map((s, i) => `<div class="step ${i === WZ.step ? 'active' : i < WZ.step ? 'done' : ''}" data-step="${i}"><i>${i + 1}</i><span>${s}</span></div>`).join('')}</div>
+    </div>
+    <div class="wz" id="wzBody">${[wzStep1, wzStep2, wzStep3, wzStep4][WZ.step]()}</div>`;
     rootEl.querySelectorAll('[data-step]').forEach(s => s.onclick = () => { wzCollect(); WZ.step = +s.dataset.step; render(); });
     [wzBind1, wzBind2, wzBind3, wzBind4][WZ.step]();
     wzBindFoot();
