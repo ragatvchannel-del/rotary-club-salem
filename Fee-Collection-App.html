@@ -233,6 +233,7 @@ body.lay-modern{padding-bottom:20px!important}
   <h2 style="font-size:26px;margin:0 0 12px" data-t="fc_h">Club fee collection</h2>
   <div class="fcl1"><div class="row" style="align-items:center;gap:10px"><b data-t="yr_pick">Year</b><div class="seg" id="fScope" role="tablist" aria-label="Year"></div></div>
   <div class="seg" role="tablist"><button type="button" class="on" data-seg="dues" data-t="seg_dues">Member dues</button><button type="button" data-seg="rcpt" data-t="seg_rcpt">Receipts</button></div></div>
+  <div class="hy-bar" id="memHideYrsBar"></div>
   <div id="duesWrap">
    <div id="memBan"></div>
    <div class="fcl2"><div class="bulk"><button type="button" class="pri" data-bulk="due">🔔 <span data-t="b_due">Remind balance members</span></button><button type="button" data-bulk="all">📢 <span data-t="b_all">Notify all members</span></button></div>
@@ -1121,6 +1122,7 @@ body.lay-modern{padding-bottom:20px!important}
    <p class="note" style="margin:0 0 12px" data-t="pt_d">Members open this link and log in with their Member ID and registered mobile number. They see only their own club, year-wise fee, period, paid and balance, payments, a UPI QR for what is due, and the projects you ticked “Show to members”. It always shows the latest figures – nothing to update.</p>
    <div class="row" style="margin:0;gap:8px"><input id="ptLink" readonly style="flex:1 1 280px;font-weight:700;color:var(--blue)"><button type="button" class="pri" id="ptCopy">📋 <span data-t="pt_copy">Copy link</span></button><a class="wa" id="ptWa" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px">WhatsApp</a><a id="ptOpen" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);font-weight:700;text-decoration:none;color:var(--blue)">↗ <span data-t="pt_open">Open</span></a></div>
    <p class="note" id="ptMsg" style="margin:8px 0 0"></p>
+   <div class="hy-bar" id="ptHideYrsBar" style="margin:10px 0 0"></div>
   </div>
   <form class="panel" id="setForm">
    <h2 style="font-size:24px;margin-bottom:16px" data-t="settings">Settings</h2>
@@ -1230,6 +1232,11 @@ th,td{padding-inline:8px}
 }
 
 /* v33 – fee collection buttons on two lines */
+.hy-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--blue) 6%,transparent);border:1px solid var(--line)}
+.hy-bar b{font-size:13px;color:var(--ink);white-space:nowrap}
+.hy-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hy-btn{min-height:32px;padding:0 11px;border-radius:999px;border:1.5px solid #22a84a;background:#eafaf0;color:#146c3b;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.hy-btn.off{border-color:#d93848;background:#fdecee;color:#a81928;text-decoration:line-through;text-decoration-thickness:1.5px}
 .fcl1{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 12px}
 .fcl1>*,.fcl1 .seg{margin:0!important}
 .fcl2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
@@ -1690,7 +1697,7 @@ function renderPays(){
  $("#payList").innerHTML=`<div class="row" style="gap:18px"><b style="font-size:22px">₹${inr(sum)}</b>${Object.entries(bm).map(([k,v])=>`<span class="sub">${esc(k)} ₹${inr(v)}</span>`).join("")}</div>
  <table class="stack"><thead><tr><th>${esc(t("receipt_no"))}</th><th>${esc(t("date"))}</th><th>${esc(t("member"))}</th><th>${esc(t("mode"))}</th><th style="text-align:end">${esc(t("amount"))}</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td>${esc(x.p.no)}</td><td>${esc(x.p.date)}</td><td><div class="mname">${esc(x.m.name)}</div><div class="sub">${esc(x.p.note||"")}</div></td><td>${esc(x.p.mode)}${x.p.ref?`<div class="sub">${esc(x.p.ref)}</div>`:""}</td><td class="n"><b>₹${inr(x.p.amt)}</b></td><td><div class="acts"><button type="button" data-edp="${esc(x.p.id)}">${esc(t("edit"))}</button><button type="button" data-rc="${esc(x.p.id)}">${esc(t("receipt"))}</button><button type="button" data-delp="${esc(x.p.id)}" style="color:var(--bad)">${esc(t("delete"))}</button>${x.m.phone?`<a class="wa" target="_blank" rel="noopener" href="${esc(waLink(x.m.phone,rcText(x.p,x.m)))}">${esc(t("send_wa"))}</a>`:""}</div></td></tr>`).join("")}</tbody></table>`;
 }
-function fillSettings(){const s=S.settings;$("#sBal").value=s.balMode==="due"?"due":"full";$("#sDue").value=(s.dues||{})[s.year]||"";$("#sRem").value=s.remDay||"";$("#sClub").value=s.club||"";$("#sClubA").value=s.clubAura||"";$("#sCid").value=s.clubId||"";$("#sZone").value=s.zone||"";$("#sCharter").value=s.charter||"";$("#sFeeA").value=s.feeAura??"";$("#sYear").value=s.year;$("#sFee").value=s.fee;$("#sInst").value=String(s.inst);$("#sUpi").value=s.upi||"";$("#sTr").value=s.tr||"";$("#sTrPh").value=s.trph||"";$("#sPres").value=s.pres||"";$("#sSec").value=s.sec||"";renderFeeYears()}
+function fillSettings(){renderHideYrsBars();const s=S.settings;$("#sBal").value=s.balMode==="due"?"due":"full";$("#sDue").value=(s.dues||{})[s.year]||"";$("#sRem").value=s.remDay||"";$("#sClub").value=s.club||"";$("#sClubA").value=s.clubAura||"";$("#sCid").value=s.clubId||"";$("#sZone").value=s.zone||"";$("#sCharter").value=s.charter||"";$("#sFeeA").value=s.feeAura??"";$("#sYear").value=s.year;$("#sFee").value=s.fee;$("#sInst").value=String(s.inst);$("#sUpi").value=s.upi||"";$("#sTr").value=s.tr||"";$("#sTrPh").value=s.trph||"";$("#sPres").value=s.pres||"";$("#sSec").value=s.sec||"";renderFeeYears()}
 
 /* ---------- views ---------- */
 function show(v){
@@ -2254,7 +2261,23 @@ const xYr=(m,y)=>Array.isArray(m.yrs)?m.yrs.includes(+y):inYear(m,y);
 const xF=m=>(dC==="all"||typeOf(m)===dC)&&(dM==="all"||(dM[0]==="y"?xYr(m,+dM.slice(2)):(xYr(m,+dM.slice(2)-1)&&xYr(m,+dM.slice(2)))));
 const honYr=()=>yrLabel(fSc&&fSc!=="all"&&fSc!=="triple"?+fSc:+S.settings.year);
 const waOne=m=>{const d=stData(m,fSc),sf=sFor(m);if(isHon(m))return waLink(m.phone,t("hon_msg")(sf,m,honYr()));return waLink(m.phone,d.due?t("remind_msg")(sf,m,stRows(d),inr(d.due)):t("st_msg")(sf,m,stRows(d),inr(d.due)))};
+function renderHideYrsBars(){
+ const hs=new Set(Array.isArray(S.settings.hiddenMemberYears)?S.settings.hiddenMemberYears.map(Number):[]);
+ const yrs=[...new Set([...allYears(),+S.settings.year+1])].sort((a,b)=>a-b);
+ const lbl=lang==="ta"?"🙈 உறுப்பினர் பக்கத்தில் ஆண்டு மறை / காட்டு":"🙈 Members Dashboard Years (Tap to Hide / Show)";
+ const h=`<b>${esc(lbl)}:</b><div class="hy-chips">${yrs.map(y=>{const hid=hs.has(y);return`<button type="button" class="hy-btn${hid?" off":""}" data-hy="${y}" title="${hid?"Hidden in Members Statement – click to Show":"Visible in Members Statement – click to Hide"}">${hid?"🙈":"👁"} ${esc(yrLabel(y))} · ${hid?"Hidden":"Visible"}</button>`}).join("")}</div>`;
+ ["#memHideYrsBar","#ptHideYrsBar"].forEach(s=>{const el=$(s);if(el)el.innerHTML=h});
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-hy]");if(!b)return;
+ const y=+b.dataset.hy;if(!y)return;
+ const cur=new Set(Array.isArray(S.settings.hiddenMemberYears)?S.settings.hiddenMemberYears.map(Number):[]);
+ if(cur.has(y))cur.delete(y);else cur.add(y);
+ const next={...S.settings,hiddenMemberYears:[...cur].sort((a,b)=>a-b)};
+ try{await put("config","settings",next);S.settings=next;renderHideYrsBars()}catch(err){fail(err)}
+});
 function renderDues(){
+ renderHideYrsBars();
  if(fSc==null)fSc=String(S.settings.year);
  const box=$("#duesList");if(!box)return;
  const ys=feeCollectionYears(),nx=ys[ys.length-1];if(fSc!=="all"&&fSc!=="triple"&&!ys.includes(+fSc))fSc=String(S.settings.year);
@@ -2682,7 +2705,7 @@ $("#sigFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!
 
 /* settings + header */
 $("#setForm").addEventListener("submit",async e=>{e.preventDefault();
- const o={balMode:$("#sBal").value,dues:{...(S.settings.dues||{}),[+$("#sYear").value||nowY()]:$("#sDue").value},remDay:$("#sRem").value,club:$("#sClub").value.trim()||DEF.club,clubAura:$("#sClubA").value.trim()||DEF.clubAura,clubId:$("#sCid").value.trim(),zone:$("#sZone").value.trim(),charter:$("#sCharter").value,feeAura:$("#sFeeA").value===""?"":+$("#sFeeA").value,year:+$("#sYear").value||nowY(),fee:+$("#sFee").value||0,inst:+$("#sInst").value,upi:$("#sUpi").value.trim(),tr:$("#sTr").value.trim(),trph:$("#sTrPh").value.trim(),pres:$("#sPres").value.trim(),sec:$("#sSec").value.trim(),fees:Object.fromEntries($$("#feeYears input").filter(i=>i.value!=="").map(i=>[i.dataset.y,+i.value]))};
+ const o={balMode:$("#sBal").value,dues:{...(S.settings.dues||{}),[+$("#sYear").value||nowY()]:$("#sDue").value},remDay:$("#sRem").value,club:$("#sClub").value.trim()||DEF.club,clubAura:$("#sClubA").value.trim()||DEF.clubAura,clubId:$("#sCid").value.trim(),zone:$("#sZone").value.trim(),charter:$("#sCharter").value,feeAura:$("#sFeeA").value===""?"":+$("#sFeeA").value,year:+$("#sYear").value||nowY(),fee:+$("#sFee").value||0,inst:+$("#sInst").value,upi:$("#sUpi").value.trim(),tr:$("#sTr").value.trim(),trph:$("#sTrPh").value.trim(),pres:$("#sPres").value.trim(),sec:$("#sSec").value.trim(),hiddenMemberYears:Array.isArray(S.settings.hiddenMemberYears)?S.settings.hiddenMemberYears:[],fees:Object.fromEntries($$("#feeYears input").filter(i=>i.value!=="").map(i=>[i.dataset.y,+i.value]))};
  try{await put("config","settings",o);S.year=null;flash($("#setMsg"),t("saved"))}catch(err){fail(err)}});
 $("#yearSel").addEventListener("change",e=>{S.year=+e.target.value;render()});
 $("#clubSel").addEventListener("change",e=>{cf=e.target.value;render()});

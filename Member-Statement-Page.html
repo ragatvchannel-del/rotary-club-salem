@@ -216,7 +216,9 @@ const TDIV={h1:2,h2:2,half:2,q:4,m:12},TYPES=["Happy Club","Happy Aura","Both cl
 function build(d){const st={club:"Rotary Club of Salem Happy",clubAura:"Rotary Club of Salem Happy Aura",year:new Date().getMonth()>=5?new Date().getFullYear():new Date().getFullYear()-1,fee:30000,feeAura:"",fees:{},upi:"",tr:"",dues:{}};
  Object.entries(d.settings||{}).forEach(([k,v])=>{if(v!==null&&v!==undefined&&v!=="")st[k]=v});
  const m=d.member||{},cy=+st.year,aura=m.club==="aura",type=TYPES.includes(m.cat)?m.cat:(aura?"Happy Aura":"Happy Club"),hon=type==="Honorary";
- const P=(d.payments||[]).map(p=>({...p,amt:+p.amt||0,yr:+p.yr}));
+ const hiddenYears=Array.isArray(st.hiddenYears)?st.hiddenYears.map(Number).filter(Boolean):[];
+ const hiddenSet=new Set(hiddenYears);
+ const P=(d.payments||[]).map(p=>({...p,amt:+p.amt||0,yr:+p.yr})).filter(p=>!hiddenSet.has(p.yr));
  const feeY=y=>{const f=st.fees||{};return f[y]!==undefined&&f[y]!==""&&f[y]!==null?+f[y]:+st.fee};
  const own=y=>m.fees&&m.fees[y]!=null&&m.fees[y]!=="";
  const base=y=>own(y)?+m.fees[y]:(m.fee!==""&&m.fee!=null&&+y===cy)?+m.fee:(aura&&st.feeAura!==""&&st.feeAura!=null)?+st.feeAura:feeY(y);
@@ -224,6 +226,7 @@ function build(d){const st={club:"Rotary Club of Salem Happy",clubAura:"Rotary C
  const fee=y=>{if(hon)return 0;const f=base(y),tm=term(y);return TDIV[tm]&&!own(y)?Math.round(f/TDIV[tm]):f};
  const paid=y=>P.filter(p=>p.yr===y).reduce((a,p)=>a+p.amt,0);
  let ys=Array.isArray(m.yrs)&&m.yrs.length?[...new Set(m.yrs.map(Number))].filter(y=>y<=cy):[...new Set([cy-1,cy,...P.map(p=>p.yr)])].filter(y=>y&&y<=cy&&(paid(y)>0||y>=cy));
+ ys=ys.filter(y=>!hiddenSet.has(+y));
  ys.sort((a,b)=>a-b);
  const rows=ys.map(y=>{const f=fee(y),pd=paid(y);return{y,fee:f,paid:pd,bal:Math.max(0,f-pd),per:term(y)}});
  const dd=(st.dues||{})[cy]||"";
@@ -235,7 +238,7 @@ function build(d){const st={club:"Rotary Club of Salem Happy",clubAura:"Rotary C
  const gen=m.gen==="M"||m.gen==="F"?m.gen:(aura&&m.cat!=="Both clubs"?"F":"");
  return{im,off,gen,phone:m.phone||"",email:m.email||"",addr:m.addr||"",name:m.name,no:m.no,club:aura?st.clubAura:st.club,type,hon,rows,due:rows.reduce((a,r)=>a+r.bal,0),
   pays:P.sort((a,b)=>String(b.date||b.at||"").localeCompare(String(a.date||a.at||""))).slice(0,30),last:dd?dd.split("-").reverse().join("-"):"",projects,
-  memberPortal:d.memberPortal||null,eventPortal:d.eventPortal||null,sigsRaw:d.sigs||{},rawSettings:st,isAura:aura,cy}}
+  memberPortal:d.memberPortal||null,eventPortal:d.eventPortal||null,sigsRaw:d.sigs||{},rawSettings:st,isAura:aura,cy,hiddenYears}}
 async function find(id,ph){
  const r=await fetch(SB+"/rest/v1/rpc/member_statement",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({p_id:id,p_phone:ph})});
  if(!r.ok)throw new Error("net "+r.status);const d=await r.json();return d?build(d):null}
@@ -263,18 +266,21 @@ function show(m){
  $("#pjl").innerHTML=P.map(p=>`<details><summary><span>${esc(p.name)}<br><span class="note" style="font-weight:400">${esc(p.date?dmy(p.date):"")}</span></span><b>₹${inr(p.total)}</b></summary>${p.items.map(i=>`<div class="it"><div>${esc(i.pur||i.cat)}<br><span>${esc(dmy(i.date))}${i.cat?" · "+esc(i.cat):""}</span></div><b>₹${inr(i.amt)}</b></div>`).join("")}<div class="it" style="background:var(--card)"><b>${esc(t("tot"))}</b><b>₹${inr(p.total)}</b></div></details>`).join("");
 
  wm(m);idle();
- const R=m.rows||[];if(ysel!=="all"&&ysel!=="triple"&&!R.some(r=>String(r.y)===ysel))ysel=R.length>1?"all":String((R[0]||{}).y||"all");
- const triY=[m.cy-2,m.cy-1,m.cy];
+ const R=m.rows||[],hSet=new Set(m.hiddenYears||[]);
+ const triY=[m.cy-2,m.cy-1,m.cy].filter(y=>!hSet.has(y));
+ if(ysel==="triple"&&triY.length<=1)ysel="all";
+ if(ysel!=="all"&&ysel!=="triple"&&!R.some(r=>String(r.y)===ysel))ysel=R.length>1?"all":String((R[0]||{}).y||"all");
  const rows=ysel==="triple"?triY.map(y=>R.find(r=>+r.y===y)||{y,fee:0,paid:0,bal:0,per:"full",na:true}):ysel==="all"?R:R.filter(r=>String(r.y)===ysel);
- const pays=(m.pays||[]).filter(p=>ysel==="all"?true:ysel==="triple"?triY.includes(+p.yr):String(p.yr)===ysel),due=rows.reduce((a,r)=>a+r.bal,0);
+ const pays=(m.pays||[]).filter(p=>!hSet.has(+p.yr)&&(ysel==="all"?true:ysel==="triple"?triY.includes(+p.yr):String(p.yr)===ysel)),due=rows.reduce((a,r)=>a+r.bal,0);
  const T=(k,v)=>(L[lang][k]||{})[v]||v;
+ const tabOpts=[...(R.length>1?[["all",t("all")]]:[]),...(triY.length>1?[["triple",t("triple")]]:[]),...R.map(r=>[String(r.y),yl(r.y)])];
  o.innerHTML=`<div class="card"><div class="ch"><b></b><span></span><div><span class="badge"></span></div></div>
- ${m.hon?`<div class="hon">★ ${esc(t("hon"))}</div>`:`
- <div style="padding:0 14px"><div class="yrs" role="tablist">${[["all",t("all")],["triple",t("triple")],...R.map(r=>[String(r.y),yl(r.y)])].map(([v,l])=>`<button type="button" data-y="${v}" class="${ysel===v?"on":""}">${esc(l)}</button>`).join("")}</div></div>
+ ${m.hon?`<div class="hon">★ ${esc(t("hon"))}</div>`:rows.length===0?`<div style="padding:18px;color:var(--mute);font-weight:600">${lang==="ta"?"தற்போது எந்த ஆண்டின் கணக்கும் காட்டப்படவில்லை.":"No statement years are currently visible."}</div>`:`
+ ${tabOpts.length>1?`<div style="padding:0 14px"><div class="yrs" role="tablist">${tabOpts.map(([v,l])=>`<button type="button" data-y="${v}" class="${ysel===v?"on":""}">${esc(l)}</button>`).join("")}</div></div>`:""}
  <table><thead><tr><th>${esc(t("yr"))}</th><th class="n">${esc(t("fee"))}</th><th class="n">${esc(t("paid"))}</th><th class="n">${esc(t("bal"))}</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(yl(r.y))}</b><span class="per">${esc(r.na?"—":T("per",r.per||"full"))}</span></td><td class="n">${r.na?"—":"₹"+inr(r.fee)}</td><td class="n" style="color:var(--ok);font-weight:700">₹${inr(r.paid)}</td><td class="n" style="font-weight:700;color:${r.na?"var(--mute)":r.bal?"var(--bad)":"var(--ok)"}">${r.na?"—":r.bal?"₹"+inr(r.bal):"✓"}</td></tr>`).join("")}${rows.length>1?`<tr class="tot"><td>${esc(t("total"))}</td><td class="n">₹${inr(rows.reduce((a,r)=>a+r.fee,0))}</td><td class="n" style="color:var(--ok)">₹${inr(rows.reduce((a,r)=>a+r.paid,0))}</td><td class="n" style="color:${due?"var(--bad)":"var(--ok)"}">₹${inr(due)}</td></tr>`:""}</tbody></table>
  <div class="due${due?"":" ok"}"><span>${esc(due?t("out"):t("clear"))}</span><b>₹${inr(due)}</b></div>${due&&m.last?`<div style="padding:10px 18px;font-weight:700;background:color-mix(in srgb,var(--gold) 25%,transparent)">🔔 ${esc(t("lastd"))}: ${esc(m.last)}</div>`:""}`}</div>
  ${pays.length?`<h2>${esc(t("pays"))}</h2>${pays.map(p=>`<div class="pay"><div>${esc(p.mode==="Opening"?t("earlier"):!p.no||/^(Paid entry|Imported|Old bill)$/.test(p.no)?(p.mode||t("earlier")):(p.no||"")+" · "+p.mode)}<br><span>${esc([p.date?dmy(p.date):"",yl(p.yr)].filter(Boolean).join(" · "))}</span></div><b>₹${inr(p.amt)}</b></div>`).join("")}`:""}
- ${!m.hon&&due&&D.upi?`<div class="qr"><canvas id="qc" width="340" height="340"></canvas><div><b>₹${inr(due)}</b><p style="margin:6px 0">${esc(t("scan"))}</p><p style="margin:6px 0;font-weight:700;color:var(--blue)">UPI: ${esc(D.upi)}</p><p class="note" style="margin:0">${esc(t("after"))}${D.tr?" ("+esc(D.tr)+")":""}</p></div></div>`:""}${sigHtml(m)}`;
+ ${!m.hon&&rows.length>0&&due&&D.upi?`<div class="qr"><canvas id="qc" width="340" height="340"></canvas><div><b>₹${inr(due)}</b><p style="margin:6px 0">${esc(t("scan"))}</p><p style="margin:6px 0;font-weight:700;color:var(--blue)">UPI: ${esc(D.upi)}</p><p class="note" style="margin:0">${esc(t("after"))}${D.tr?" ("+esc(D.tr)+")":""}</p></div></div>`:""}${rows.length>0?sigHtml(m):""}`;
  paintRc(m);
  o.querySelector(".badge").textContent=T("ty",m.type||"Happy Club");
  o.querySelectorAll("[data-y]").forEach(b=>b.addEventListener("click",()=>{ysel=b.dataset.y;show(m)}));
@@ -308,9 +314,9 @@ document.addEventListener("copy",e=>{if(document.body.classList.contains("in")&&
 /* the same receipt/statement image as the admin app's "Receipt image" – shown on screen, downloaded as PDF and printed */
 function rcpt(m){
  const I=m.im||{},ok=i=>!!(i&&i.complete&&i.naturalWidth),O=m.off||{},seal=ok(I.seal),SEAL_H=190;
- const isTri=ysel==="triple",only=ysel==="all"||isTri?0:+ysel,triY=[m.cy-2,m.cy-1,m.cy];
- const R=m.rows||[],rows=isTri?triY.map(y=>R.find(r=>+r.y===y)||{y,fee:0,paid:0,bal:0,na:true}):R.filter(r=>!only||+r.y===only);
- const pays=(m.pays||[]).filter(p=>isTri?triY.includes(+p.yr):(!only||+p.yr===only)),due=rows.reduce((a,r)=>a+r.bal,0);
+ const hSet=new Set(m.hiddenYears||[]),isTri=ysel==="triple",only=ysel==="all"||isTri?0:+ysel,triY=[m.cy-2,m.cy-1,m.cy].filter(y=>!hSet.has(y));
+ const R=m.rows||[],rows=isTri&&triY.length?triY.map(y=>R.find(r=>+r.y===y)||{y,fee:0,paid:0,bal:0,na:true}):R.filter(r=>!only||+r.y===only);
+ const pays=(m.pays||[]).filter(p=>!hSet.has(+p.yr)&&(isTri?triY.includes(+p.yr):(!only||+p.yr===only))),due=rows.reduce((a,r)=>a+r.bal,0);
  const np=Math.min(pays.length,10),W=1000,H=620+130+rows.length*52+(np?60+np*44:0)+200+220+(seal?SEAL_H:0);
  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const F="'Open Sans','Noto Sans Tamil',system-ui,sans-serif",B="#17458f",G="#f7a81b",K="#13203a",M="#5b6880",RD="#c0283a";
@@ -319,7 +325,7 @@ function rcpt(m){
  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.strokeStyle=B;x.lineWidth=6;x.strokeRect(18,18,W-36,H-36);x.strokeStyle=G;x.lineWidth=2;x.strokeRect(30,30,W-60,H-60);
  x.fillStyle=B;x.fillRect(30,30,W-60,200);
  const club=String(m.club||D.club);
- txt(club,W/2,105,(club.length>28?"800 38px ":"800 44px ")+F,"#fff","center");txt("Subscription Statement",W/2,155,"700 30px "+F,G,"center");txt((isTri?"Triple year ("+yl(triY[0])+" → "+yl(triY[2])+")  ·  ":only?"Rotary year "+yl(only)+"  ·  ":"")+"As on "+td,W/2,200,"400 22px "+F,"#c9d6ee","center");
+ txt(club,W/2,105,(club.length>28?"800 38px ":"800 44px ")+F,"#fff","center");txt("Subscription Statement",W/2,155,"700 30px "+F,G,"center");txt((isTri&&triY.length?"Triple year ("+yl(triY[0])+" → "+yl(triY[triY.length-1])+")  ·  ":only?"Rotary year "+yl(only)+"  ·  ":"")+"As on "+td,W/2,200,"400 22px "+F,"#c9d6ee","center");
  /* member card */
  const X0=60,Y0=255,WC=W-120;x.fillStyle="#f4f7fc";x.fillRect(X0,Y0,WC,190);x.fillStyle=G;x.fillRect(X0,Y0,6,190);
  const pw=128,ph=160,px=X0+WC-pw-18,py=Y0+15;

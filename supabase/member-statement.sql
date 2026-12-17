@@ -77,6 +77,7 @@ declare
   mp_ev_id text := '';
   h360_data jsonb;
   ep jsonb := null;
+  hidden_yrs int[] := '{}'::int[];
 begin
   if length(nid) = 0 or length(ph) <> 10 then return null; end if;
 
@@ -92,6 +93,11 @@ begin
     perform pg_sleep(0.7);          -- slows down guessing
     return null;
   end if;
+
+  select coalesce(array_agg(x::int), '{}'::int[]) into hidden_yrs
+  from app_docs s,
+       jsonb_array_elements_text(coalesce(s.data->'hiddenMemberYears', '[]'::jsonb)) x
+  where s.col = 'config' and s.id = 'settings' and x ~ '^\d{4}$';
 
   win := public.member_portal_window(m.id, coalesce(m.data->>'no', ''));
   mp_active := coalesce((win->>'active')::boolean, false);
@@ -189,13 +195,15 @@ begin
     'payments', coalesce((
       select jsonb_agg(jsonb_build_object('date', p.data->>'date', 'no', p.data->>'no',
                'mode', p.data->>'mode', 'amt', p.data->'amt', 'yr', p.data->'yr', 'at', p.data->>'at'))
-      from app_docs p where p.col = 'payments' and p.data->>'mid' = m.id), '[]'::jsonb),
+      from app_docs p where p.col = 'payments' and p.data->>'mid' = m.id
+        and not (coalesce(case when coalesce(p.data->>'yr','') ~ '^\d{4}$' then (p.data->>'yr')::int else 0 end, 0) = any(hidden_yrs))), '[]'::jsonb),
     'settings', coalesce((
       select jsonb_build_object('club', s.data->'club', 'clubAura', s.data->'clubAura', 'year', s.data->'year',
                'fee', s.data->'fee', 'feeAura', s.data->'feeAura', 'fees', s.data->'fees',
                'upi', s.data->'upi', 'tr', s.data->'tr', 'dues', s.data->'dues',
                'pres', s.data->'pres', 'sec', s.data->'sec',
-               'zone', s.data->'zone', 'clubId', s.data->'clubId')
+               'zone', s.data->'zone', 'clubId', s.data->'clubId',
+               'hiddenYears', to_jsonb(hidden_yrs))
       from app_docs s where s.col = 'config' and s.id = 'settings'), '{}'::jsonb),
     'projects', coalesce((
       select jsonb_agg(jsonb_build_object('name', pj.data->>'name', 'date', pj.data->>'date',
