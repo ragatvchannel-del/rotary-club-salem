@@ -363,6 +363,22 @@ body.lay-modern{padding-bottom:20px!important}
   #h360-root .comm-pill{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #cddaf0;border-radius:18px;padding:3px 6px 3px 10px;font-size:12px}
   #h360-root .comm-pill select{width:auto;min-height:0;padding:1px 5px;font-size:11px;border-radius:10px;background:#eef3ff;border:1px solid #c3d5f5;font-weight:700;color:var(--navy)}
   #h360-root .comm-pill button{border:0;background:none;color:#b82035;font-weight:800;cursor:pointer;padding:0 4px;font-size:14px}
+  #h360-root .comm-cat-wrap{border:1px solid #d5dff0;border-radius:10px;padding:9px 11px;background:#fff;margin-bottom:8px}
+  #h360-root .comm-cat-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  #h360-root .comm-cat-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid #c9d8f2;background:#f4f7fe;color:var(--navy);border-radius:16px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer}
+  #h360-root .comm-cat-pill:hover{background:#e6eefc;border-color:var(--blue)}
+  #h360-root .comm-cat-pill.added{background:#e8f6ed;border-color:#68c48b;color:#0e5c29}
+  #h360-root .comm-cat-pill.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  #h360-root .comm-cat-pill .rm{border:0;background:none;color:inherit;font-weight:800;cursor:pointer;padding:0 2px;font-size:13px;opacity:.8}
+  #h360-root .comm-para-box{margin-top:9px;background:#fffdf6;border:1px solid #ebd182;border-radius:9px;padding:9px 11px}
+  #h360-root .comm-para-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:12.5px;font-weight:700;color:#664800}
+  #h360-root .comm-para-text{font-size:12.8px;line-height:1.55;color:var(--text);white-space:pre-line}
+  #h360-root .att-thumb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+  #h360-root .att-thumb{border:1px solid #d5dff0;border-radius:8px;padding:6px;background:#fff;text-align:center}
+  #h360-root .att-thumb img{width:100%;height:88px;object-fit:cover;border-radius:6px;border:1px solid #e1e8f5;display:block;margin-bottom:4px}
+  #h360_printArea .att-print-grid,#h360-overlays .att-print-grid,.att-print-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+  #h360_printArea .att-print-card,#h360-overlays .att-print-card,.att-print-card{border:1px solid #cfd9ec;border-radius:8px;padding:8px;background:#fff;text-align:center;break-inside:avoid;page-break-inside:avoid}
+  #h360_printArea .att-print-card img,#h360-overlays .att-print-card img,.att-print-card img{max-width:100%;max-height:270px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto 5px;border-radius:4px}
   #h360-overlays .ev-officer-card{display:flex;align-items:center;gap:11px;background:#fff;border:1.5px solid #dce4f2;border-radius:13px;padding:10px 12px;box-shadow:0 2px 8px rgba(15,35,90,.05)}
   #h360-overlays .ev-photo-box{width:58px;height:66px;border-radius:10px;border:2px solid var(--gold);background:linear-gradient(135deg,#e6eefc,#f6f9ff);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:var(--navy);overflow:hidden;flex:none}
   #h360-overlays .ev-photo-box img{width:100%;height:100%;object-fit:cover}
@@ -878,6 +894,22 @@ body.lay-modern{padding-bottom:20px!important}
   #h360-root .comm-pill{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #cddaf0;border-radius:18px;padding:3px 6px 3px 10px;font-size:12px}
   #h360-root .comm-pill select{width:auto;min-height:0;padding:1px 5px;font-size:11px;border-radius:10px;background:#eef3ff;border:1px solid #c3d5f5;font-weight:700;color:var(--navy)}
   #h360-root .comm-pill button{border:0;background:none;color:#b82035;font-weight:800;cursor:pointer;padding:0 4px;font-size:14px}
+  #h360-root .comm-cat-wrap{border:1px solid #d5dff0;border-radius:10px;padding:9px 11px;background:#fff;margin-bottom:8px}
+  #h360-root .comm-cat-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  #h360-root .comm-cat-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid #c9d8f2;background:#f4f7fe;color:var(--navy);border-radius:16px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer}
+  #h360-root .comm-cat-pill:hover{background:#e6eefc;border-color:var(--blue)}
+  #h360-root .comm-cat-pill.added{background:#e8f6ed;border-color:#68c48b;color:#0e5c29}
+  #h360-root .comm-cat-pill.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  #h360-root .comm-cat-pill .rm{border:0;background:none;color:inherit;font-weight:800;cursor:pointer;padding:0 2px;font-size:13px;opacity:.8}
+  #h360-root .comm-para-box{margin-top:9px;background:#fffdf6;border:1px solid #ebd182;border-radius:9px;padding:9px 11px}
+  #h360-root .comm-para-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:12.5px;font-weight:700;color:#664800}
+  #h360-root .comm-para-text{font-size:12.8px;line-height:1.55;color:var(--text);white-space:pre-line}
+  #h360-root .att-thumb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+  #h360-root .att-thumb{border:1px solid #d5dff0;border-radius:8px;padding:6px;background:#fff;text-align:center}
+  #h360-root .att-thumb img{width:100%;height:88px;object-fit:cover;border-radius:6px;border:1px solid #e1e8f5;display:block;margin-bottom:4px}
+  #h360_printArea .att-print-grid,#h360-overlays .att-print-grid,.att-print-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+  #h360_printArea .att-print-card,#h360-overlays .att-print-card,.att-print-card{border:1px solid #cfd9ec;border-radius:8px;padding:8px;background:#fff;text-align:center;break-inside:avoid;page-break-inside:avoid}
+  #h360_printArea .att-print-card img,#h360-overlays .att-print-card img,.att-print-card img{max-width:100%;max-height:270px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto 5px;border-radius:4px}
   #h360-overlays .ev-officer-card{display:flex;align-items:center;gap:11px;background:#fff;border:1.5px solid #dce4f2;border-radius:13px;padding:10px 12px;box-shadow:0 2px 8px rgba(15,35,90,.05)}
   #h360-overlays .ev-photo-box{width:58px;height:66px;border-radius:10px;border:2px solid var(--gold);background:linear-gradient(135deg,#e6eefc,#f6f9ff);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:var(--navy);overflow:hidden;flex:none}
   #h360-overlays .ev-photo-box img{width:100%;height:100%;object-fit:cover}
@@ -2965,6 +2997,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       treasurerPhoto: p.treasurerPhoto || '',
       mentor: p.mentor || '',
       mentorPhoto: p.mentorPhoto || '',
+      committeeCategories: Array.isArray(p.committeeCategories) ? p.committeeCategories : [],
       committeeList: Array.isArray(p.committeeList) ? p.committeeList : [],
       committee: p.committee || '',
       description: p.description || '',
@@ -3121,7 +3154,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     if (!isVisible) return;
     const act = document.activeElement;
     const modalRoot = document.getElementById('h360_modalRoot');
-    const typingInCreateOrModal = (PAGE === 'create' && act && rootEl.querySelector('#h360_main')?.contains(act)) || (modalRoot && modalRoot.children.length > 0 && modalRoot.contains(act));
+    const typingInCreateOrModal = UI._savingInline || (PAGE === 'create' && act && rootEl.querySelector('#h360_main')?.contains(act)) || (PAGE === 'dashboard' && act && rootEl.querySelector('#eventFormCard')?.contains(act)) || (modalRoot && modalRoot.children.length > 0 && modalRoot.contains(act));
     if (forceRender || !typingInCreateOrModal) {
       render();
     } else {
@@ -3202,7 +3235,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
 
   /* ---------------- Navigation ---------------- */
   let PAGE = 'dashboard';
-  const UI = { ry: null, period: 'all', chip: 'All', q: '', sumEvent: 'all', editEventId: null,
+  const UI = { ry: null, period: 'all', chip: 'All', q: '', sumEvent: 'all', editEventId: null, formTab: 0, _savingInline: false,
     inc: { type: '', ev: '', mode: '', q: '' }, exp: { cat: '', ev: '', mode: '', q: '' },
     rep: { type: 'summary', ev: 'all', from: '', to: '' }, settingsSub: '' };
 
@@ -3447,7 +3480,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         </div>
         <table class="t fin-sum" style="margin-bottom:14px"><tbody><tr class="net ${net < 0 ? 'def' : ''}"><td><b>Net Balance (${net >= 0 ? 'Surplus' : 'Deficit'})</b></td><td class="num"><b>${rs(net)}</b></td></tr></tbody></table>
         <h4>Receipts (${sumRecs.length})</h4>${plainTable(['Receipt No', 'Date', 'Received From', 'Category / Detail', 'Amount (₹)'], sumRecs.map(r => [esc(r.no), fmtDate(r.date) || '–', esc(r.name), esc(r.towards || r.category), rTotal(r)]), ['', '', '<b>Total Income</b>', '', sum(sumRecs, rTotal)])}
-        <h4 style="margin-top:14px">Expenses / Vouchers (${sumVchs.length})</h4>${plainTable(['Voucher No', 'Date', 'Vendor / Payee', 'Category / Detail', 'Amount (₹)'], sumVchs.map(v => [esc(v.no), fmtDate(v.date) || '–', esc(v.vendor), esc(v.particulars || v.category), num(v.amount)]), ['', '', '<b>Total Expenses</b>', '', sum(sumVchs, 'amount')])}`;
+        <h4 style="margin-top:14px">Expenses / Vouchers (${sumVchs.length})</h4>${plainTable(['Voucher No', 'Date', 'Vendor / Payee', 'Category / Detail', 'Amount (₹)'], sumVchs.map(v => [esc(v.no), fmtDate(v.date) || '–', esc(v.vendor), esc(v.particulars || v.category), num(v.amount)]), ['', '', '<b>Total Expenses</b>', '', sum(sumVchs, 'amount')])}${selEv ? attachmentImagesHTML(selEv) : ''}`;
       return { title: selEv ? `Event Financial Summary – ${selEv.name}` : 'Income & Expense Financial Summary', scope, html };
     };
     if ($('#dSumPrint')) $('#dSumPrint').onclick = () => { const r = buildSummaryReportData(); printReport(r.title, r.scope, r.html); };
@@ -3874,12 +3907,20 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
           <button type="button" class="btn sm success" id="ef_expComm">⬇ Export Committee &amp; Volunteers Excel</button>
         </div>
         <div class="field full">
-          <label>Supporting &amp; Event Committee Members / Volunteers <small style="color:var(--muted)">(Tick club members to add)</small></label>
+          <label>Committee Category <small style="color:var(--muted)">(Click to add or enter custom category, then tick members)</small></label>
+          <div class="comm-cat-wrap">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <input id="ef_newCommCat" placeholder="Type custom committee category (e.g. Stage, Food, Registration)..." style="flex:1;min-width:180px;padding:6px 10px;min-height:34px;font-size:13px">
+              <button type="button" class="btn sm gold" id="ef_addCommCat">＋ Add Category</button>
+            </div>
+            <div class="comm-cat-pills" id="ef_commCatPills"></div>
+          </div>
+          <label style="margin-top:6px">Supporting &amp; Event Committee Members / Volunteers <small style="color:var(--muted)">(Pick Committee Category + Member Category &amp; tick members)</small></label>
           <div class="comm-box">
             <div class="comm-bar">
-              <input id="ef_memFilter" placeholder="🔍 Search club member by name / ID / club..." style="flex:1;min-width:170px;padding:6px 10px;min-height:34px;font-size:13px">
-              <label style="margin:0;font-size:12px;white-space:nowrap">Assign as:</label>
-              <select id="ef_roleDefault" style="width:auto;min-height:34px;padding:5px 8px;font-size:12.5px">
+              <input id="ef_memFilter" placeholder="🔍 Search club member by name / ID / club..." style="flex:1;min-width:160px;padding:6px 10px;min-height:34px;font-size:13px">
+              <select id="ef_commCatDefault" title="Assign Committee Category" style="width:auto;max-width:190px;min-height:34px;padding:5px 8px;font-size:12.5px"></select>
+              <select id="ef_roleDefault" title="Member Category / Role" style="width:auto;min-height:34px;padding:5px 8px;font-size:12.5px">
                 <option value="Event Committee Member">Event Committee Member</option>
                 <option value="Volunteer">Volunteer</option>
               </select>
@@ -3893,6 +3934,13 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
             </div>
             <div class="comm-grid" id="ef_memChecks"></div>
             <div class="comm-sel-chips" id="ef_selCommList"></div>
+            <div class="comm-para-box" id="ef_commParaBox">
+              <div class="comm-para-head">
+                <span>📝 Auto-Matched Committee Summary Paragraph</span>
+                <button type="button" class="btn sm outline" id="ef_copyCommPara" style="min-height:24px;padding:2px 8px;font-size:11px">📋 Copy</button>
+              </div>
+              <div class="comm-para-text" id="ef_commParaText">Add Committee Categories and tick Club Members above to auto-generate the matched committee paragraph.</div>
+            </div>
           </div>
         </div>
         <div class="field full"><label>Additional Committee / Volunteer Notes (one per line)</label><textarea id="ef_committee" rows="2" placeholder="Optional extra names or notes...">${esc(e.committee || e.supportingCommittee || '')}</textarea></div>
@@ -4030,13 +4078,15 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       }
     };
 
-    let tab = 0;
+    let tab = o.inline ? Math.min(4, Math.max(0, UI.formTab || 0)) : 0;
     const showTab = i => {
       tab = i;
+      if (o.inline) UI.formTab = i;
       container.querySelectorAll('[data-tab]').forEach(t => t.classList.toggle('active', +t.dataset.tab === i));
       container.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('hidden', +p.dataset.pane !== i));
     };
     container.querySelectorAll('[data-tab]').forEach(t => t.onclick = () => showTab(+t.dataset.tab));
+    if (tab > 0) showTab(tab);
     [['#ef_budget', '#ef_budget2'], ['#ef_target', '#ef_target2']].forEach(([a, b]) => {
       q(a).oninput = () => q(b).value = q(a).value; q(b).oninput = () => q(a).value = q(b).value;
     });
@@ -4199,8 +4249,13 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       if (!DB.masters.eventCategory.some(c => c.name.toLowerCase() === n.trim().toLowerCase())) { DB.masters.eventCategory.push({ name: n.trim(), color: '#1450b8' }); save(); }
       e.category = n.trim(); syncCatDropdowns(e.category, e.subCategory);
     };
+    const isAttImg = a => /^data:image\//i.test(a?.data || '') || /\.(png|jpe?g|webp|gif)$/i.test(a?.name || '');
     const drawAtts = () => {
-      q('#ef_attList').innerHTML = atts.length ? atts.map((a, i) => `<div class="tag" style="margin:3px">📎 <a href="${a.data}" download="${esc(a.name)}">${esc(a.name)}</a> <small>(${Math.ceil(a.size / 1024)} KB)</small><button type="button" data-rm="${i}">×</button></div>`).join('') : '<span style="color:var(--muted)">No attachments</span>';
+      const imgs = atts.map((a, i) => ({ a, i })).filter(x => isAttImg(x.a));
+      const files = atts.map((a, i) => ({ a, i })).filter(x => !isAttImg(x.a));
+      const imgHtml = imgs.length ? `<div class="att-thumb-grid">${imgs.map(({ a, i }) => `<div class="att-thumb"><img src="${a.data}" alt="${esc(a.name)}"><div style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</div><button type="button" class="btn sm outline" data-rm="${i}" style="margin-top:4px;min-height:24px;padding:1px 8px;font-size:11px;color:var(--red)">🗑 Remove</button></div>`).join('')}</div>` : '';
+      const fileHtml = files.map(({ a, i }) => `<div class="tag" style="margin:3px">📎 <a href="${a.data}" download="${esc(a.name)}">${esc(a.name)}</a> <small>(${Math.ceil(a.size / 1024)} KB)</small><button type="button" data-rm="${i}">×</button></div>`).join('');
+      q('#ef_attList').innerHTML = atts.length ? imgHtml + fileHtml : '<span style="color:var(--muted)">No attachments</span>';
       q('#ef_attList').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { atts.splice(+b.dataset.rm, 1); drawAtts(); });
     };
     drawAtts();
@@ -4217,9 +4272,70 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       });
     });
 
+    const PRESET_COMM_CATS = ['Food & Catering', 'Stage & Venue', 'Reception & Hospitality', 'Registration Desk', 'Press & Media', 'Prize & Awards', 'Logistics & Transport', 'Finance & Sponsorship'];
     let committeeList = Array.isArray(e.committeeList) ? JSON.parse(JSON.stringify(e.committeeList)) : [];
+    let committeeCats = [...new Set([
+      ...(Array.isArray(e.committeeCategories) ? e.committeeCategories : []),
+      ...committeeList.map(c => c.committeeCat).filter(Boolean),
+      'General Committee'
+    ])];
+    let activeCommCat = committeeCats[0] || 'General Committee';
+
+    const buildCommitteeParagraph = () => {
+      if (!committeeList.length) return '';
+      const grouped = new Map();
+      committeeList.forEach(c => {
+        const cat = c.committeeCat || 'General Committee';
+        if (!grouped.has(cat)) grouped.set(cat, []);
+        grouped.get(cat).push(`${c.name} (${c.role || 'Event Committee Member'})`);
+      });
+      return [...grouped.entries()].map(([cat, names]) => `${cat}: ${names.join(', ')}.`).join('\n');
+    };
+
+    const renderCommCatControls = () => {
+      const pillsBox = q('#ef_commCatPills'), defSel = q('#ef_commCatDefault');
+      if (!pillsBox || !defSel) return;
+      const allChoices = [...new Set([...committeeCats, ...PRESET_COMM_CATS])];
+      pillsBox.innerHTML = allChoices.map(cat => {
+        const added = committeeCats.includes(cat), isAct = cat === activeCommCat;
+        return `<span class="comm-cat-pill ${added ? 'added' : ''} ${isAct ? 'active' : ''}" data-cpick="${esc(cat)}">${added ? '✔' : '＋'} ${esc(cat)}${added && cat !== 'General Committee' ? `<button type="button" class="rm" data-cdel="${esc(cat)}" title="Remove category">×</button>` : ''}</span>`;
+      }).join('');
+      pillsBox.querySelectorAll('[data-cpick]').forEach(el => el.onclick = ev2 => {
+        if (ev2.target.closest('[data-cdel]')) return;
+        const cat = el.dataset.cpick;
+        if (!committeeCats.includes(cat)) committeeCats.push(cat);
+        activeCommCat = cat;
+        renderCommCatControls();
+      });
+      pillsBox.querySelectorAll('[data-cdel]').forEach(btn => btn.onclick = ev2 => {
+        ev2.stopPropagation();
+        const cat = btn.dataset.cdel;
+        committeeCats = committeeCats.filter(x => x !== cat);
+        if (!committeeCats.length) committeeCats.push('General Committee');
+        if (activeCommCat === cat) activeCommCat = committeeCats[0];
+        committeeList.forEach(c => { if (c.committeeCat === cat) c.committeeCat = activeCommCat; });
+        renderCommCatControls();
+        renderCommitteePicker();
+      });
+      defSel.innerHTML = opts(committeeCats, activeCommCat);
+      defSel.onchange = () => { activeCommCat = defSel.value; renderCommCatControls(); };
+    };
+
+    const addCustomCommCat = () => {
+      const inp = q('#ef_newCommCat'); if (!inp) return;
+      const v = inp.value.trim(); if (!v) return toast('Enter Committee Category name', true);
+      if (!committeeCats.some(x => x.toLowerCase() === v.toLowerCase())) committeeCats.unshift(v);
+      activeCommCat = committeeCats.find(x => x.toLowerCase() === v.toLowerCase()) || v;
+      inp.value = '';
+      renderCommCatControls();
+      renderCommitteePicker();
+    };
+    if (q('#ef_addCommCat')) q('#ef_addCommCat').onclick = addCustomCommCat;
+    if (q('#ef_newCommCat')) q('#ef_newCommCat').onkeydown = ev2 => { if (ev2.key === 'Enter') { ev2.preventDefault(); addCustomCommCat(); } };
+    renderCommCatControls();
+
     const renderCommitteePicker = () => {
-      const box = q('#ef_memChecks'), selBox = q('#ef_selCommList'), statsBox = q('#ef_commStats');
+      const box = q('#ef_memChecks'), selBox = q('#ef_selCommList'), statsBox = q('#ef_commStats'), paraEl = q('#ef_commParaText');
       if (!box || !selBox) return;
       const flt = (q('#ef_memFilter')?.value || '').trim().toLowerCase();
       const sortedMems = [...DB.members].sort((a, b) => ((b.active !== false) - (a.active !== false)) || String(a.name).localeCompare(String(b.name)));
@@ -4239,7 +4355,9 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         const mid = cb.dataset.cmid, m = memById(mid); if (!m) return;
         if (cb.checked) {
           if (!committeeList.some(x => x.id === mid)) {
-            committeeList.push({ id: mid, memberId: m.memberId || '', name: mDisp(m), club: m.club || '', mobile: m.mobile || '', role: q('#ef_roleDefault')?.value || 'Event Committee Member' });
+            const cat = q('#ef_commCatDefault')?.value || activeCommCat || 'General Committee';
+            if (!committeeCats.includes(cat)) committeeCats.push(cat);
+            committeeList.push({ id: mid, memberId: m.memberId || '', name: mDisp(m), club: m.club || '', mobile: m.mobile || '', committeeCat: cat, role: q('#ef_roleDefault')?.value || 'Event Committee Member' });
           }
         } else {
           committeeList = committeeList.filter(x => x.id !== mid);
@@ -4250,29 +4368,49 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       selBox.innerHTML = committeeList.length ? committeeList.map((c, idx) => `
         <span class="comm-pill">
           <span>${esc(c.name)}</span>
-          <select data-croleidx="${idx}">
+          <select data-ccatidx="${idx}" title="Committee Category">${opts([...new Set([...committeeCats, c.committeeCat].filter(Boolean))], c.committeeCat || 'General Committee')}</select>
+          <select data-croleidx="${idx}" title="Member Category">
             <option value="Event Committee Member" ${c.role === 'Event Committee Member' ? 'selected' : ''}>Event Committee Member</option>
             <option value="Volunteer" ${c.role === 'Volunteer' ? 'selected' : ''}>Volunteer</option>
           </select>
           <button type="button" data-crm="${idx}" title="Remove">×</button>
         </span>`).join('') : '<span style="color:var(--muted);font-size:12px">No committee members or volunteers ticked yet.</span>';
 
+      selBox.querySelectorAll('[data-ccatidx]').forEach(sel => sel.onchange = () => {
+        committeeList[+sel.dataset.ccatidx].committeeCat = sel.value;
+        renderCommitteePicker();
+      });
       selBox.querySelectorAll('[data-croleidx]').forEach(sel => sel.onchange = () => {
         committeeList[+sel.dataset.croleidx].role = sel.value;
+        renderCommitteePicker();
       });
       selBox.querySelectorAll('[data-crm]').forEach(btn => btn.onclick = () => {
         committeeList.splice(+btn.dataset.crm, 1);
         renderCommitteePicker();
       });
+
+      if (paraEl) {
+        const para = buildCommitteeParagraph();
+        paraEl.innerHTML = para
+          ? para.split('\n').map(line => { const p = line.indexOf(':'); return p > 0 ? `<div><b>${esc(line.slice(0, p))}:</b>${esc(line.slice(p + 1))}</div>` : `<div>${esc(line)}</div>`; }).join('')
+          : '<span style="color:var(--muted)">Add Committee Categories and tick Club Members above to auto-generate the matched committee paragraph.</span>';
+      }
     };
     renderCommitteePicker();
+    if (q('#ef_copyCommPara')) q('#ef_copyCommPara').onclick = async () => {
+      const p = buildCommitteeParagraph();
+      if (!p) return toast('Select committee members first', true);
+      await copyTxt(p);
+      toast('📋 Committee paragraph copied!');
+    };
     if (q('#ef_memFilter')) q('#ef_memFilter').oninput = renderCommitteePicker;
     if (q('#ef_commSelAll')) q('#ef_commSelAll').onclick = () => {
       const flt = (q('#ef_memFilter')?.value || '').trim().toLowerCase();
+      const cat = q('#ef_commCatDefault')?.value || activeCommCat || 'General Committee';
       const role = q('#ef_roleDefault')?.value || 'Event Committee Member';
       DB.members.filter(m => !flt || [m.memberId, m.name, m.club].join(' ').toLowerCase().includes(flt)).forEach(m => {
         if (!committeeList.some(x => x.id === m.id)) {
-          committeeList.push({ id: m.id, memberId: m.memberId || '', name: mDisp(m), club: m.club || '', mobile: m.mobile || '', role });
+          committeeList.push({ id: m.id, memberId: m.memberId || '', name: mDisp(m), club: m.club || '', mobile: m.mobile || '', committeeCat: cat, role });
         }
       });
       renderCommitteePicker();
@@ -4288,6 +4426,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         secretary: q('#ef_sec')?.value.trim() || '',
         treasurer: q('#ef_tre')?.value.trim() || '',
         mentor: q('#ef_mentor')?.value.trim() || '',
+        committeeCategories: committeeCats,
         committeeList
       };
       exportCommitteeExcelData(snap);
@@ -4295,8 +4434,10 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
 
     q('#ef_files').onchange = ev2 => withUpload(container, async () => {
       for (const f of ev2.target.files) {
-        if (f.size > 1.5 * 1024 * 1024) { toast(`${f.name} is larger than 1.5 MB – skipped`, true); continue; }
-        atts.push({ name: f.name, size: f.size, type: f.type, data: await readFile(f) });
+        const isImg = (f.type || '').startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(f.name);
+        if (!isImg && f.size > 1.5 * 1024 * 1024) { toast(`${f.name} is larger than 1.5 MB – skipped`, true); continue; }
+        const data = isImg ? await readImage(f, 1200) : await readFile(f);
+        atts.push({ name: f.name, size: f.size, type: f.type || (isImg ? 'image/jpeg' : ''), data });
       }
       ev2.target.value = ''; drawAtts();
     });
@@ -4323,7 +4464,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         beneficiaries: q('#ef_ben').value.trim(), beneficiaryCategory: e.beneficiaryCategory || '',
         budget: num(q('#ef_budget').value), status: q('#ef_status').value, convener: q('#ef_conv').value.trim(),
         secretary: q('#ef_sec').value.trim(), treasurer: q('#ef_tre').value.trim(), mentor: q('#ef_mentor') ? q('#ef_mentor').value.trim() : (e.mentor || ''), purpose: q('#ef_purpose').value,
-        convenerPhoto: convPhoto, secretaryPhoto: secPhoto, treasurerPhoto: trePhoto, mentorPhoto: mentorPhoto, committeeList: committeeList, committee: q('#ef_committee').value, description: desc, attachments: atts
+        convenerPhoto: convPhoto, secretaryPhoto: secPhoto, treasurerPhoto: trePhoto, mentorPhoto: mentorPhoto, committeeCategories: committeeCats, committeeList: committeeList, committee: q('#ef_committee').value, description: desc, attachments: atts
       };
     };
     const paperStatus = q('#ef_paperStatus');
@@ -4345,10 +4486,11 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         committeeList: committeeList.map(m => [m.name,m.memberId,m.role].filter(Boolean).join(' ? ')).join('\n'),
         attachmentNotes: [data.attachmentNotes,...atts.map(a => a.name)].filter(Boolean).join('\n')
       };
-      const photos = [['Chair',convPhoto],['Secretary',secPhoto],['Treasurer',trePhoto],['Mentor',mentorPhoto]].filter(pair => /^data:image\/(png|jpeg|webp);base64,/i.test(pair[1] || ''));
+      const photos = [['Chair',convPhoto],['Secretary',secPhoto],['Treasurer',trePhoto],['Mentor',mentorPhoto]].filter(pair => /^data:image\/(png|jpeg|webp|gif);base64,/i.test(pair[1] || ''));
       const body = paperSections.map(([title,fields]) => '<h3>' + esc(title) + '</h3>' +
         plainTable(['Field','Details'],fields.map(([key,label]) => [esc(label),'<span style="white-space:pre-wrap">' + esc(values[key] ?? '') + '</span>']))).join('');
-      printReport(data.type + ' form', [e.code,data.name].filter(Boolean).join(' ? '),body + photos.map(([label,src]) => '<p>' + label + '<br><img height="80" src="' + esc(src) + '"></p>').join(''));
+      const attImgs = attachmentImagesHTML({ attachments: atts });
+      printReport(data.type + ' form', [e.code,data.name].filter(Boolean).join(' · '), body + (photos.length ? '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px">' + photos.map(([label,src]) => '<div><small><b>' + label + '</b></small><br><img height="80" src="' + src + '" style="border-radius:6px;border:1px solid #ccc"></div>').join('') + '</div>' : '') + attImgs);
     };
     q('#ef_paperOpen').onclick = () => q('#ef_paperFile').click();
     q('#ef_paperFile').onchange = evFile => {
@@ -4430,19 +4572,42 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       return rec;
     };
     q('#efSave').onclick = async () => {
-      const rec = await doSave(); if (!rec) return;
-      toast(`Saved: ${rec.code}`);
-      if (o.inline) UI.editEventId = rec.id;
-      if (tab < 4) showTab(tab + 1);
-      else finish();
+      const btn = q('#efSave');
+      const nextTab = tab < 4 ? tab + 1 : 0;
+      if (btn) btn.disabled = true;
+      UI._savingInline = true;
+      try {
+        const rec = await doSave(); if (!rec) return;
+        toast(`Saved: ${rec.code}`);
+        if (o.inline) { UI.editEventId = rec.id; UI.formTab = nextTab; }
+        if (tab < 4) {
+          if (document.body.contains(container)) showTab(tab + 1);
+          else syncFromHost(true);
+        } else {
+          finish();
+        }
+      } finally {
+        UI._savingInline = false;
+        if (btn && document.body.contains(btn)) btn.disabled = false;
+      }
     };
-    q('#efSaveClose').onclick = async () => { const rec = await doSave(); if (rec) { toast(`Saved: ${rec.code}`); finish(); } };
-    const finish = () => { if (o.modal) o.modal.close(); UI.editEventId = null; syncFromHost(true); };
-    q('#efCancel').onclick = () => { setShowDraft(draftKey(), null); if (o.modal) o.modal.close(); else { UI.editEventId = null; if (dashLower) dashLower.classList.remove('ai-open'); eventForm(container, null, o); } };
-    if (q('#efClose')) q('#efClose').onclick = () => { setShowDraft(draftKey(), null); UI.editEventId = null; if (dashLower) dashLower.classList.remove('ai-open'); eventForm(container, null, o); };
+    q('#efSaveClose').onclick = async () => {
+      UI._savingInline = true;
+      try { const rec = await doSave(); if (rec) { toast(`Saved: ${rec.code}`); finish(); } }
+      finally { UI._savingInline = false; }
+    };
+    const finish = () => { if (o.modal) o.modal.close(); UI.editEventId = null; UI.formTab = 0; syncFromHost(true); };
+    q('#efCancel').onclick = () => { setShowDraft(draftKey(), null); UI.formTab = 0; if (o.modal) o.modal.close(); else { UI.editEventId = null; if (dashLower) dashLower.classList.remove('ai-open'); eventForm(container, null, o); } };
+    if (q('#efClose')) q('#efClose').onclick = () => { setShowDraft(draftKey(), null); UI.formTab = 0; UI.editEventId = null; if (dashLower) dashLower.classList.remove('ai-open'); eventForm(container, null, o); };
   }
 
   /* ---------------- View Event Achievement Dashboard & Certificates ---------------- */
+  function attachmentImagesHTML(e) {
+    const imgs = (Array.isArray(e?.attachments) ? e.attachments : []).filter(a => /^data:image\//i.test(a?.data || '') || /\.(png|jpe?g|webp|gif)$/i.test(a?.name || ''));
+    if (!imgs.length) return '';
+    return `<h4 style="margin-top:16px">📎 Attachment Images (${imgs.length})</h4>
+      <div class="att-print-grid">${imgs.map(a => `<div class="att-print-card"><img src="${a.data}" alt="${esc(a.name)}"><small>${esc(a.name)}</small></div>`).join('')}</div>`;
+  }
   function exportCommitteeExcelData(e) {
     const officers = [
       e.convener ? { role: 'Event Chair', name: e.convener } : null,
@@ -4454,11 +4619,11 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       return [i + 1, esc(m?.memberId || '–'), esc(o.name), esc(m?.club || DB.settings.clubName), esc(m?.mobile || '–'), esc(o.role)];
     });
     const list = (Array.isArray(e.committeeList) ? e.committeeList : []).map((c, i) => [
-      officers.length + i + 1, esc(c.memberId || '–'), esc(c.name), esc(c.club || '–'), esc(c.mobile || '–'), esc(c.role || 'Event Committee Member')
+      officers.length + i + 1, esc(c.memberId || '–'), esc(c.name), esc(c.club || '–'), esc(c.mobile || '–'), esc((c.committeeCat ? c.committeeCat + ' – ' : '') + (c.role || 'Event Committee Member'))
     ]);
     const rows = [...officers, ...list];
     if (!rows.length) return toast('No Chair, Officers or Committee Members selected yet', true);
-    const html = plainTable(['S.No', 'Member ID', 'Member Name', 'Club', 'Mobile', 'Role / Assignment'], rows);
+    const html = plainTable(['S.No', 'Member ID', 'Member Name', 'Club', 'Mobile', 'Committee & Role'], rows);
     exportExcel(`Committee & Volunteers – ${e.name || 'Event'}`, `${e.code || ''} · Date: ${fmtDate(e.date) || '–'}`, html);
   }
   function exportCommitteeExcel(id) { const e = evById(id); if (e) exportCommitteeExcelData(e); }
@@ -4576,10 +4741,10 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         <h4 style="margin:0">👥 Organizing Committee &amp; Volunteers (${commRows.length})</h4>
         <button type="button" class="btn sm success" onclick="exportCommitteeExcel('${id}')">⬇ Download Excel Sheet</button>
       </div>
-      <div class="table-wrap">${plainTable(['S.No', 'Member ID', 'Member Name', 'Club', 'Mobile', 'Role'], commRows.map((c, i) => [i + 1, esc(c.memberId || '–'), esc(c.name), esc(c.club || '–'), esc(c.mobile || '–'), `<span class="badge" style="background:${c.role === 'Volunteer' ? '#0f7f8c' : '#1450b8'}">${esc(c.role)}</span>`]))}</div>
+      <div class="table-wrap">${plainTable(['S.No', 'Member ID', 'Member Name', 'Committee Category', 'Club', 'Mobile', 'Role'], commRows.map((c, i) => [i + 1, esc(c.memberId || '–'), esc(c.name), esc(c.committeeCat || 'General Committee'), esc(c.club || '–'), esc(c.mobile || '–'), `<span class="badge" style="background:${c.role === 'Volunteer' ? '#0f7f8c' : '#1450b8'}">${esc(c.role)}</span>`]))}</div>
     </div>` : ''}
     ${e.description ? `<p style="white-space:pre-wrap;background:#f8faff;padding:10px 12px;border-radius:9px;border:1px solid #e1e8f5"><b>Project Description:</b> ${esc(e.description)}</p>` : ''}
-    ${(e.attachments || []).length ? `<p><b>Attachments:</b> ${e.attachments.map(a => `<a href="${a.data}" download="${esc(a.name)}">📎 ${esc(a.name)}</a>`).join(' &nbsp; ')}</p>` : ''}
+    ${(e.attachments || []).length ? `<p><b>Attachments:</b> ${e.attachments.map(a => `<a href="${a.data}" download="${esc(a.name)}">📎 ${esc(a.name)}</a>`).join(' &nbsp; ')}</p>${attachmentImagesHTML(e)}` : ''}
     <h4 style="margin-top:14px">Income (Receipts)</h4>${receiptsTable(recs, true)}
     <h4 style="margin-top:14px">Expenses (Vouchers)</h4>${vouchersTable(vchs, true)}`;
 
@@ -5494,7 +5659,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       receipts.map(r => [esc(r.no),fmtDate(r.date),esc(r.name),esc(r.category),esc(r.towards),esc(r.paymentMode),rTotal(r)]),['','','','','','Total income',income]));
     html += section('Expenses',plainTable(['Voucher','Date','Paid to','Category','Details','Payment mode','Amount (?)'],
       vouchers.map(v => [esc(v.no),fmtDate(v.date),esc(v.vendor),esc(v.category),esc(v.particulars),esc(v.paymentMode),num(v.amount)]),['','','','','','Total expenses',expenses]));
-    return html + plainTable(['Financial summary','Amount (?)'],[['Income',income],['Expenses',expenses],['Net balance',income-expenses]]) + '</section>';
+    return html + plainTable(['Financial summary','Amount (?)'],[['Income',income],['Expenses',expenses],['Net balance',income-expenses]]) + attachmentImagesHTML(event) + '</section>';
   }
 
   function buildReport() {
@@ -5690,8 +5855,9 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     UI.rep = { type: 'summary', ev: id, from: '', to: '' };
     const rep = buildReport();
     const e = evById(id);
-    const extra = `<h4 style="margin-top:20px">Receipts</h4>${plainTable(['Receipt No', 'Date', 'Received From', 'Type', 'Amount (₹)'], DB.receipts.filter(r => r.eventId === id).map(r => [esc(r.no), fmtDate(r.date), esc(r.name), esc(r.type), rTotal(r)]))}
-      <h4>Vouchers</h4>${plainTable(['Voucher No', 'Date', 'Vendor', 'Category', 'Amount (₹)'], DB.vouchers.filter(v => v.eventId === id).map(v => [esc(v.no), fmtDate(v.date), esc(v.vendor), esc(v.category), num(v.amount)]))}`;
+    const commPrint = (e.committeeList || []).length ? `<h4 style="margin-top:16px">Organizing Committee &amp; Volunteers</h4>${plainTable(['S.No', 'Member Name', 'Committee Category', 'Role'], e.committeeList.map((c, i) => [i + 1, esc(c.name), esc(c.committeeCat || 'General Committee'), esc(c.role || 'Event Committee Member')]))}` : '';
+    const extra = `${commPrint}<h4 style="margin-top:20px">Receipts</h4>${plainTable(['Receipt No', 'Date', 'Received From', 'Type', 'Amount (₹)'], DB.receipts.filter(r => r.eventId === id).map(r => [esc(r.no), fmtDate(r.date), esc(r.name), esc(r.type), rTotal(r)]))}
+      <h4>Vouchers</h4>${plainTable(['Voucher No', 'Date', 'Vendor', 'Category', 'Amount (₹)'], DB.vouchers.filter(v => v.eventId === id).map(v => [esc(v.no), fmtDate(v.date), esc(v.vendor), esc(v.category), num(v.amount)]))}${attachmentImagesHTML(e)}`;
     printReport(`Event Report – ${e.name}`, `${e.code} · ${fmtDate(e.date)} · ${e.venue || ''} · Status: ${e.status}`, rep.html + extra);
   }
   function exportDashboard() {
@@ -6091,7 +6257,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
   function startNewEvent() { wzStart(); }
   function openEventModal(id) { wzStart(id); }
   function editEvent(id) {
-    if (PAGE === 'dashboard') { UI.editEventId = id; eventForm($('#eventFormCard'), evById(id), { inline: true }); $('#eventFormCard').scrollIntoView({ behavior: 'smooth' }); }
+    if (PAGE === 'dashboard') { UI.editEventId = id; UI.formTab = 0; eventForm($('#eventFormCard'), evById(id), { inline: true }); $('#eventFormCard').scrollIntoView({ behavior: 'smooth' }); }
     else wzStart(id);
   }
 
