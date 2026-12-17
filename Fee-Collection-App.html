@@ -2936,6 +2936,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       id: p.id,
       code: p.code || `${d.settings.shortCode}/${p.type === 'Event' || p.type === 'Fundraising' ? 'EVT' : 'PRJ'}/${String(idx + 1).padStart(3, '0')}`,
       name: p.name || '',
+      attachmentNotes: p.attachmentNotes || '',
       eventShows: Array.isArray(p.eventShows) ? p.eventShows : [],
       category: p.category || 'Service Project',
       subCategory: p.subCategory || '',
@@ -3626,6 +3627,127 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     } catch { /* The in-memory draft remains available during navigation. */ }
   }
 
+  // The printed labels also identify fields on flattened PDFs and scans.
+  const paperSections = [
+    ['Basic details', [['name','Event / project name','name'],['type','Activity type'],['date','Date (YYYY-MM-DD)','date'],['venue','Venue','venue'],['purposeNote','Event purpose / beneficiaries','purpNote']]],
+    ['Classification', [['category','Category','cat'],['subCategory','Subcategory','sub'],['avenue','Avenue of service','ave'],['director','Board of directors','dir'],['supportingCommittee','Supporting committee','scom'],['beneficiaries','Participants','ben'],['status','Project status','status']]],
+    ['Event shows', [['eventShows','Shows - one per line: name | Free or Paid | Yes or No (available)']]],
+    ['Committee', [['convener','Event chair','conv'],['secretary','Event secretary','sec'],['treasurer','Event treasurer','tre'],['mentor','Event mentor','mentor'],['purpose','Purpose','purpose'],['committeeList','Members - one per line: member ID or name | role'],['committee','Other committee / volunteer notes','committee']]],
+    ['Budget and description', [['budget','Estimated budget (INR)','budget'],['target','Fundraising target (INR)','target'],['description','Description / notes','desc']]],
+    ['Attachments', [['attachmentNotes','Enclosures - list photos, invitations, bills and reports','attachmentNotes']]]
+  ];
+  const paperFields = paperSections.flatMap(section => section[1]);
+  const paperCode = key => 'F' + String(10 + paperFields.findIndex(field => field[0] === key));
+  const paperLibraries = new Map();
+  function paperLibrary(url, globalName) {
+    if (window[globalName]) return Promise.resolve(window[globalName]);
+    if (!paperLibraries.has(url)) paperLibraries.set(url, new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = url;
+      script.onload = () => resolve(window[globalName]);
+      script.onerror = () => { paperLibraries.delete(url); reject(Error('Could not load PDF tools. Check the internet connection and retry.')); };
+      document.head.append(script);
+    }));
+    return paperLibraries.get(url);
+  }
+
+  async function downloadPaperForm(kind) {
+    const lib = await paperLibrary('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js','PDFLib');
+    const doc = await lib.PDFDocument.create();
+    const form = doc.getForm();
+    const navy = lib.rgb(0.08,0.16,0.36);
+    for (const [section, fields] of paperSections) {
+      const page = doc.addPage([595,842]);
+      page.drawText('Rotary Club of Salem Happy', {x:36,y:795,size:13,color:navy});
+      page.drawText(kind + ' form / ' + section, {x:36,y:760,size:21,color:navy});
+      page.drawText('Type in the boxes or print and write clearly. Return the completed pages in order.', {x:36,y:735,size:10});
+      let y = 695;
+      for (const [key,label] of fields) {
+        page.drawText(paperCode(key) + '  ' + label,{x:36,y,size:11,color:navy});
+        const height = fields.length < 4 ? (key === 'eventShows' || key === 'attachmentNotes' ? 470 : key === 'description' ? 250 : 45) : ['committeeList','committee','purposeNote'].includes(key) ? 92 : 43;
+        const field = form.createTextField('rcsh.' + key);
+        field.enableMultiline();
+        if (key === 'type') field.setText(kind);
+        field.addToPage(page,{x:36,y:y-height-8,width:523,height,borderWidth:0.7,borderColor:lib.rgb(0.65,0.70,0.78)});
+        field.setFontSize(12);
+        y -= height + 33;
+      }
+    }
+    const url = URL.createObjectURL(new Blob([await doc.save()],{type:'application/pdf'}));
+    const link = document.createElement('a');
+    link.href = url; link.download = 'Rotary-' + kind + '-Form.pdf'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url),60000);
+  }
+
+  function readPaperLines(lines, values) {
+    let key = '';
+    for (const raw of lines) {
+      const line = raw.trim();
+      const marker = /^F\s*(\d{2})\b\s*[:.\-]?\s*(.*)$/i.exec(line);
+      if (marker) {
+        const field = paperFields[Number(marker[1]) - 10];
+        key = field?.[0] || '';
+        continue;
+      }
+      if (key && line && !/^[_|\s]+$/.test(line)) values[key] = [values[key],line].filter(Boolean).join('\n');
+    }
+  }
+
+  async function readPaperUpload(file) {
+    const values = {};
+    let worker;
+    const recognize = async image => {
+      const ocr = await paperLibrary('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js','Tesseract');
+      worker ||= await ocr.createWorker('eng+tam');
+      const result = await worker.recognize(image);
+      readPaperLines(result.data.text.split(/\r?\n/),values);
+    };
+    let doc;
+    try {
+      if (file.type.startsWith('image/')) await recognize(file);
+      else {
+        const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+        const pdf = await import(base + 'pdf.min.mjs');
+        pdf.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
+        doc = await pdf.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+        const fields = await doc.getFieldObjects();
+        for (const [key] of paperFields) {
+          const value = fields?.['rcsh.' + key]?.[0]?.value;
+          if (typeof value === 'string' && value.trim()) values[key] = value.trim();
+        }
+        if (!Object.keys(values).some(key => key !== 'type')) {
+          for (let i = 1; i <= doc.numPages; i++) {
+            const page = await doc.getPage(i);
+            const content = await page.getTextContent();
+            const lines = [];
+            let line = '';
+            for (const item of content.items) {
+              line += (item.str || '') + ' ';
+              if (item.hasEOL) { lines.push(line); line = ''; }
+            }
+            lines.push(line);
+            const pageValues = {};
+            readPaperLines(lines,pageValues);
+            if (Object.keys(pageValues).some(key => key !== 'type')) Object.assign(values,pageValues);
+            else {
+              const viewport = page.getViewport({scale:2});
+              const canvas = document.createElement('canvas');
+              canvas.width = viewport.width; canvas.height = viewport.height;
+              await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+              await recognize(canvas);
+              canvas.width = canvas.height = 0;
+            }
+          }
+        }
+      }
+      if (!Object.keys(values).some(key => key !== 'type')) throw Error('No completed fields found. Upload a clear copy of the Rotary form or enter the details manually.');
+      return values;
+    } finally {
+      if (worker) await worker.terminate();
+      if (doc) await doc.destroy();
+    }
+  }
+
   function eventForm(container, ev, o = {}) {
     const e = ev ? JSON.parse(JSON.stringify(ev)) : { name: '', purposeNote: '', avenue: '', director: '', supportingCommittee: '', type: 'Event', status: 'Planned', date: todayISO(), category: DB.masters.eventCategory[0]?.name || '', subCategory: '', attachments: [] };
     const atts = [...(e.attachments || [])];
@@ -3644,6 +3766,18 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         <button type="button" class="x" title="Clear form" id="efClose">×</button>
       </div></div>` : ''}
     <div class="${o.inline ? 'card-body' : ''}">
+      <details style="border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:12px">
+        <summary style="cursor:pointer;font-weight:700;color:var(--navy)">PDF forms &amp; upload</summary>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+          <button type="button" class="btn sm outline" data-paper-action data-paper-kind="Event">Download Event PDF</button>
+          <button type="button" class="btn sm outline" data-paper-action data-paper-kind="Project">Download Project PDF</button>
+          <button type="button" class="btn sm outline" id="ef_paperPrint">Print current form / Save PDF</button>
+          <button type="button" class="btn sm primary" data-paper-action id="ef_paperOpen">Upload completed form</button>
+          <input hidden type="file" id="ef_paperFile" accept="application/pdf,image/png,image/jpeg">
+        </div>
+        <small>Return a filled PDF or a clear scan of the downloaded form. Review the imported details before saving. Upload original enclosures in Attachments.</small>
+        <div id="ef_paperStatus" role="status"></div>
+      </details>
       <div class="tabs">${tabs.map((t, i) => `<span class="tab ${i === 0 ? 'active' : ''}" data-tab="${i}">${t}</span>`).join('')}</div>
       <div data-pane="0">
         <div class="dash-form-shell ${aiExpanded ? 'ai-open' : ''}" id="ef_shell">
@@ -3774,6 +3908,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       </div>
       <div data-pane="4" class="hidden">
         <div class="field"><label>Attach files (photos, invitations, bills, reports) – max 1.5 MB each</label><input type="file" id="ef_files" multiple></div>
+        <label class="field">Enclosures listed on paper<textarea id="ef_attachmentNotes" rows="2">${esc(e.attachmentNotes || '')}</textarea></label>
         <div id="ef_attList" style="margin-top:10px"></div>
       </div>
       <div style="display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap">
@@ -4176,6 +4311,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       const scom = q('#ef_scom')?.value.trim() || (aiExpanded ? q('#ef_ai_scom')?.value.trim() : '') || e.supportingCommittee || '';
       const desc = q('#ef_desc')?.value.trim() || (aiExpanded ? q('#ef_ai_desc')?.value.trim() : '') || '';
       return {
+        attachmentNotes: q('#ef_attachmentNotes').value.trim(),
         eventShows: readShows().map(show => ({ ...show, name: show.name.trim() })),
         name: q('#ef_name').value.trim(), purposeNote: q('#ef_purpNote') ? q('#ef_purpNote').value.trim() : '',
         category: cat, subCategory: subCat, avenue: ave, director: dir, supportingCommittee: scom,
@@ -4185,6 +4321,87 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         secretary: q('#ef_sec').value.trim(), treasurer: q('#ef_tre').value.trim(), mentor: q('#ef_mentor') ? q('#ef_mentor').value.trim() : (e.mentor || ''), purpose: q('#ef_purpose').value,
         convenerPhoto: convPhoto, secretaryPhoto: secPhoto, treasurerPhoto: trePhoto, mentorPhoto: mentorPhoto, committeeList: committeeList, committee: q('#ef_committee').value, description: desc, attachments: atts
       };
+    };
+    const paperStatus = q('#ef_paperStatus');
+    const paperAction = async action => {
+      const buttons = container.querySelectorAll('[data-paper-action]');
+      buttons.forEach(button => button.disabled = true);
+      paperStatus.textContent = 'Preparing form?';
+      try { await action(); paperStatus.textContent = ''; }
+      catch (err) { paperStatus.textContent = err.message || 'Could not process this form.'; }
+      finally { buttons.forEach(button => button.disabled = false); }
+    };
+    for (const button of container.querySelectorAll('[data-paper-kind]')) {
+      button.onclick = () => paperAction(() => downloadPaperForm(button.dataset.paperKind));
+    }
+    q('#ef_paperPrint').onclick = () => {
+      const data = collect();
+      const values = { ...data,
+        eventShows: data.eventShows.map(s => [s.name,s.admission,s.available ? 'Yes' : 'No'].join(' | ')).join('\n'),
+        committeeList: committeeList.map(m => [m.name,m.memberId,m.role].filter(Boolean).join(' ? ')).join('\n'),
+        attachmentNotes: [data.attachmentNotes,...atts.map(a => a.name)].filter(Boolean).join('\n')
+      };
+      const photos = [['Chair',convPhoto],['Secretary',secPhoto],['Treasurer',trePhoto],['Mentor',mentorPhoto]].filter(pair => /^data:image\/(png|jpeg|webp);base64,/i.test(pair[1] || ''));
+      const body = paperSections.map(([title,fields]) => '<h3>' + esc(title) + '</h3>' +
+        plainTable(['Field','Details'],fields.map(([key,label]) => [esc(label),'<span style="white-space:pre-wrap">' + esc(values[key] ?? '') + '</span>']))).join('');
+      printReport(data.type + ' form', [e.code,data.name].filter(Boolean).join(' ? '),body + photos.map(([label,src]) => '<p>' + label + '<br><img height="80" src="' + esc(src) + '"></p>').join(''));
+    };
+    q('#ef_paperOpen').onclick = () => q('#ef_paperFile').click();
+    q('#ef_paperFile').onchange = evFile => {
+      const file = evFile.target.files[0];
+      evFile.target.value = '';
+      if (!file) return;
+      paperAction(async () => {
+        paperStatus.textContent = 'Reading form. Scanned pages may take a few minutes?';
+        const values = await readPaperUpload(file);
+        if (!container.contains(paperStatus)) return;
+        const review = modal('Review uploaded form',
+          '<p>Check spelling, dates and amounts. Only non-empty fields below will be applied.</p>' +
+          paperFields.filter(([key]) => values[key]).map(([key,label]) => `<label class="field">${esc(label)}<textarea data-paper-key="${key}" rows="2">${esc(values[key])}</textarea></label>`).join(''),
+          '<button type="button" class="btn primary" data-apply>Apply to form</button>',true);
+        review.querySelector('[data-apply]').onclick = () => {
+          const data = {};
+          for (const input of review.querySelectorAll('[data-paper-key]')) {
+            if (input.value.trim()) data[input.dataset.paperKey] = input.value.trim();
+          }
+          if (data.date && (!/^\d{4}-\d{2}-\d{2}$/.test(data.date) || !Number.isFinite(Date.parse(data.date)) || new Date(data.date).toISOString().slice(0,10) !== data.date)) return toast('Use a valid date in YYYY-MM-DD format',true);
+          if ([data.budget,data.target].some(v => v && !/^\d+(\.\d+)?$/.test(v.replace(/,/g,'')))) return toast('Check the budget and target amounts',true);
+          const type = PROJECT_TYPES.find(t => t.toLowerCase() === data.type?.toLowerCase());
+          if (data.type && !type) return toast('Use Event, Project or Fundraising for activity type',true);
+          const shows = (data.eventShows || '').split('\n').filter(Boolean).map(line => line.split('|').map(v => v.trim()));
+          if (shows.some(([name,admission,available,...extra]) => !name || !/^(free|paid)$/i.test(admission) || !/^(yes|no)$/i.test(available) || extra.length)) return toast('Use one show per line: Name | Free or Paid | Yes or No',true);
+          for (const [key,,id] of paperFields) {
+            if (!id || !data[key]) continue;
+            const field = q('#ef_' + id);
+            if (!field) continue;
+            if (field.tagName === 'SELECT' && !Array.from(field.options).some(option => option.value === data[key])) field.add(new Option(data[key],data[key]));
+            field.value = data[key];
+            if (key === 'category') field.dispatchEvent(new Event('change'));
+          }
+          if (type) container.querySelectorAll('[name=ef_type]').forEach(r => r.checked = r.value === type);
+          if (data.budget) q('#ef_budget2').value = data.budget;
+          if (data.target) q('#ef_target2').value = data.target;
+          if (shows.length) {
+            showRows.replaceChildren();
+            shows.forEach(([name,admission,available]) => addShow({name,admission:/^paid$/i.test(admission)?'Paid':'Free',available:/^yes$/i.test(available)}));
+            updateShowDraft();
+          }
+          if (data.committeeList) {
+            const unmatched = [];
+            committeeList = [];
+            for (const line of data.committeeList.split('\n')) {
+              const [person,role] = line.split('|').map(v => v.trim());
+              const matches = DB.members.filter(m => [m.memberId,m.name,mDisp(m)].some(v => v && v.toLowerCase() === person.toLowerCase()));
+              if (matches.length !== 1) { unmatched.push(line); continue; }
+              const m = matches[0];
+              committeeList.push({id:m.id,memberId:m.memberId || '',name:mDisp(m),club:m.club || '',mobile:m.mobile || '',role:role || 'Event Committee Member'});
+            }
+            if (unmatched.length) q('#ef_committee').value = [q('#ef_committee').value,...unmatched].filter(Boolean).join('\n');
+            renderCommitteePicker();
+          }
+          review.close(); showTab(0); toast('Form filled. Review the tabs and save when ready.');
+        };
+      });
     };
     const doSave = async () => {
       const d = collect();
