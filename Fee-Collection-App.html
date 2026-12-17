@@ -557,7 +557,11 @@ body.lay-modern{padding-bottom:20px!important}
   #h360-root .sum-entry-r1{display:grid;grid-template-columns:1fr 1.15fr;gap:6px}
   #h360-root .sum-entry-r2{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
   #h360-root .sum-entry input,#h360-root .sum-entry select{padding:6px 8px;min-height:33px;font-size:12.5px;border-radius:7px}
-  #h360-root .sum-detail-note{display:block;font-size:11.5px;color:var(--muted);line-height:1.25;margin-top:2px;word-break:break-word}
+  #h360-root .sum-detail-note{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;font-size:11.5px;color:var(--muted);line-height:1.25}
+  #h360-root .sum-item-chip{display:inline-flex;align-items:center;gap:4px;background:#f4f7fc;border:1px solid #dce4f2;border-radius:10px;padding:1px 6px;font-size:11px;color:var(--text)}
+  #h360-root .sum-item-chip button{border:0;background:none;color:#c0283a;font-weight:800;cursor:pointer;padding:0 2px;font-size:13px;line-height:1}
+  #h360-root .sum-del-btn{min-width:26px!important;min-height:26px!important;padding:2px!important;font-size:13px!important;color:#c0283a!important;background:#fff5f6!important;border-color:#f3cfd5!important}
+  #h360-root .sum-del-btn:hover{background:#ffe1e5!important;border-color:#e49ba5!important}
   @media (max-width:520px){#h360-root .sum-entry-r1{grid-template-columns:1fr}}
   /* Quick actions */
   #h360-root .qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px}
@@ -3257,12 +3261,13 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       const m = new Map();
       items.forEach(x => {
         const c = catFn(x), v = valFn(x), lbl = lblFn(x);
-        const cur = m.get(c) || { total: 0, notes: [] };
+        const cur = m.get(c) || { total: 0, notes: [], list: [] };
         cur.total += v;
+        cur.list.push({ id: x.id, _src: x._src || '', _origId: x._origId || '', lbl: lbl || c, val: v });
         if (lbl && lbl !== c) cur.notes.push(`${lbl} (${inr(v)})`);
         m.set(c, cur);
       });
-      return [...m.entries()].map(([k, o]) => [k, o.total, o.notes.slice(0, 3).join(', ') + (o.notes.length > 3 ? ` +${o.notes.length - 3} more` : '')]).sort((a, b) => b[1] - a[1]);
+      return [...m.entries()].map(([k, o]) => [k, o.total, o.notes.slice(0, 3).join(', ') + (o.notes.length > 3 ? ` +${o.notes.length - 3} more` : ''), o.list]).sort((a, b) => b[1] - a[1]);
     };
     const incByCat = groupDetailSum(sumRecs, r => r.category || 'Other Income', r => r.towards || r.name, rTotal);
     const expByCat = groupDetailSum(sumVchs, v => v.category || 'Other Expenses', v => v.particulars || v.vendor, v => num(v.amount));
@@ -3393,6 +3398,44 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     };
     if ($('#dSumPrint')) $('#dSumPrint').onclick = () => { const r = buildSummaryReportData(); printReport(r.title, r.scope, r.html); };
     if ($('#dSumExcel')) $('#dSumExcel').onclick = () => { const r = buildSummaryReportData(); exportExcel(r.title, r.scope, r.html); };
+    const delReceiptRec = async r => {
+      const B = window.__RCSH_BRIDGE;
+      if (r._src === 'payments') await B.del('payments', r._origId);
+      else if (r._src === 'vouchers_inc') await B.del('vouchers', r._origId);
+      else await B.del('h360_receipts', r.id);
+    };
+    rootEl.querySelectorAll('[data-sumitem]').forEach(btn => btn.onclick = async () => {
+      const [kind, id] = btn.dataset.sumitem.split(':');
+      try {
+        if (kind === 'inc') {
+          const r = DB.receipts.find(x => x.id === id); if (!r) return;
+          if (!confirmBox(`Delete "${r.towards || r.name || r.category}" (${rs(rTotal(r))})?`)) return;
+          await delReceiptRec(r);
+        } else {
+          const v = DB.vouchers.find(x => x.id === id); if (!v) return;
+          if (!confirmBox(`Delete "${v.particulars || v.vendor || v.category}" (${rs(v.amount)})?`)) return;
+          await window.__RCSH_BRIDGE.del('vouchers', v.id);
+        }
+        syncFromHost(true); toast('Entry deleted');
+      } catch (err) { toast(err?.message || 'Delete failed', true); }
+    });
+    rootEl.querySelectorAll('[data-sumdel]').forEach(btn => btn.onclick = async () => {
+      const sep = btn.dataset.sumdel.indexOf(':');
+      const kind = btn.dataset.sumdel.slice(0, sep), cat = decodeURIComponent(btn.dataset.sumdel.slice(sep + 1));
+      const targets = kind === 'inc'
+        ? sumRecs.filter(r => (r.category || 'Other Income') === cat)
+        : sumVchs.filter(v => (v.category || 'Other Expenses') === cat);
+      if (!targets.length) return;
+      const tot = kind === 'inc' ? sum(targets, rTotal) : sum(targets, 'amount');
+      if (!confirmBox(`Delete ${targets.length === 1 ? `"${cat}"` : `all ${targets.length} entries in "${cat}"`} (${rs(tot)})?`)) return;
+      try {
+        for (const t of targets) {
+          if (kind === 'inc') await delReceiptRec(t);
+          else await window.__RCSH_BRIDGE.del('vouchers', t.id);
+        }
+        syncFromHost(true); toast('Deleted successfully');
+      } catch (err) { toast(err?.message || 'Delete failed', true); }
+    });
     rootEl.querySelectorAll('[data-chip]').forEach(c => c.onclick = () => { UI.chip = c.dataset.chip; render(); });
     const si = $('#dSearch');
     si.oninput = () => { UI.q = si.value; const p = si.selectionStart; render(); const n = $('#dSearch'); if (n) { n.focus(); n.setSelectionRange(p, p); } };
@@ -3406,7 +3449,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
   }
   function summaryTable(cls, title, colName, rows, entryCfg = null) {
     const total = sum(rows, r => r[1]);
-    const entryHtml = entryCfg ? `<div class="sum-entry">
+    const interactive = !!entryCfg;
+    const entryHtml = interactive ? `<div class="sum-entry">
       <div class="sum-entry-r1">
         <select id="${entryCfg.catId}">${opts(entryCfg.cats || [], '')}</select>
         <input id="${entryCfg.detailId}" placeholder="${esc(entryCfg.detailPh || 'Detail')}">
@@ -3416,10 +3460,17 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         <button type="button" class="btn sm ${cls === 'inc' ? 'success' : 'danger'}" id="${entryCfg.btnId}">＋ Add</button>
       </div>
     </div>` : '';
+    const renderNotes = r => {
+      const list = Array.isArray(r[3]) ? r[3] : [];
+      if (interactive && list.length && list.length <= 5 && (list.length > 1 || list[0].lbl !== r[0])) {
+        return `<div class="sum-detail-note">${list.map(it => `<span class="sum-item-chip">${esc(it.lbl)} (${inr(it.val)})<button type="button" data-sumitem="${cls}:${esc(it.id)}" title="Delete this entry">×</button></span>`).join('')}</div>`;
+      }
+      return r[2] ? `<span class="sum-detail-note">${esc(r[2])}</span>` : '';
+    };
     return `<div class="sum ${cls}"><h4>${title} <small style="font-weight:400">– (Event / Project)</small></h4>
-    <table class="t"><thead><tr><th>S.No</th><th>${colName}</th><th class="num">Amount (₹)</th></tr></thead>
-    <tbody>${rows.length ? rows.map((r, i) => `<tr><td>${i + 1}</td><td><b>${esc(r[0])}</b>${r[2] ? `<span class="sum-detail-note">${esc(r[2])}</span>` : ''}</td><td class="num">${inr(r[1])}</td></tr>`).join('') : `<tr><td colspan="3" class="empty">No entries</td></tr>`}</tbody>
-    <tfoot><tr><td></td><td>Total ${cls === 'inc' ? 'Income' : 'Expenses'}</td><td class="num">${inr(total)}</td></tr></tfoot></table>${entryHtml}</div>`;
+    <table class="t"><thead><tr><th>S.No</th><th>${colName}</th><th class="num">Amount (₹)</th>${interactive ? '<th style="width:36px"></th>' : ''}</tr></thead>
+    <tbody>${rows.length ? rows.map((r, i) => `<tr><td>${i + 1}</td><td><b>${esc(r[0])}</b>${renderNotes(r)}</td><td class="num">${inr(r[1])}</td>${interactive ? `<td style="text-align:center"><button type="button" class="icon-btn sum-del-btn" data-sumdel="${cls}:${encodeURIComponent(r[0])}" title="Delete ${esc(r[0])}">🗑</button></td>` : ''}</tr>`).join('') : `<tr><td colspan="${interactive ? 4 : 3}" class="empty">No entries</td></tr>`}</tbody>
+    <tfoot><tr><td></td><td>Total ${cls === 'inc' ? 'Income' : 'Expenses'}</td><td class="num">${inr(total)}</td>${interactive ? '<td></td>' : ''}</tr></tfoot></table>${entryHtml}</div>`;
   }
 
   function eventsTable(list, opts2 = {}) {
