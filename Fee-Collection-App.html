@@ -821,6 +821,22 @@ body.lay-modern{padding-bottom:20px!important}
   #h360-root .team-list input{width:auto}
   #h360-root .rule-test{background:#f6f9ff;border:1px dashed #b9c9ee;border-radius:10px;padding:10px;margin-bottom:12px}
   #h360-root .btn:disabled,#h360-root button:disabled,#h360-overlays .btn:disabled,#h360-overlays button:disabled{opacity:.55;cursor:wait}
+  #h360-root .mp-bar{background:linear-gradient(135deg,#f8fbff 0%,#fffdf4 100%);border:1.5px solid #d4af37;padding:12px 15px;margin-bottom:14px}
+  #h360-root .mp-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+  #h360-root .mp-toggle{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:14.5px;color:var(--navy);cursor:pointer;margin:0}
+  #h360-root .mp-toggle input{width:19px;height:19px;accent-color:var(--navy);cursor:pointer;flex:none;margin:0}
+  #h360-root .mp-fields{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #h360-root .mp-f{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #d4dfef;border-radius:9px;padding:4px 9px;font-size:12.5px;font-weight:700;color:#41506b}
+  #h360-root .mp-f input{border:0!important;background:transparent!important;padding:3px 2px!important;font-size:13px!important;font-weight:700;color:var(--navy);min-height:0!important;width:auto}
+  #h360-root .mp-f input[type="number"]{width:56px;text-align:center}
+  #h360-root .mp-quick{display:inline-flex;gap:4px;flex-wrap:wrap}
+  #h360-root .mp-qbtn{border:1px solid #c9d7ef;background:#fff;color:var(--navy);border-radius:7px;padding:4px 8px;font-size:12px;font-weight:700;cursor:pointer}
+  #h360-root .mp-qbtn:hover,#h360-root .mp-qbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  #h360-root .mp-status{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:800}
+  #h360-root .mp-status.on{background:#e2f6e9;color:#146c3b;border:1px solid #a7dfbd}
+  #h360-root .mp-status.exp{background:#fff1d6;color:#9a5200;border:1px solid #f0cb82}
+  #h360-root .mp-status.off{background:#f1f4f9;color:#55627a;border:1px solid #d5deec}
+  #h360-root .mp-subnote{font-size:12px;color:#55627a;margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
   @media (max-width:1380px){
     #h360-root .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
     #h360-root .dash-lower{grid-template-columns:1fr}
@@ -2407,7 +2423,7 @@ window.__RCSH_BRIDGE={
  feeOf,feeY,rowFor,inClub,inYear,yrLabel,isAura,clubTxt,clubOf,typeOf,isHon,
  put,del,
  putConfig:async(id,obj)=>{
-  if(db){await db.doc("config/"+id).set(obj);return}
+  if(db){await db.doc("config/"+id).set(obj);if(id==="settings")S.settings={...DEF,...obj};else S[id]=obj;return}
   if(id==="settings")S.settings={...DEF,...obj};else S[id]=obj;
   saveLocal();render();
  },
@@ -3131,7 +3147,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         presidentPhoto: DB.settings.presidentPhoto,
         motto: DB.settings.motto,
         tagline: DB.settings.tagline,
-        address: DB.settings.address
+        address: DB.settings.address,
+        memberPortal: DB.settings.memberPortal || { enabled: false, days: 7, untilDate: '', untilTime: '23:59', untilIso: '' }
       },
       masters: DB.masters
     };
@@ -3339,6 +3356,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       <div class="kpi k5"><div class="k-ic">🪙</div><div><small>Net Balance (${income - expense >= 0 ? 'Surplus' : 'Deficit'})</small><b>${rs(income - expense)}</b></div></div>
     </div>
 
+    <div class="card mp-bar" id="mpAccessCard"></div>
+
     <div class="card">
       <div class="card-head">
         <h3>📊 My Events / Projects</h3>
@@ -3543,8 +3562,128 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     rootEl.querySelectorAll('[data-chip]').forEach(c => c.onclick = () => { UI.chip = c.dataset.chip; render(); });
     const si = $('#dSearch');
     si.oninput = () => { UI.q = si.value; const p = si.selectionStart; render(); const n = $('#dSearch'); if (n) { n.focus(); n.setSelectionRange(p, p); } };
+    initMemberPortalBar();
     eventForm($('#eventFormCard'), UI.editEventId ? evById(UI.editEventId) : null, { inline: true });
   };
+
+  function addDaysYMD(baseYmd, days) {
+    const p = String(baseYmd || todayISO()).split('-').map(Number);
+    const dt = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+    dt.setDate(dt.getDate() + Math.max(0, Math.round(num(days))));
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  }
+  function buildUntilIso(dateStr, timeStr) {
+    if (!dateStr) return '';
+    const [y, m, d] = dateStr.split('-').map(Number);
+    if (!y || !m || !d) return '';
+    const [hh, mm] = (timeStr || '23:59').split(':').map(n => parseInt(n, 10));
+    const dt = new Date(y, m - 1, d, isNaN(hh) ? 23 : hh, isNaN(mm) ? 59 : mm, 59, 999);
+    return isNaN(dt.getTime()) ? '' : dt.toISOString();
+  }
+  function initMemberPortalBar() {
+    const box = document.getElementById('mpAccessCard');
+    if (!box) return;
+    const saved = DB.settings.memberPortal || {};
+    const defDays = Math.max(1, num(saved.days) || 7);
+    const state = {
+      enabled: !!saved.enabled,
+      days: defDays,
+      untilDate: saved.untilDate || addDaysYMD(todayISO(), defDays),
+      untilTime: saved.untilTime || '23:59'
+    };
+    const calcStatus = (en, dtStr, tmStr) => {
+      const iso = buildUntilIso(dtStr, tmStr);
+      const ms = iso ? Date.parse(iso) - Date.now() : -1;
+      if (!en) return { cls: 'off', text: '⚪ Hidden in Members Dashboard' };
+      if (!iso || ms <= 0) return { cls: 'exp', text: `🟠 Expired (${fmtDate(dtStr)} ${tmStr || '23:59'})` };
+      const hrs = Math.floor(ms / 3600000);
+      const dLeft = Math.floor(hrs / 24), hLeft = hrs % 24;
+      const rem = dLeft > 0 ? `${dLeft}d ${hLeft}h left` : `${Math.max(1, hLeft)}h left`;
+      return { cls: 'on', text: `🟢 LIVE in Members Dashboard · Till ${fmtDate(dtStr)} ${tmStr || '23:59'} (${rem})` };
+    };
+    const draw = () => {
+      const st = calcStatus(state.enabled, state.untilDate, state.untilTime);
+      box.innerHTML = `
+        <div class="mp-row">
+          <label class="mp-toggle">
+            <input type="checkbox" id="mp_enabled" ${state.enabled ? 'checked' : ''}>
+            <span>Show Event &amp; Project in Members Dashboard</span>
+          </label>
+          <span class="mp-status ${st.cls}" id="mp_badge">${esc(st.text)}</span>
+        </div>
+        <div class="mp-row" style="margin-top:8px">
+          <div class="mp-fields">
+            <div class="mp-f"><span>Days</span><input type="number" id="mp_days" min="1" max="365" value="${esc(state.days)}"></div>
+            <div class="mp-quick">${[1, 3, 7, 15, 30].map(n => `<button type="button" class="mp-qbtn ${+state.days === n ? 'on' : ''}" data-mpq="${n}">${n}d</button>`).join('')}</div>
+            <div class="mp-f"><span>Until Date</span><input type="date" id="mp_date" value="${esc(state.untilDate)}"></div>
+            <div class="mp-f"><span>Until Time</span><input type="time" id="mp_time" value="${esc(state.untilTime)}"></div>
+            <button type="button" class="btn primary sm" id="mp_save">✔ Save Access</button>
+          </div>
+        </div>
+        <div class="mp-subnote">
+          <span>🔒 When enabled, logged-in members can access Events/Projects, Reports &amp; PDF downloads until the selected date &amp; time. Club-wide Subscriptions &amp; member counts remain strictly hidden.</span>
+        </div>`;
+      const persist = async (showMsg) => {
+        const untilIso = buildUntilIso(state.untilDate, state.untilTime);
+        DB.settings.memberPortal = {
+          enabled: !!state.enabled,
+          days: Math.max(1, Math.round(num(state.days) || 1)),
+          untilDate: state.untilDate,
+          untilTime: state.untilTime || '23:59',
+          untilIso,
+          updatedAt: new Date().toISOString()
+        };
+        try {
+          await saveMastersConfig();
+          draw();
+          if (showMsg) toast(state.enabled ? `Members Portal Event access active till ${fmtDate(state.untilDate)} ${state.untilTime}` : 'Members Portal Event access hidden');
+        } catch (err) {
+          toast(err?.message || 'Access save failed', true);
+        }
+      };
+      box.querySelector('#mp_enabled').onchange = e => {
+        state.enabled = e.target.checked;
+        if (state.enabled) {
+          const curIso = buildUntilIso(state.untilDate, state.untilTime);
+          if (!curIso || Date.parse(curIso) <= Date.now()) {
+            state.days = Math.max(1, num(state.days) || 7);
+            state.untilDate = addDaysYMD(todayISO(), state.days);
+            if (!state.untilTime) state.untilTime = '23:59';
+          }
+        }
+        persist(true);
+      };
+      box.querySelector('#mp_days').oninput = e => {
+        const v = Math.max(1, Math.min(365, Math.round(num(e.target.value) || 1)));
+        state.days = v;
+        state.untilDate = addDaysYMD(todayISO(), v);
+        box.querySelector('#mp_date').value = state.untilDate;
+        const badge = box.querySelector('#mp_badge');
+        const stNow = calcStatus(state.enabled, state.untilDate, state.untilTime);
+        badge.className = 'mp-status ' + stNow.cls;
+        badge.textContent = stNow.text;
+        box.querySelectorAll('[data-mpq]').forEach(q => q.classList.toggle('on', +q.dataset.mpq === v));
+      };
+      box.querySelectorAll('[data-mpq]').forEach(q => q.onclick = () => {
+        state.days = +q.dataset.mpq;
+        state.untilDate = addDaysYMD(todayISO(), state.days);
+        if (!state.untilTime) state.untilTime = '23:59';
+        draw();
+      });
+      box.querySelector('#mp_date').onchange = e => {
+        state.untilDate = e.target.value || todayISO();
+        const iso = buildUntilIso(state.untilDate, state.untilTime);
+        if (iso) state.days = Math.max(1, Math.ceil((Date.parse(iso) - Date.now()) / 86400000));
+        draw();
+      };
+      box.querySelector('#mp_time').onchange = e => {
+        state.untilTime = e.target.value || '23:59';
+        draw();
+      };
+      box.querySelector('#mp_save').onclick = () => persist(true);
+    };
+    draw();
+  }
 
   function groupSum(list, keyFn, valFn) {
     const m = new Map();

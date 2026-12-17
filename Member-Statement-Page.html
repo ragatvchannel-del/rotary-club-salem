@@ -88,10 +88,65 @@ h2{font-size:18px;margin:22px 0 8px}
 </style>
  <div id="acts" hidden><button type="button" id="dl" data-t="dl">⬇ Download PDF</button><button type="button" id="pr" data-t="pr">🖨 Print statement</button></div>
 <style>
+.wrap{transition:max-width .18s ease}
+body.ep-open .wrap{max-width:1180px}
+body.ep-open header{padding:16px 0 22px}
+body.ep-open #f,body.ep-open #out,body.ep-open #acts,body.ep-open #pj,body.ep-open #epLaunch{display:none!important}
+#epLaunch{background:linear-gradient(135deg,#fffdf4 0%,#f0f6ff 100%);border:2px solid var(--gold);border-radius:16px;padding:16px 18px;margin:-18px 0 28px;box-shadow:0 6px 20px rgba(23,69,143,.1)}
+#epLaunch[hidden]{display:none}
+.ep-lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ep-ltitle{font-size:18px;font-weight:800;color:var(--blue)}
+.ep-lmeta{font-size:13px;color:var(--mute);margin-top:3px}
+.ep-pill{display:inline-flex;align-items:center;gap:6px;background:#e2f6e9;color:#146c3b;border:1px solid #a7dfbd;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800}
+#openEpBtn{min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--gold);color:#13203a;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(247,168,27,.3)}
+#openEpBtn:hover{filter:brightness(.97)}
+#ep{margin:20px 0 42px}
+#ep[hidden]{display:none}
+.ep-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--blue);border-radius:16px;padding:12px 16px;margin-bottom:14px}
+.ep-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.ep-tab{min-height:42px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.ep-tab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ep-btn{min-height:38px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ep-btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ep-btn.gold{background:var(--gold);color:#13203a;border-color:var(--gold)}
+.ep-btn.ok{background:#1d7a46;color:#fff;border-color:#1d7a46}
+.ep-btn.bad{background:#c0283a;color:#fff;border-color:#c0283a}
+.ep-btn.sm{min-height:32px;padding:0 10px;font-size:12.5px}
+.ep-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.ep-kpi{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px;border-left:4px solid var(--blue)}
+.ep-kpi small{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.ep-kpi b{display:block;font-size:21px;font-weight:800;margin-top:2px;color:var(--ink)}
+.ep-card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.ep-twrap{overflow-x:auto}
+.ep-twrap table{width:100%;border-collapse:collapse;font-size:14px}
+.ep-twrap th,.ep-twrap td{white-space:normal;padding:9px 10px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+.ep-twrap th{border-top:0;font-size:12px;text-transform:uppercase;color:var(--mute)}
+.ep-twrap td.num,.ep-twrap th.num{text-align:right;white-space:nowrap}
+.ep-chip{display:inline-flex;align-items:center;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:700;cursor:pointer}
+.ep-chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ep-g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ep-mbg{position:fixed;inset:0;z-index:20;background:rgba(10,20,45,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+.ep-mdl{background:var(--bg);color:var(--ink);border-radius:16px;width:min(880px,100%);max-height:92vh;display:flex;flex-direction:column;border:1px solid var(--line);box-shadow:0 16px 46px rgba(0,0,0,.3);overflow:hidden}
+.ep-mhd{background:var(--blue);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ep-mhd h3{margin:0;font-size:17px}
+.ep-mhd button{background:rgba(255,255,255,.15);border:0;color:#fff;width:32px;height:32px;border-radius:8px;font-size:20px;cursor:pointer}
+.ep-mbd{padding:16px;overflow:auto;flex:1}
+.ep-mbd label{margin-bottom:10px}
+.ep-mbd select,.ep-mbd textarea,.ep select,.ep textarea,.ep-card select,.ep-card input,.ep-mbd input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;min-height:40px;margin-top:4px}
+.ep-mbd textarea{min-height:76px;resize:vertical}
+.ep-show-pill{display:inline-block;background:#eef5ff;color:#17458f;border:1px solid #c9daf6;border-radius:99px;padding:2px 8px;font-size:11.5px;font-weight:700;margin:2px 4px 2px 0}
+.ep-privacy{background:#fff8e6;border:1px solid #f0cb82;color:#7a4e00;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;margin-bottom:12px}
+.ep-comm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:9px;padding:8px;background:var(--card)}
+.ep-comm-it{display:flex;align-items:center;gap:7px;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:5px 8px;margin:0;cursor:pointer}
+.ep-comm-it input{width:16px!important;height:16px!important;min-height:0!important;margin:0!important;flex:none}
+.ep-att-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+.ep-att-card{border:1px solid var(--line);border-radius:9px;padding:6px;text-align:center;background:var(--card)}
+.ep-att-card img{width:100%;height:96px;object-fit:cover;border-radius:6px}
+@media(max-width:780px){.ep-kpis{grid-template-columns:1fr 1fr}.ep-g2{grid-template-columns:1fr}}
 body.in #out,body.in #pj{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #wm{position:fixed;inset:0;pointer-events:none;z-index:5;display:none;opacity:.13}
 body.in #wm{display:block}
-body.hide #out,body.hide #pj{filter:blur(18px)}
+body.hide #out,body.hide #pj,body.hide #ep{filter:blur(18px)}
 #lock{display:none;position:fixed;inset:0;z-index:6;background:rgba(13,22,38,.55);color:#fff;font-weight:700;align-items:center;justify-content:center;text-align:center;padding:20px}
 body.hide #lock{display:flex}
 @media print{body{display:none!important}}
@@ -104,6 +159,17 @@ body.hide #lock{display:flex}
 #pj .it span{font-size:13px;color:var(--mute)}
 </style>
  <div id="wm"></div><div id="lock" data-t="lock">Tap here to view again</div>
+ <div id="epLaunch" hidden>
+  <div class="ep-lrow">
+   <div>
+    <div class="ep-ltitle">◎ Happy 360 · <span data-t="ep_title">Event &amp; Project Portal</span></div>
+    <div class="ep-lmeta" id="epMeta"></div>
+   </div>
+   <button type="button" id="openEpBtn" data-t="ep_open">🎉 Open Event &amp; Project →</button>
+  </div>
+ </div>
+ <section id="ep" hidden></section>
+ <div id="epModal"></div>
  <section id="pj" hidden><h2 data-t="pjh">Club projects</h2><p class="note" style="margin:0" data-t="pjs">What each project cost – tap a project to see the details.</p><div id="pjl"></div></section>
  <p class="note" id="upd"></p>
 </main>
@@ -112,8 +178,8 @@ body.hide #lock{display:flex}
 <script>
 {
 const D={club:"Rotary Club of Salem Happy & Aura",upi:"",tr:"",updated:"live"};
-const L={en:{h:"My subscription statement",sub:"Enter your member ID and the mobile number registered with the club. You will see only your own account.",mid:"Member ID",mob:"Registered mobile number",view:"View my statement",inst:"📲 Install app",ios:"On iPhone / iPad: tap Share, then “Add to Home Screen” to install this as an app.",wait:"Checking…",nf:"No match. Check your member ID and the mobile number registered with the club, or contact the treasurer.",yr:"Rotary year",fee:"Fee",paid:"Paid",bal:"Balance",out:"Total outstanding",clear:"All paid – thank you!",pays:"Payments received",earlier:"Earlier record",scan:"Scan to pay with GPay, PhonePe, Paytm or any UPI app",after:"After paying, send the screenshot or UTR to the treasurer for your receipt.",upd:"Statements updated on ",lastd:"Last date to pay",lock:"Hidden for privacy – tap to view again",dl:"⬇ Download PDF",pr:"🖨 Print statement",mk:"Preparing…",gen:"Generated on ",pg:"Page ",fail:"Could not prepare the statement. Please try again.",rcalt:"My subscription statement with signatures and club seal",out_msg:"Closed after 3 minutes for privacy. Enter your details again.",pjh:"Club projects",live:"● Live – always shows the latest figures from the club records.",neterr:"Could not connect. Check your internet and try again.",all:"All years",per:{full:"Full year",half:"Half year",h1:"Half year",h2:"Half year",q:"Quarterly",m:"Monthly"},total:"Total",hon:"Honorary member – no club subscription fee applies to you. Thank you for being a valued Honorary Member of our club.",ty:{"Happy Club":"Happy Club","Happy Aura":"Aura Satellite Club","Both clubs":"Happy & Satellite Club","Honorary":"Honorary member"},fs:"My fee structure",pjs:"What each project cost – tap a project to see the details.",tot:"Total spent",mno:"Member no. "},
-ta:{h:"என் சந்தா கணக்கு அறிக்கை",sub:"உங்கள் உறுப்பினர் எண்ணையும் சங்கத்தில் பதிவு செய்த கைபேசி எண்ணையும் உள்ளிடுங்கள். உங்கள் கணக்கு மட்டுமே தெரியும்.",mid:"உறுப்பினர் எண்",mob:"பதிவு செய்த கைபேசி எண்",view:"என் அறிக்கையைப் பார்",inst:"📲 ஆப்பாக நிறுவு",ios:"iPhone / iPad-ல்: Share அழுத்தி “Add to Home Screen” தேர்ந்தெடுத்து ஆப்பாக நிறுவவும்.",wait:"சரிபார்க்கிறது…",nf:"பொருந்தவில்லை. உறுப்பினர் எண், பதிவு செய்த கைபேசி எண்ணைச் சரிபார்க்கவும் அல்லது பொருளாளரைத் தொடர்பு கொள்ளவும்.",yr:"ரோட்டரி ஆண்டு",fee:"கட்டணம்",paid:"செலுத்தியது",bal:"மீதி",out:"மொத்த நிலுவை",clear:"முழுமையாகச் செலுத்தப்பட்டது – நன்றி!",pays:"பெற்ற தொகைகள்",earlier:"முந்தைய பதிவு",scan:"GPay, PhonePe, Paytm அல்லது எந்த UPI ஆப்பிலும் ஸ்கேன் செய்து செலுத்துங்கள்",after:"செலுத்திய பின் ஸ்கிரீன்ஷாட் அல்லது UTR-ஐ பொருளாளருக்கு அனுப்பி ரசீது பெறுங்கள்.",upd:"அறிக்கைகள் புதுப்பிக்கப்பட்ட தேதி: ",lastd:"செலுத்த கடைசி தேதி",lock:"தனியுரிமைக்காக மறைக்கப்பட்டது – மீண்டும் பார்க்கத் தட்டவும்",dl:"⬇ PDF பதிவிறக்கு",pr:"🖨 அறிக்கையை அச்சிடு",mk:"தயாராகிறது…",gen:"உருவாக்கிய நாள் ",pg:"பக்கம் ",fail:"அறிக்கையைத் தயாரிக்க முடியவில்லை. மீண்டும் முயலவும்.",rcalt:"கையொப்பங்களும் சங்க முத்திரையும் கொண்ட என் சந்தா அறிக்கை",out_msg:"தனியுரிமைக்காக 3 நிமிடத்தில் மூடப்பட்டது. மீண்டும் விவரங்களை உள்ளிடவும்.",pjh:"சங்கத் திட்டங்கள்",live:"● நேரடி – சங்கப் பதிவுகளின் சமீபத்திய விவரங்கள் எப்போதும் காட்டப்படும்.",neterr:"இணைக்க முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",all:"அனைத்து ஆண்டுகள்",per:{full:"முழு ஆண்டு",half:"அரையாண்டு",h1:"அரையாண்டு",h2:"அரையாண்டு",q:"காலாண்டு",m:"மாதம்"},total:"மொத்தம்",hon:"கௌரவ உறுப்பினர் – உங்களுக்கு சங்க சந்தா கட்டணம் இல்லை. எங்கள் சங்கத்தின் மதிப்புமிக்க கௌரவ உறுப்பினராக இருப்பதற்கு நன்றி.",ty:{"Happy Club":"Happy Club","Happy Aura":"Aura Satellite Club","Both clubs":"Happy & Satellite Club","Honorary":"கௌரவ உறுப்பினர்"},fs:"என் கட்டண அமைப்பு",pjs:"ஒவ்வொரு திட்டத்தின் செலவு – விவரம் காண திட்டத்தைத் தட்டவும்.",tot:"மொத்தச் செலவு",mno:"உறுப்பினர் எண் "}};
+const L={en:{h:"My subscription statement",sub:"Enter your member ID and the mobile number registered with the club. You will see only your own account.",mid:"Member ID",mob:"Registered mobile number",view:"View my statement",inst:"📲 Install app",ios:"On iPhone / iPad: tap Share, then “Add to Home Screen” to install this as an app.",wait:"Checking…",nf:"No match. Check your member ID and the mobile number registered with the club, or contact the treasurer.",yr:"Rotary year",fee:"Fee",paid:"Paid",bal:"Balance",out:"Total outstanding",clear:"All paid – thank you!",pays:"Payments received",earlier:"Earlier record",scan:"Scan to pay with GPay, PhonePe, Paytm or any UPI app",after:"After paying, send the screenshot or UTR to the treasurer for your receipt.",upd:"Statements updated on ",lastd:"Last date to pay",lock:"Hidden for privacy – tap to view again",dl:"⬇ Download PDF",pr:"🖨 Print statement",mk:"Preparing…",gen:"Generated on ",pg:"Page ",fail:"Could not prepare the statement. Please try again.",rcalt:"My subscription statement with signatures and club seal",out_msg:"Closed after 3 minutes for privacy. Enter your details again.",pjh:"Club projects",live:"● Live – always shows the latest figures from the club records.",neterr:"Could not connect. Check your internet and try again.",all:"All years",per:{full:"Full year",half:"Half year",h1:"Half year",h2:"Half year",q:"Quarterly",m:"Monthly"},total:"Total",hon:"Honorary member – no club subscription fee applies to you. Thank you for being a valued Honorary Member of our club.",ty:{"Happy Club":"Happy Club","Happy Aura":"Aura Satellite Club","Both clubs":"Happy & Satellite Club","Honorary":"Honorary member"},fs:"My fee structure",pjs:"What each project cost – tap a project to see the details.",tot:"Total spent",mno:"Member no. ",ep_title:"Event & Project Portal",ep_open:"🎉 Open Event & Project →"},
+ta:{h:"என் சந்தா கணக்கு அறிக்கை",sub:"உங்கள் உறுப்பினர் எண்ணையும் சங்கத்தில் பதிவு செய்த கைபேசி எண்ணையும் உள்ளிடுங்கள். உங்கள் கணக்கு மட்டுமே தெரியும்.",mid:"உறுப்பினர் எண்",mob:"பதிவு செய்த கைபேசி எண்",view:"என் அறிக்கையைப் பார்",inst:"📲 ஆப்பாக நிறுவு",ios:"iPhone / iPad-ல்: Share அழுத்தி “Add to Home Screen” தேர்ந்தெடுத்து ஆப்பாக நிறுவவும்.",wait:"சரிபார்க்கிறது…",nf:"பொருந்தவில்லை. உறுப்பினர் எண், பதிவு செய்த கைபேசி எண்ணைச் சரிபார்க்கவும் அல்லது பொருளாளரைத் தொடர்பு கொள்ளவும்.",yr:"ரோட்டரி ஆண்டு",fee:"கட்டணம்",paid:"செலுத்தியது",bal:"மீதி",out:"மொத்த நிலுவை",clear:"முழுமையாகச் செலுத்தப்பட்டது – நன்றி!",pays:"பெற்ற தொகைகள்",earlier:"முந்தைய பதிவு",scan:"GPay, PhonePe, Paytm அல்லது எந்த UPI ஆப்பிலும் ஸ்கேன் செய்து செலுத்துங்கள்",after:"செலுத்திய பின் ஸ்கிரீன்ஷாட் அல்லது UTR-ஐ பொருளாளருக்கு அனுப்பி ரசீது பெறுங்கள்.",upd:"அறிக்கைகள் புதுப்பிக்கப்பட்ட தேதி: ",lastd:"செலுத்த கடைசி தேதி",lock:"தனியுரிமைக்காக மறைக்கப்பட்டது – மீண்டும் பார்க்கத் தட்டவும்",dl:"⬇ PDF பதிவிறக்கு",pr:"🖨 அறிக்கையை அச்சிடு",mk:"தயாராகிறது…",gen:"உருவாக்கிய நாள் ",pg:"பக்கம் ",fail:"அறிக்கையைத் தயாரிக்க முடியவில்லை. மீண்டும் முயலவும்.",rcalt:"கையொப்பங்களும் சங்க முத்திரையும் கொண்ட என் சந்தா அறிக்கை",out_msg:"தனியுரிமைக்காக 3 நிமிடத்தில் மூடப்பட்டது. மீண்டும் விவரங்களை உள்ளிடவும்.",pjh:"சங்கத் திட்டங்கள்",live:"● நேரடி – சங்கப் பதிவுகளின் சமீபத்திய விவரங்கள் எப்போதும் காட்டப்படும்.",neterr:"இணைக்க முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",all:"அனைத்து ஆண்டுகள்",per:{full:"முழு ஆண்டு",half:"அரையாண்டு",h1:"அரையாண்டு",h2:"அரையாண்டு",q:"காலாண்டு",m:"மாதம்"},total:"மொத்தம்",hon:"கௌரவ உறுப்பினர் – உங்களுக்கு சங்க சந்தா கட்டணம் இல்லை. எங்கள் சங்கத்தின் மதிப்புமிக்க கௌரவ உறுப்பினராக இருப்பதற்கு நன்றி.",ty:{"Happy Club":"Happy Club","Happy Aura":"Aura Satellite Club","Both clubs":"Happy & Satellite Club","Honorary":"கௌரவ உறுப்பினர்"},fs:"என் கட்டண அமைப்பு",pjs:"ஒவ்வொரு திட்டத்தின் செலவு – விவரம் காண திட்டத்தைத் தட்டவும்.",tot:"மொத்தச் செலவு",mno:"உறுப்பினர் எண் ",ep_title:"நிகழ்வு & திட்டப் பகுதி",ep_open:"🎉 நிகழ்வு & திட்டங்களைத் திற →"}};
 let lang="en";try{lang=localStorage.getItem("rcsh-lang")||"en"}catch(e){}
 const t=k=>L[lang][k],$=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -122,7 +188,7 @@ const yl=y=>y+"-"+String((+y+1)%100).padStart(2,"0");
 const dmy=d=>{const a=String(d||"").split("-");return a.length===3?a[2]+"-"+a[1]+"-"+a[0]:"—"};
 const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""),unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const nid=v=>String(v||"").trim().toLowerCase().replace(/\s+/g,""),nph=v=>{const d=String(v||"").replace(/\D/g,"");return d.length>10?d.slice(-10):d};
-let cur=null,ysel="all";
+let cur=null,ysel="all",creds={id:"",ph:""},epState={tab:"events",chip:"All",q:"",repEv:"all",busy:false};
 function apply(){
  document.documentElement.lang=lang;$("#lang").textContent=lang==="ta"?"English":"தமிழ்";
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
@@ -152,14 +218,29 @@ function build(d){const st={club:"Rotary Club of Salem Happy",clubAura:"Rotary C
  const off={sec:st.sec||"Rtn. Prasanan",pres:st.pres||"Dr. Ragavendra Balaji",tr:st.tr||"Rtn. Sureshkumar"};
  const gen=m.gen==="M"||m.gen==="F"?m.gen:(aura&&m.cat!=="Both clubs"?"F":"");
  return{im,off,gen,phone:m.phone||"",email:m.email||"",addr:m.addr||"",name:m.name,no:m.no,club:aura?st.clubAura:st.club,type,hon,rows,due:rows.reduce((a,r)=>a+r.bal,0),
-  pays:P.sort((a,b)=>String(b.date||b.at||"").localeCompare(String(a.date||a.at||""))).slice(0,30),last:dd?dd.split("-").reverse().join("-"):"",projects}}
+  pays:P.sort((a,b)=>String(b.date||b.at||"").localeCompare(String(a.date||a.at||""))).slice(0,30),last:dd?dd.split("-").reverse().join("-"):"",projects,
+  memberPortal:d.memberPortal||null,eventPortal:d.eventPortal||null,sigsRaw:d.sigs||{},rawSettings:st,isAura:aura,cy}}
 async function find(id,ph){
  const r=await fetch(SB+"/rest/v1/rpc/member_statement",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({p_id:id,p_phone:ph})});
  if(!r.ok)throw new Error("net "+r.status);const d=await r.json();return d?build(d):null}
 /* receipt image (same design as the admin app) under the on-screen statement */
 const sigHtml=()=>`<div class="rcv" id="rcv"></div>`;
+const isEpActive=m=>{const mp=m&&m.memberPortal;return !!(mp&&mp.active&&m.eventPortal&&(!mp.untilIso||Date.now()<=Date.parse(mp.untilIso)))};
+const epDeadlineText=m=>{const mp=(m&&m.memberPortal)||{};return mp.untilDate?dmy(mp.untilDate)+" "+(mp.untilTime||"23:59"):""};
 function show(m){
  const o=$("#out");o.hidden=false;$("#acts").hidden=false;document.body.classList.add("in");
+ const epOk=isEpActive(m);
+ const epL=$("#epLaunch");
+ if(epL){
+  epL.hidden=!epOk;
+  if(epOk){
+   const dtTxt=epDeadlineText(m);
+   $("#epMeta").innerHTML=`<span class="ep-pill">🟢 ${lang==="ta"?"அனுமதி உள்ளது":"Access Active"}${dtTxt?" · "+(lang==="ta"?"வரை: ":"Until ")+esc(dtTxt):""}</span> <span style="margin-left:6px">${lang==="ta"?"நிகழ்வு, திட்டம், ரிப்போர்ட் & PDF மட்டுமே (சந்தா விவரம் மறைக்கப்பட்டது)":"Events, Projects, Reports & PDF only · Club Subscriptions hidden"}</span>`;
+  }
+ }
+ if(document.body.classList.contains("ep-open")){
+  if(epOk)renderEp();else exitEp(true);
+ }
  const P=m.projects||[];$("#pj").hidden=!P.length;
  $("#pjl").innerHTML=P.map(p=>`<details><summary><span>${esc(p.name)}<br><span class="note" style="font-weight:400">${esc(p.date?dmy(p.date):"")}</span></span><b>₹${inr(p.total)}</b></summary>${p.items.map(i=>`<div class="it"><div>${esc(i.pur||i.cat)}<br><span>${esc(dmy(i.date))}${i.cat?" · "+esc(i.cat):""}</span></div><b>₹${inr(i.amt)}</b></div>`).join("")}<div class="it" style="background:var(--card)"><b>${esc(t("tot"))}</b><b>₹${inr(p.total)}</b></div></details>`).join("");
 
@@ -188,22 +269,22 @@ $("#f").addEventListener("submit",async e=>{
  const b=$(".go");b.disabled=true;b.textContent=t("wait");
  let m=null,ne=false;try{if(id&&ph.length===10)m=await find(id,ph)}catch(err){ne=true}
  b.disabled=false;b.textContent=t("view");
- if(!m){$("#msg").textContent=ne?t("neterr"):t("nf");return}
- cur=m;ysel=(m.rows||[]).length>1?"all":String(((m.rows||[])[0]||{}).y||"all");show(m);$("#out").scrollIntoView({behavior:"smooth",block:"start"});
+ if(!m){creds={id:"",ph:""};$("#msg").textContent=ne?t("neterr"):t("nf");return}
+ creds={id,ph};cur=m;ysel=(m.rows||[]).length>1?"all":String(((m.rows||[])[0]||{}).y||"all");show(m);$("#out").scrollIntoView({behavior:"smooth",block:"start"});
 });
 function wm(m){const d=new Date(),tx=(m.name||"")+" · "+(m.no||"")+" · "+String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
  const sv=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170"><text x="10" y="100" transform="rotate(-24 150 85)" font-family="sans-serif" font-size="16" font-weight="700" fill="#17458f">${esc(tx)}</text></svg>`;
  $("#wm").style.backgroundImage="url('data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sv)+"')"}
-let it=null;function idle(){clearTimeout(it);it=setTimeout(()=>{cur=null;$("#out").hidden=true;$("#acts").hidden=true;$("#pj").hidden=true;document.body.classList.remove("in","hide");$("#mob").value="";$("#msg").textContent=t("out_msg");scrollTo(0,0)},180000)}
+let it=null;function idle(){clearTimeout(it);it=setTimeout(()=>{cur=null;creds={id:"",ph:""};$("#out").hidden=true;$("#acts").hidden=true;$("#pj").hidden=true;if($("#epLaunch"))$("#epLaunch").hidden=true;if($("#ep"))$("#ep").hidden=true;if($("#epModal"))$("#epModal").innerHTML="";document.body.classList.remove("in","hide","ep-open");$("#mob").value="";$("#msg").textContent=t("out_msg");scrollTo(0,0)},180000)}
 ["pointerdown","keydown","scroll"].forEach(ev=>addEventListener(ev,()=>{if(cur)idle()},{passive:true}));
 let busy=false;const hideNow=()=>{if(cur&&!busy)document.body.classList.add("hide")};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)hideNow()});
 addEventListener("blur",hideNow);
 $("#lock").addEventListener("click",()=>document.body.classList.remove("hide"));
 addEventListener("keyup",e=>{if(e.key==="PrintScreen"){hideNow();try{navigator.clipboard.writeText("")}catch(x){}}});
-document.addEventListener("contextmenu",e=>{if(document.body.classList.contains("in"))e.preventDefault()});
-document.addEventListener("dragstart",e=>e.preventDefault());
-document.addEventListener("copy",e=>{if(document.body.classList.contains("in"))e.preventDefault()});
+document.addEventListener("contextmenu",e=>{if(document.body.classList.contains("in")&&!e.target.closest("#ep,#epModal"))e.preventDefault()});
+document.addEventListener("dragstart",e=>{if(!e.target.closest("#ep,#epModal"))e.preventDefault()});
+document.addEventListener("copy",e=>{if(document.body.classList.contains("in")&&!e.target.closest("#ep,#epModal"))e.preventDefault()});
 /* the same receipt/statement image as the admin app's "Receipt image" – shown on screen, downloaded as PDF and printed */
 function rcpt(m){
  const I=m.im||{},ok=i=>!!(i&&i.complete&&i.naturalWidth),O=m.off||{},seal=ok(I.seal),SEAL_H=190;
@@ -275,6 +356,507 @@ $("#pr").addEventListener("click",e=>act(e.currentTarget,async cs=>{const f=docu
  await Promise.all([...d.images].map(i=>i.decode?i.decode().catch(()=>{}):0));
  const old=document.title;busy=true;let done=false;const end=()=>{if(done)return;done=true;busy=false;document.title=old;setTimeout(()=>f.remove(),500)};
  f.contentWindow.addEventListener("afterprint",end);document.title=fname(cur);f.contentWindow.focus();f.contentWindow.print();setTimeout(end,60000)}));
+function epData(){
+ if(!cur||!cur.eventPortal)return null;
+ const ep=cur.eventPortal,m=ep.masters||{};
+ const noSub=s=>String(s||"").trim().toLowerCase()!=="subscription";
+ const events=(ep.events||[]).map(p=>({...p,id:p.id||("prj_"+Math.random().toString(36).slice(2,8)),budget:+p.budget||0,target:+p.target||0,eventShows:Array.isArray(p.eventShows)?p.eventShows:[],committeeCategories:Array.isArray(p.committeeCategories)?p.committeeCategories:[],committeeList:Array.isArray(p.committeeList)?p.committeeList:[],attachments:Array.isArray(p.attachments)?p.attachments:[]}));
+ const receipts=(ep.receipts||[]).filter(r=>r.type!=="Subscription Receipt"&&noSub(r.category)&&r._src!=="payments").map(r=>({...r,amount:+r.amount||0,subAmount:+r.subAmount||0,amt:+r.amount||(+r.amt||0)}));
+ const vouchers=(ep.vouchers||[]).filter(v=>v.kind!=="inc"&&noSub(v.category||v.cat)).map(v=>({...v,amount:+(v.amount??v.amt)||0,category:v.category||v.cat||"Other Expenses",particulars:v.particulars||v.pur||"",vendor:v.vendor||v.mname||"",eventId:v.eventId||v.proj||""}));
+ const sponsors=(ep.sponsors||[]).map(s=>({...s}));
+ const members=[...(ep.members||[])].sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
+ const incCats=(Array.isArray(m.incomeCategory)&&m.incomeCategory.length?m.incomeCategory:["Sponsorship","Member Contribution","Donation","Registration / Ticket","Stall / Sale","Other Income"]).filter(noSub);
+ const expCats=Array.isArray(m.expenseCategory)&&m.expenseCategory.length?m.expenseCategory:["Venue & Setup","Food & Catering","Printing & Publicity","Gifts & Mementos","Logistics","Other Expenses"];
+ const commCats=Array.isArray(m.committeeCategory)&&m.committeeCategory.length?m.committeeCategory:["Registration & Welcome Desk","Stage & Audio Visual","Food & Hospitality","Sponsorship & Finance","Publicity & Media","Logistics & Setup","Volunteers & Discipline"];
+ return{events,receipts,vouchers,sponsors,members,incCats,expCats,commCats,h360:ep.h360Settings||{}};
+}
+function epExit(expired){
+ document.body.classList.remove("ep-open");
+ if($("#ep"))$("#ep").hidden=true;
+ if($("#epModal"))$("#epModal").innerHTML="";
+ if(expired){alert(lang==="ta"?"நிகழ்வு & திட்ட அனுமதி நேரம் முடிந்துவிட்டது.":"Event & Project portal access window has ended.");}
+}
+function epGuard(){if(!isEpActive(cur)){epExit(true);return false}return true}
+async function epRpcSave(op,col,docId,data){
+ if(!epGuard())throw new Error("Access expired");
+ const res=await fetch(SB+"/rest/v1/rpc/member_portal_save",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({p_id:creds.id,p_phone:creds.ph,p_op:op,p_col:col,p_doc_id:docId,p_data:data||null})});
+ if(!res.ok){let msg="Save failed ("+res.status+")";try{const j=await res.json();if(j&&j.message)msg=j.message}catch(e){}throw new Error(msg)}
+ const fresh=await find(creds.id,creds.ph);
+ if(fresh){cur=fresh;show(cur)}
+}
+function epAiClassify(name,purpose){
+ const tx=(String(name||"")+" "+String(purpose||"")).toLowerCase();
+ const R=[
+  {k:["zumba","fitness","yoga","aerobics","dance","walkathon"],av:"Club Service",dr:"Club Administration",ac:"Event",ct:"Health & Fitness",sb:"Fitness & Wellness",cm:"Wellness & Fellowship Committee"},
+  {k:["chess","cricket","badminton","football","carrom","kabaddi","marathon","sports","tournament"],av:"Youth Service",dr:"New Generation",ac:"Event",ct:"Sports & Games",sb:"Sports Event",cm:"Sports Committee"},
+  {k:["medical","health","doctor","blood","eye","camp","dental","மருத்துவ"],av:"Community Service",dr:"Service Projects",ac:"Project",ct:"Healthcare",sb:"Medical & Health Service",cm:"Medical Committee"},
+  {k:["food","annadhanam","feeding","meal","rice","grocery","அன்னதானம்","உணவு"],av:"Community Service",dr:"Service Projects",ac:"Project",ct:"Hunger Relief",sb:"Food Distribution",cm:"Service Projects Committee"},
+  {k:["school","student","education","book","notebook","scholarship","teacher","கல்வி"],av:"Community Service",dr:"Service Projects",ac:"Project",ct:"Education",sb:"Educational Support",cm:"Service Projects Committee"},
+  {k:["tree","sapling","plant","environment","clean","plastic","recycle","மரம்"],av:"Community Service",dr:"Service Projects",ac:"Project",ct:"Environment",sb:"Environmental Protection",cm:"Environment Committee"},
+  {k:["computer","laptop","digital","smart class","கணினி"],av:"Community Service",dr:"Service Projects",ac:"Project",ct:"Digital Empowerment",sb:"Digital Literacy",cm:"Service Projects Committee"},
+  {k:["fundrais","charity","sponsor","raffle","ticket","concert","sale"],av:"Community Service",dr:"Service Projects",ac:"Fundraising",ct:"Fundraising Events",sb:"Charity Fundraiser",cm:"Fundraising Committee"},
+  {k:["fellowship","pongal","diwali","family","charter","installation","meeting"],av:"Club Service",dr:"Club Administration",ac:"Event",ct:"Club Engagement",sb:"Fellowship & Culture",cm:"Event Committee"},
+  {k:["media","press","public image","branding","social media"],av:"Club Service",dr:"Public Image",ac:"Event",ct:"Public Relations",sb:"Media & Branding",cm:"Public Image Committee"},
+  {k:["member","induction","orientation","membership"],av:"Club Service",dr:"Membership",ac:"Event",ct:"Membership Development",sb:"Member Engagement",cm:"Membership Committee"},
+  {k:["business","vocational","career","skill","entrepreneur"],av:"Vocational Service",dr:"Club Administration",ac:"Event",ct:"Professional Development",sb:"Skill & Business",cm:"Vocational Service Committee"}
+ ];
+ for(const r of R){if(r.k.some(w=>tx.includes(w)))return r}
+ return{av:"Community Service",dr:"Service Projects",ac:"Event",ct:"Club Event",sb:"General Initiative",cm:"Event Committee"};
+}
+function epCommGroupsHtml(list,notes){
+ const arr=Array.isArray(list)?list:[];
+ const grp=new Map();
+ arr.forEach(c=>{const k=c.category||"General Committee";if(!grp.has(k))grp.set(k,[]);grp.get(k).push((c.name||"")+(c.role==="Volunteer"?" (Volunteer)":""))});
+ let h=[...grp.entries()].map(([k,ns])=>`<p style="margin:3px 0"><b>${esc(k)}:</b> ${esc(ns.filter(Boolean).join(", "))}</p>`).join("");
+ if(notes)h+=`<p style="margin:3px 0"><b>Additional:</b> ${esc(String(notes).split(/\r?\n/).filter(Boolean).join(", "))}</p>`;
+ return h||'<p class="note" style="margin:0">No committee members assigned yet.</p>';
+}
+function epPrintHtml(title,sub,bodyHtml){
+ const f=document.createElement("iframe");f.setAttribute("aria-hidden","true");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.appendChild(f);
+ const club=esc((cur&&cur.club)||D.club);
+ const d=f.contentDocument;d.open();
+ d.write(`<!DOCTYPE html><html><head><title>${esc(title)}</title><style>
+  @page{size:A4;margin:10mm}body{font-family:"Open Sans","Noto Sans Tamil",system-ui,sans-serif;color:#13203a;margin:0;font-size:12.5px}
+  .hd{background:#17458f;color:#fff;padding:14px 18px;border-radius:8px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+  .hd h2{margin:0;font-size:18px;color:#fff}.hd small{color:#f7a81b;font-weight:700}
+  table{width:100%;border-collapse:collapse;margin:8px 0 14px}th,td{border:1px solid #d5deec;padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:#f1f5fc;font-size:11.5px;text-transform:uppercase}.num{text-align:right;white-space:nowrap}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.kp{background:#f5f8fd;border:1px solid #d5deec;border-radius:8px;padding:8px}
+  .kp small{display:block;font-size:11px;color:#5b6880}.kp b{font-size:15px}
+  .att-img{max-width:220px;max-height:180px;object-fit:contain;border:1px solid #d5deec;border-radius:6px;margin:4px}
+ </style></head><body>
+ <div class="hd"><div><small>${club}</small><h2>${esc(title)}</h2><div>${esc(sub)}</div></div><div style="text-align:right;font-size:11px">Generated: ${esc(dmy(new Date().toISOString().slice(0,10)))}</div></div>
+ ${bodyHtml}
+ <p style="font-size:11px;color:#5b6880;margin-top:14px">Note: Club Subscription records are excluded for member privacy.</p>
+ </body></html>`);d.close();
+ Promise.all([...d.images].map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{
+  const old=document.title;busy=true;let done=false;const end=()=>{if(done)return;done=true;busy=false;document.title=old;setTimeout(()=>f.remove(),500)};
+  f.contentWindow.addEventListener("afterprint",end);document.title=title;f.contentWindow.focus();f.contentWindow.print();setTimeout(end,60000);
+ });
+}
+function epDownloadExcel(filename,title,sub,htmlBody){
+ const xls=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse}th,td{border:1px solid #999;padding:5px 8px;font-family:Calibri,Arial,sans-serif;font-size:11pt}th{background:#17458f;color:#fff}.num{text-align:right}</style></head><body><h3>${esc(title)}</h3><p>${esc(sub)}</p>${htmlBody}</body></html>`;
+ const b=new Blob([xls],{type:"application/vnd.ms-excel;charset=utf-8"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=filename.replace(/[^\w.-]+/g,"_")+".xls";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),45000);
+}
+async function epDownloadPdfReport(selEvId,btn){
+ const ed=epData();if(!ed||!epGuard())return;
+ const lbl=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent=t("mk")}
+ try{
+  try{await document.fonts.ready}catch(e){}
+  const ev=selEvId&&selEvId!=="all"?ed.events.find(e=>e.id===selEvId):null;
+  const recs=ev?ed.receipts.filter(r=>r.eventId===ev.id):ed.receipts;
+  const vchs=ev?ed.vouchers.filter(v=>v.eventId===ev.id):ed.vouchers;
+  const incTot=recs.reduce((a,r)=>a+r.amount+r.subAmount,0),expTot=vchs.reduce((a,v)=>a+v.amount,0),net=incTot-expTot;
+  const W=1240,H=1754,M=56,CW=W-2*M,F="'Open Sans','Noto Sans Tamil',system-ui,sans-serif",B="#17458f",G="#f7a81b",K="#13203a",MT="#5b6880";
+  const pages=[];let c=null,x=null,y=0;
+  const newPage=(cont)=>{
+   c=document.createElement("canvas");c.width=W;c.height=H;x=c.getContext("2d");pages.push(c);
+   x.fillStyle="#fff";x.fillRect(0,0,W,H);x.strokeStyle=B;x.lineWidth=4;x.strokeRect(20,20,W-40,H-40);
+   x.fillStyle=B;x.fillRect(28,28,W-56,120);
+   x.fillStyle="#fff";x.font="800 30px "+F;x.textAlign="left";x.fillText(String((cur&&cur.club)||D.club),M,76);
+   x.fillStyle=G;x.font="700 22px "+F;x.fillText((ev?ev.name+" ("+(ev.code||"")+")":"Happy 360 – Events & Projects Report")+(cont?" (cont.)":""),M,114);
+   x.fillStyle="#dbe6fa";x.font="600 16px "+F;x.textAlign="right";x.fillText("As on "+dmy(new Date().toISOString().slice(0,10)),W-M,76);
+   x.textAlign="left";y=185;
+  };
+  const ensure=need=>{if(!c||y+need>H-95)newPage(!!c)};
+  const wrapText=(str,X,maxW,lh,font,col)=>{
+   x.font=font;x.fillStyle=col;const words=String(str||"").split(/\s+/);let ln="";
+   for(const w of words){const test=ln?ln+" "+w:w;if(x.measureText(test).width>maxW&&ln){ensure(lh);x.fillText(ln,X,y);y+=lh;ln=w}else ln=test}
+   if(ln){ensure(lh);x.fillText(ln,X,y);y+=lh}
+  };
+  const secTitle=title=>{ensure(62);x.fillStyle=B;x.font="800 23px "+F;x.fillText(title,M,y);y+=10;x.fillStyle=G;x.fillRect(M,y,CW,3);y+=28};
+  newPage(false);
+  // KPI strip
+  const kpis=ev
+   ?[["Event Income","₹ "+inr(incTot),"#146c3b"],["Expenses","₹ "+inr(expTot),"#c0283a"],["Net Balance","₹ "+inr(net),net>=0?"#146c3b":"#c0283a"],["Target / Budget","₹ "+inr(ev.target||ev.budget),B]]
+   :[["Events / Projects",String(ed.events.length),B],["Event Income","₹ "+inr(incTot),"#146c3b"],["Expenses","₹ "+inr(expTot),"#c0283a"],["Net Balance","₹ "+inr(net),net>=0?"#146c3b":"#c0283a"]];
+  const kw=(CW-36)/4;
+  kpis.forEach((k,i)=>{const kx=M+i*(kw+12);x.fillStyle="#f4f7fc";x.fillRect(kx,y,kw,86);x.fillStyle=k[2];x.fillRect(kx,y,5,86);x.fillStyle=MT;x.font="600 15px "+F;x.fillText(k[0],kx+14,y+28);x.fillStyle=k[2];x.font="800 24px "+F;x.fillText(k[1],kx+14,y+64)});
+  y+=115;
+  if(ev){
+   secTitle("Event Details & Leads");
+   const leads=[["Code / Date",(ev.code||"—")+" · "+dmy(ev.date)],["Category",ev.category+(ev.subCategory?" – "+ev.subCategory:"")],["Avenue / Director",(ev.avenue||"—")+" · "+(ev.director||"—")],["Event Chair",ev.convener||"—"],["Event Secretary",ev.secretary||"—"],["Event Treasurer",ev.treasurer||"—"]];
+   if(ev.mentor)leads.push(["Event Mentor",ev.mentor]);
+   leads.forEach(r=>{ensure(30);x.fillStyle=MT;x.font="700 17px "+F;x.fillText(r[0]+":",M,y);x.fillStyle=K;x.font="600 17px "+F;x.fillText(String(r[1]),M+210,y);y+=30});
+   if(ev.description){y+=8;wrapText(ev.description,M,CW,26,"400 17px "+F,K)}
+   y+=14;
+   const commArr=ev.committeeList||[];
+   if(commArr.length||ev.committee){
+    secTitle("Committee & Volunteers");
+    const grp=new Map();commArr.forEach(cm=>{const k=cm.category||"General";if(!grp.has(k))grp.set(k,[]);grp.get(k).push(cm.name+(cm.role==="Volunteer"?" (Volunteer)":""))});
+    for(const [k,ns] of grp.entries())wrapText(k+": "+ns.join(", "),M,CW,26,"600 17px "+F,K);
+    if(ev.committee)wrapText("Notes: "+ev.committee,M,CW,26,"400 17px "+F,MT);
+    y+=12;
+   }
+  }else{
+   secTitle("Events & Projects Summary ("+ed.events.length+")");
+   ed.events.forEach((e,i)=>{
+    ensure(34);const ei=ed.receipts.filter(r=>r.eventId===e.id).reduce((a,r)=>a+r.amount+r.subAmount,0);const ex=ed.vouchers.filter(v=>v.eventId===e.id).reduce((a,v)=>a+v.amount,0);
+    if(i%2===0){x.fillStyle="#f7faff";x.fillRect(M,y-22,CW,32)}
+    x.fillStyle=K;x.font="700 16px "+F;x.fillText((e.code||"")+"  "+String(e.name||"").slice(0,44),M+8,y);
+    x.font="600 16px "+F;x.fillText(dmy(e.date),M+660,y);
+    x.textAlign="right";x.fillStyle="#146c3b";x.fillText("₹ "+inr(ei),M+930,y);x.fillStyle="#c0283a";x.fillText("₹ "+inr(ex),M+1080,y);x.fillStyle=K;x.fillText(e.status||"",W-M-6,y);x.textAlign="left";y+=34;
+   });
+   y+=12;
+  }
+  secTitle("Event Income Receipts ("+recs.length+")");
+  if(!recs.length){ensure(30);x.fillStyle=MT;x.font="400 17px "+F;x.fillText("No non-subscription receipts recorded.",M,y);y+=34}
+  recs.forEach((r,i)=>{ensure(32);if(i%2===0){x.fillStyle="#f4fbf6";x.fillRect(M,y-21,CW,30)}x.fillStyle=K;x.font="600 16px "+F;x.fillText(dmy(r.date)+"  ·  "+String(r.name||r.towards||r.category).slice(0,55),M+8,y);x.textAlign="right";x.fillStyle="#146c3b";x.fillText("₹ "+inr(r.amount+r.subAmount),W-M-8,y);x.textAlign="left";y+=32});
+  y+=12;
+  secTitle("Expenses / Vouchers ("+vchs.length+")");
+  if(!vchs.length){ensure(30);x.fillStyle=MT;x.font="400 17px "+F;x.fillText("No expense vouchers recorded.",M,y);y+=34}
+  vchs.forEach((v,i)=>{ensure(32);if(i%2===0){x.fillStyle="#fff5f6";x.fillRect(M,y-21,CW,30)}x.fillStyle=K;x.font="600 16px "+F;x.fillText(dmy(v.date)+"  ·  "+String(v.particulars||v.vendor||v.category).slice(0,55),M+8,y);x.textAlign="right";x.fillStyle="#c0283a";x.fillText("₹ "+inr(v.amount),W-M-8,y);x.textAlign="left";y+=32});
+  // Render Event attachment images if present
+  const imgs=(ev?ev.attachments:[]).filter(a=>typeof a==="string"&&a.startsWith("data:image/")||a&&typeof a.data==="string"&&a.data.startsWith("data:image/"));
+  if(imgs.length){
+   secTitle("Attachments ("+imgs.length+")");
+   for(const raw of imgs){
+    const src=typeof raw==="string"?raw:raw.data;const im=new Image();im.src=src;try{await im.decode()}catch(e){}
+    if(im.naturalWidth){
+     const maxW=CW-20,maxH=420,k=Math.min(maxW/im.naturalWidth,maxH/im.naturalHeight,1),iw=im.naturalWidth*k,ih=im.naturalHeight*k;
+     ensure(ih+28);x.drawImage(im,M,y,iw,ih);x.strokeStyle="#d5deec";x.lineWidth=2;x.strokeRect(M,y,iw,ih);y+=ih+20;
+    }
+   }
+  }
+  pages.forEach((pg,idx)=>{const cx=pg.getContext("2d");cx.fillStyle=G;cx.fillRect(28,H-64,W-56,36);cx.fillStyle=K;cx.font="700 16px "+F;cx.fillText("Happy 360 · Service Above Self",M,H-40);cx.textAlign="right";cx.fillText("Page "+(idx+1)+" of "+pages.length,W-M,H-40);cx.textAlign="left"});
+  const blob=pdfOf(pages),u=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=u;a.download=(ev?(ev.code||ev.name):"Happy360-Event-Report").replace(/[^\w-]+/g,"_")+"-"+new Date().toISOString().slice(0,10)+".pdf";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ }catch(err){alert(err?.message||t("fail"))}finally{if(btn){btn.disabled=false;btn.textContent=lbl}}
+}
+async function epDownloadCert(ev,roleLabel,personName,asPdf){
+ if(!epGuard())return;
+ try{await document.fonts.ready}catch(e){}await imgsReady(cur);
+ const W=1200,H=850,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),F="'Open Sans','Noto Sans Tamil',system-ui,sans-serif",B="#17458f",G="#f7a81b";
+ const txt=(s,X,Y,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||"center";x.fillText(String(s||""),X,Y)};
+ x.fillStyle="#fffdf8";x.fillRect(0,0,W,H);x.strokeStyle=B;x.lineWidth=14;x.strokeRect(24,24,W-48,H-48);x.strokeStyle=G;x.lineWidth=4;x.strokeRect(44,44,W-88,H-88);
+ txt((cur&&cur.club)||D.club,W/2,125,"800 32px "+F,B);
+ txt("CERTIFICATE OF APPRECIATION",W/2,195,"800 42px "+F,"#9a6500");
+ txt("This certificate is proudly presented to",W/2,265,"600 22px "+F,"#475569");
+ txt(personName||"—",W/2,338,"800 44px "+F,B);
+ txt("Serving as "+roleLabel,W/2,388,"700 24px "+F,"#13203a");
+ txt('in recognition of dedicated leadership & outstanding service in organizing',W/2,445,"400 20px "+F,"#475569");
+ txt('"'+(ev.name||"Club Event")+'"'+(ev.date?" on "+dmy(ev.date):""),W/2,492,"800 26px "+F,B);
+ const raised=epData().receipts.filter(r=>r.eventId===ev.id).reduce((a,r)=>a+r.amount+r.subAmount,0);
+ if(ev.target>0&&raised>=ev.target)txt("🏆 Goal Achieved ("+Math.round(raised/ev.target*100)+"% · ₹ "+inr(raised)+" Raised)",W/2,544,"700 22px "+F,"#146c3b");
+ const I=(cur&&cur.im)||{},O=(cur&&cur.off)||{},sgy=710,cw=300;
+ [[O.pres,"Club President","pres"],[O.sec,"Club Secretary","sec"],[O.tr,"Club Treasurer","tr"]].forEach((cl,i)=>{
+  const cx=240+i*360;x.strokeStyle="#94a3b8";x.lineWidth=2;x.beginPath();x.moveTo(cx-120,sgy);x.lineTo(cx+120,sgy);x.stroke();
+  const im=I[cl[2]];if(im&&im.complete&&im.naturalWidth){const k=Math.min(180/im.naturalWidth,78/im.naturalHeight);x.drawImage(im,cx-im.naturalWidth*k/2,sgy-6-im.naturalHeight*k,im.naturalWidth*k,im.naturalHeight*k)}
+  txt(cl[0],cx,sgy+30,"700 18px "+F,"#13203a");txt(cl[1],cx,sgy+54,"400 15px "+F,"#64748b");
+ });
+ const fn="Certificate-"+(roleLabel+"-"+personName).replace(/[^\w-]+/g,"_");
+ const blob=asPdf?pdfOf([c]):await new Promise(r=>c.toBlob(r,"image/png"));
+ const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn+(asPdf?".pdf":".png");document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),45000);
+}
+function epOpenModal(title,bodyHtml,onMount){
+ const root=$("#epModal");
+ root.innerHTML=`<div class="ep-mbg"><div class="ep-mdl"><div class="ep-mhd"><h3>${esc(title)}</h3><button type="button" id="epMx">×</button></div><div class="ep-mbd">${bodyHtml}</div></div></div>`;
+ const close=()=>{root.innerHTML=""};
+ $("#epMx").onclick=close;
+ root.querySelector(".ep-mbg").addEventListener("mousedown",e=>{if(e.target.classList.contains("ep-mbg"))close()});
+ if(onMount)onMount(root.querySelector(".ep-mbd"),close);
+}
+function epViewEvent(evId){
+ const ed=epData();if(!ed||!epGuard())return;
+ const ev=ed.events.find(e=>e.id===evId);if(!ev)return;
+ const recs=ed.receipts.filter(r=>r.eventId===ev.id),vchs=ed.vouchers.filter(v=>v.eventId===ev.id);
+ const raised=recs.reduce((a,r)=>a+r.amount+r.subAmount,0),spent=vchs.reduce((a,v)=>a+v.amount,0),net=raised-spent;
+ const pct=ev.target>0?Math.round(raised/ev.target*100):0,excess=ev.target>0?raised-ev.target:0;
+ const leads=[["Event Chair",ev.convener,ev.convenerPhoto],["Event Secretary",ev.secretary,ev.secretaryPhoto],["Event Treasurer",ev.treasurer,ev.treasurerPhoto],ev.mentor?["Event Mentor",ev.mentor,ev.mentorPhoto]:null].filter(Boolean);
+ const attImgs=(ev.attachments||[]).map(a=>typeof a==="string"?a:a&&a.data).filter(s=>typeof s==="string"&&s.startsWith("data:image/"));
+ const perfHtml=ev.target>0
+  ?(excess>=0?`<div style="background:#e2f6e9;border:1.5px solid #22a84a;border-radius:11px;padding:12px;margin:10px 0;color:#14532d"><b>🏆 Goal Achieved (${pct}%)!</b> ${excess>0?`Goal exceeded by <b>₹${inr(excess)}</b> — Congratulations to the team!`:"Target 100% met!"}</div>`
+   :`<div style="background:#fff7e6;border:1.5px solid #f7a81b;border-radius:11px;padding:12px;margin:10px 0;color:#7a4e00"><b>🎯 Want to Achieve Target:</b> ₹${inr(Math.abs(excess))} remaining (${pct}% achieved)</div>`)
+  :"";
+ const body=`
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+   <button type="button" class="ep-btn pri" id="evPdfBtn">⬇ Download Event PDF Report</button>
+   <button type="button" class="ep-btn" id="evPrBtn">🖨 Print Event Report</button>
+   <button type="button" class="ep-btn gold" id="evEditBtn">✏ Edit Event</button>
+  </div>
+  <div class="ep-kpis" style="margin-bottom:10px">
+   <div class="ep-kpi"><small>Approved Budget</small><b>₹${inr(ev.budget)}</b></div>
+   <div class="ep-kpi"><small>Target</small><b>₹${inr(ev.target)}</b></div>
+   <div class="ep-kpi" style="border-left-color:#1d7a46"><small>Raised (Event Income)</small><b style="color:#146c3b">₹${inr(raised)}</b></div>
+   <div class="ep-kpi" style="border-left-color:#c0283a"><small>Expenses · Net</small><b>₹${inr(spent)} · <span style="color:${net>=0?"#146c3b":"#c0283a"}">₹${inr(net)}</span></b></div>
+  </div>
+  ${perfHtml}
+  <div class="ep-card"><b>Event Leads &amp; E-Certificates</b>
+   <div class="ep-g2" style="margin-top:8px">${leads.map(([rl,nm,ph],idx)=>`
+    <div style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px">
+     ${ph?`<img src="${ph}" alt="" style="width:46px;height:46px;border-radius:8px;object-fit:cover">`:`<div style="width:46px;height:46px;border-radius:8px;background:#eef3fb;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--blue)">${esc((nm||"?").slice(0,1).toUpperCase())}</div>`}
+     <div style="flex:1;min-width:0"><small style="color:var(--mute);display:block">${esc(rl)}</small><b>${esc(nm||"Not assigned")}</b>
+      ${nm?`<div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap"><button type="button" class="ep-btn sm pri" data-certp="${idx}">🏅 Cert PDF</button><button type="button" class="ep-btn sm" data-certg="${idx}">🖼 PNG</button></div>`:""}
+     </div>
+    </div>`).join("")}</div>
+  </div>
+  <div class="ep-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b>Committee &amp; Volunteers</b><button type="button" class="ep-btn ok sm" id="evCommXl">⬇ Committee Excel</button></div><div style="margin-top:8px">${epCommGroupsHtml(ev.committeeList,ev.committee)}</div></div>
+  ${ev.description?`<div class="ep-card"><b>Description</b><p style="margin:6px 0 0">${esc(ev.description)}</p></div>`:""}
+  ${attImgs.length?`<div class="ep-card"><b>Attachments (${attImgs.length})</b><div class="ep-att-grid">${attImgs.map(s=>`<div class="ep-att-card"><img src="${s}" alt=""></div>`).join("")}</div></div>`:""}
+  <div class="ep-g2">
+   <div class="ep-card"><b>Event Receipts (${recs.length})</b><div class="ep-twrap"><table><tbody>${recs.map(r=>`<tr><td>${esc(dmy(r.date))}<br><small>${esc(r.name||r.towards||r.category)}</small></td><td class="num" style="color:#146c3b"><b>₹${inr(r.amount+r.subAmount)}</b></td></tr>`).join("")||'<tr><td class="note">No entries</td></tr>'}</tbody></table></div></div>
+   <div class="ep-card"><b>Expenses (${vchs.length})</b><div class="ep-twrap"><table><tbody>${vchs.map(v=>`<tr><td>${esc(dmy(v.date))}<br><small>${esc(v.particulars||v.vendor||v.category)}</small></td><td class="num" style="color:#c0283a"><b>₹${inr(v.amount)}</b></td></tr>`).join("")||'<tr><td class="note">No entries</td></tr>'}</tbody></table></div></div>
+  </div>`;
+ epOpenModal((ev.code?ev.code+" · ":"")+ev.name,body,(bd,close)=>{
+  bd.querySelector("#evPdfBtn").onclick=e=>epDownloadPdfReport(ev.id,e.currentTarget);
+  bd.querySelector("#evPrBtn").onclick=()=>epPrintHtml(ev.name,(ev.code||"")+" · "+dmy(ev.date),epBuildReportHtml(ev.id));
+  bd.querySelector("#evEditBtn").onclick=()=>{close();openEpEventForm(ev)};
+  bd.querySelector("#evCommXl").onclick=()=>{
+   const rows=(ev.committeeList||[]).map((cm,i)=>`<tr><td>${i+1}</td><td>${esc(cm.category||"General")}</td><td>${esc(cm.name)}</td><td>${esc(cm.no||"")}</td><td>${esc(cm.role||"Member")}</td></tr>`).join("");
+   epDownloadExcel("Committee-"+ev.name,ev.name,"Committee & Volunteers List",`<table><thead><tr><th>#</th><th>Category</th><th>Name</th><th>ID</th><th>Role</th></tr></thead><tbody>${rows}</tbody></table>`);
+  };
+  bd.querySelectorAll("[data-certp]").forEach(b=>b.onclick=()=>{const L_=leads[+b.dataset.certp];if(L_)epDownloadCert(ev,L_[0],L_[1],true)});
+  bd.querySelectorAll("[data-certg]").forEach(b=>b.onclick=()=>{const L_=leads[+b.dataset.certg];if(L_)epDownloadCert(ev,L_[0],L_[1],false)});
+ });
+}
+function openEpEventForm(existing){
+ const ed=epData();if(!ed||!epGuard())return;
+ const isEdit=!!existing;
+ const ev=existing?JSON.parse(JSON.stringify(existing)):{
+  id:"prj_"+Date.now().toString(36),code:"",name:"",type:"Event",category:"Club Event",subCategory:"",
+  date:new Date().toISOString().slice(0,10),venue:"",status:"Planned",budget:0,target:0,
+  avenue:"Community Service",director:"Service Projects",supportingCommittee:"",purpose:"Service",
+  convener:"",convenerPhoto:"",secretary:"",secretaryPhoto:"",treasurer:"",treasurerPhoto:"",mentor:"",mentorPhoto:"",
+  committeeCategories:[...ed.commCats],committeeList:[],committee:"",description:"",attachments:[],eventShows:[],visible:true
+ };
+ const memDl=`<datalist id="epMemDl">${ed.members.map(m=>`<option value="${esc(m.name)}">`).join("")}</datalist>`;
+ const body=`${memDl}
+  <div class="ep-card" style="background:linear-gradient(135deg,#fffdf3,#f2f7ff);border-color:var(--gold)">
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <input id="ef_name" placeholder="Enter Event / Project Name *" value="${esc(ev.name)}" style="flex:1 1 240px;margin:0">
+    <button type="button" class="ep-btn gold" id="ef_ai">✨ AI Suggest</button>
+   </div>
+   <div class="ep-g2" style="margin-top:8px">
+    <label>Activity Type<select id="ef_type">${["Event","Project","Fundraising"].map(x=>`<option ${ev.type===x?"selected":""}>${x}</option>`).join("")}</select></label>
+    <label>Status<select id="ef_status">${["Planned","Upcoming","Ongoing","Completed","Cancelled"].map(x=>`<option ${ev.status===x?"selected":""}>${x}</option>`).join("")}</select></label>
+    <label>Date<input type="date" id="ef_date" value="${esc(ev.date)}"></label>
+    <label>Venue<input id="ef_venue" value="${esc(ev.venue)}"></label>
+    <label>Avenue of Service<select id="ef_ave">${["Club Service","Vocational Service","Community Service","International Service","Youth Service"].map(x=>`<option ${ev.avenue===x?"selected":""}>${x}</option>`).join("")}</select></label>
+    <label>Board of Director<select id="ef_dir">${["Club Administration","Membership","Public Image","Service Projects","Rotary Foundation","New Generation"].map(x=>`<option ${ev.director===x?"selected":""}>${x}</option>`).join("")}</select></label>
+    <label>Category<input id="ef_cat" value="${esc(ev.category)}"></label>
+    <label>Sub Category<input id="ef_sub" value="${esc(ev.subCategory)}"></label>
+    <label>Approved Budget (₹)<input type="number" id="ef_budget" value="${ev.budget||""}"></label>
+    <label>Fundraising Target (₹)<input type="number" id="ef_target" value="${ev.target||""}"></label>
+   </div>
+   <label>Description<textarea id="ef_desc">${esc(ev.description)}</textarea></label>
+  </div>
+  <div class="ep-card"><b>Event Leads (Optional Photos)</b>
+   <div class="ep-g2" style="margin-top:6px">
+    <label>Event Chair<input list="epMemDl" id="ef_conv" value="${esc(ev.convener)}"></label>
+    <label>Event Secretary<input list="epMemDl" id="ef_sec" value="${esc(ev.secretary)}"></label>
+    <label>Event Treasurer<input list="epMemDl" id="ef_tr" value="${esc(ev.treasurer)}"></label>
+    <label>Event Mentor (Optional)<input list="epMemDl" id="ef_men" value="${esc(ev.mentor)}"></label>
+   </div>
+  </div>
+  <div class="ep-card"><b>Committee Category &amp; Members (${ed.members.length} Active Members)</b>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">
+    <select id="ef_ccat" style="flex:1 1 180px;margin:0">${(ev.committeeCategories||ed.commCats).map(c=>`<option>${esc(c)}</option>`).join("")}</select>
+    <select id="ef_crole" style="flex:0 1 180px;margin:0"><option>Event Committee Member</option><option>Volunteer</option></select>
+   </div>
+   <input id="ef_msearch" placeholder="Search member..." style="margin-bottom:6px">
+   <div class="ep-comm-grid" id="ef_clist"></div>
+   <div id="ef_cpara" style="margin-top:8px;font-size:12.5px"></div>
+  </div>
+  <div class="ep-card"><b>Attachments (Images included in PDF &amp; Print)</b>
+   <input type="file" id="ef_attin" accept="image/*" multiple style="margin-top:6px">
+   <div class="ep-att-grid" id="ef_attbox"></div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px">
+   <button type="button" class="ep-btn" id="ef_cancel">Cancel</button>
+   <button type="button" class="ep-btn ok" id="ef_save">💾 ${isEdit?"Update":"Save"} Event / Project</button>
+  </div>`;
+ epOpenModal(isEdit?"Edit: "+ev.name:"Create Event / Project",body,(bd,close)=>{
+  const q=s=>bd.querySelector(s);
+  q("#ef_ai").onclick=()=>{
+   const r=epAiClassify(q("#ef_name").value,q("#ef_desc").value);
+   q("#ef_ave").value=r.av;q("#ef_dir").value=r.dr;q("#ef_type").value=r.ac;q("#ef_cat").value=r.ct;q("#ef_sub").value=r.sb;
+   if(!q("#ef_desc").value.trim())q("#ef_desc").value=`Rotary Club of Salem Happy proposes to organize ${q("#ef_name").value.trim()||"this initiative"} under ${r.av} (${r.dr}).`;
+  };
+  const drawComm=()=>{
+   const f=q("#ef_msearch").value.toLowerCase();
+   const selMap=new Map((ev.committeeList||[]).map(c=>[c.id,c]));
+   q("#ef_clist").innerHTML=ed.members.filter(m=>!f||(m.name+" "+m.no).toLowerCase().includes(f)).map(m=>`<label class="ep-comm-it"><input type="checkbox" data-mid="${esc(m.id)}" ${selMap.has(m.id)?"checked":""}><span><b>${esc(m.name)}</b>${m.no?`<br><small>${esc(m.no)}</small>`:""}</span></label>`).join("");
+   q("#ef_clist").querySelectorAll("[data-mid]").forEach(cb=>cb.onchange=()=>{
+    const m=ed.members.find(x=>x.id===cb.dataset.mid);if(!m)return;
+    if(cb.checked){ev.committeeList.push({id:m.id,name:m.name,no:m.no||"",category:q("#ef_ccat").value,role:q("#ef_crole").value})}
+    else{ev.committeeList=ev.committeeList.filter(x=>x.id!==m.id)}
+    q("#ef_cpara").innerHTML=epCommGroupsHtml(ev.committeeList,ev.committee);
+   });
+   q("#ef_cpara").innerHTML=epCommGroupsHtml(ev.committeeList,ev.committee);
+  };
+  q("#ef_msearch").oninput=drawComm;drawComm();
+  const drawAtts=()=>{
+   q("#ef_attbox").innerHTML=(ev.attachments||[]).map((a,i)=>{const src=typeof a==="string"?a:a&&a.data;return src?`<div class="ep-att-card"><img src="${src}" alt=""><button type="button" class="ep-btn bad sm" data-da="${i}" style="margin-top:4px;width:100%">Remove</button></div>`:""}).join("");
+   q("#ef_attbox").querySelectorAll("[data-da]").forEach(b=>b.onclick=()=>{ev.attachments.splice(+b.dataset.da,1);drawAtts()});
+  };
+  drawAtts();
+  q("#ef_attin").onclick=()=>{busy=true;setTimeout(()=>{busy=false},4000)};
+  q("#ef_attin").onchange=async e=>{
+   busy=true;
+   for(const file of e.target.files){
+    const data=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(file)});
+    ev.attachments.push({name:file.name,data});
+   }
+   busy=false;drawAtts();
+  };
+  q("#ef_cancel").onclick=close;
+  q("#ef_save").onclick=async e=>{
+   const nm=q("#ef_name").value.trim();if(!nm){alert("Enter Event / Project Name");return}
+   const b=e.currentTarget;b.disabled=true;b.textContent="Saving...";
+   try{
+    const docData={
+     ...ev,name:nm,code:ev.code||("RCSH/"+(q("#ef_type").value==="Project"?"PRJ":"EVT")+"/"+String(ed.events.length+1).padStart(3,"0")),
+     type:q("#ef_type").value,status:q("#ef_status").value,date:q("#ef_date").value,venue:q("#ef_venue").value.trim(),
+     avenue:q("#ef_ave").value,director:q("#ef_dir").value,category:q("#ef_cat").value.trim()||"Club Event",subCategory:q("#ef_sub").value.trim(),
+     budget:+q("#ef_budget").value||0,target:+q("#ef_target").value||0,description:q("#ef_desc").value.trim(),
+     convener:q("#ef_conv").value.trim(),secretary:q("#ef_sec").value.trim(),treasurer:q("#ef_tr").value.trim(),mentor:q("#ef_men").value.trim(),
+     visible:true,at:ev.at||new Date().toISOString()
+    };
+    const id=docData.id;delete docData.id;
+    await epRpcSave("put","projects",id,docData);
+    close();
+   }catch(err){alert(err?.message||"Save failed")}finally{b.disabled=false;b.textContent="💾 Save Event / Project"}
+  };
+ });
+}
+function epBuildReportHtml(selEvId){
+ const ed=epData();if(!ed)return "";
+ const ev=selEvId&&selEvId!=="all"?ed.events.find(e=>e.id===selEvId):null;
+ const recs=ev?ed.receipts.filter(r=>r.eventId===ev.id):ed.receipts;
+ const vchs=ev?ed.vouchers.filter(v=>v.eventId===ev.id):ed.vouchers;
+ const inc=recs.reduce((a,r)=>a+r.amount+r.subAmount,0),exp=vchs.reduce((a,v)=>a+v.amount,0),net=inc-exp;
+ const imgs=(ev?ev.attachments:[]).map(a=>typeof a==="string"?a:a&&a.data).filter(s=>typeof s==="string"&&s.startsWith("data:image/"));
+ return `
+  <div class="kpi-row">
+   <div class="kp"><small>${ev?"Event Status":"Events / Projects"}</small><b>${ev?esc(ev.status):ed.events.length}</b></div>
+   <div class="kp"><small>Event Income</small><b style="color:#146c3b">₹${inr(inc)}</b></div>
+   <div class="kp"><small>Total Expenses</small><b style="color:#c0283a">₹${inr(exp)}</b></div>
+   <div class="kp"><small>Net Balance</small><b>₹${inr(net)}</b></div>
+  </div>
+  ${ev?`<h4>Committee &amp; Volunteers</h4>${epCommGroupsHtml(ev.committeeList,ev.committee)}`:`<h4>Events &amp; Projects (${ed.events.length})</h4><table><thead><tr><th>Code</th><th>Name</th><th>Date</th><th class="num">Income</th><th class="num">Expense</th><th>Status</th></tr></thead><tbody>${ed.events.map(e=>`<tr><td>${esc(e.code)}</td><td>${esc(e.name)}</td><td>${esc(dmy(e.date))}</td><td class="num">₹${inr(ed.receipts.filter(r=>r.eventId===e.id).reduce((a,r)=>a+r.amount+r.subAmount,0))}</td><td class="num">₹${inr(ed.vouchers.filter(v=>v.eventId===e.id).reduce((a,v)=>a+v.amount,0))}</td><td>${esc(e.status)}</td></tr>`).join("")}</tbody></table>`}
+  <h4>Event Income Receipts (${recs.length})</h4>
+  <table><thead><tr><th>Date</th><th>Category</th><th>From / Towards</th><th class="num">Amount (₹)</th></tr></thead><tbody>${recs.map(r=>`<tr><td>${esc(dmy(r.date))}</td><td>${esc(r.category)}</td><td>${esc(r.name||r.towards)}</td><td class="num">${inr(r.amount+r.subAmount)}</td></tr>`).join("")||'<tr><td colspan="4">No receipts</td></tr>'}</tbody></table>
+  <h4>Expenses / Vouchers (${vchs.length})</h4>
+  <table><thead><tr><th>Date</th><th>Category</th><th>Vendor / Particular</th><th class="num">Amount (₹)</th></tr></thead><tbody>${vchs.map(v=>`<tr><td>${esc(dmy(v.date))}</td><td>${esc(v.category)}</td><td>${esc(v.particulars||v.vendor)}</td><td class="num">${inr(v.amount)}</td></tr>`).join("")||'<tr><td colspan="4">No vouchers</td></tr>'}</tbody></table>
+  ${imgs.length?`<h4>Attachments (${imgs.length})</h4><div>${imgs.map(s=>`<img class="att-img" src="${s}" alt="">`).join("")}</div>`:""}`;
+}
+function renderEp(){
+ const root=$("#ep"),ed=epData();if(!root||!ed)return;
+ if(!epGuard())return;
+ const dtTxt=epDeadlineText(cur);
+ const incTot=ed.receipts.reduce((a,r)=>a+r.amount+r.subAmount,0),expTot=ed.vouchers.reduce((a,v)=>a+v.amount,0),net=incTot-expTot;
+ let body="";
+ if(epState.tab==="events"){
+  const q=epState.q.toLowerCase();
+  const list=ed.events.filter(e=>(epState.chip==="All"||e.type===epState.chip)&&(!q||(e.name+" "+e.code).toLowerCase().includes(q)));
+  body=`
+   <div class="ep-kpis">
+    <div class="ep-kpi"><small>Total Events / Projects</small><b>${ed.events.length}</b></div>
+    <div class="ep-kpi" style="border-left-color:#146c3b"><small>Total Sponsors</small><b>${ed.sponsors.length}</b></div>
+    <div class="ep-kpi" style="border-left-color:#1d7a46"><small>Event Income</small><b style="color:#146c3b">₹${inr(incTot)}</b></div>
+    <div class="ep-kpi" style="border-left-color:#c0283a"><small>Expenses · Net</small><b>₹${inr(expTot)} · <span style="color:${net>=0?"#146c3b":"#c0283a"}">₹${inr(net)}</span></b></div>
+   </div>
+   <div class="ep-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+     <div style="display:flex;gap:6px;flex-wrap:wrap">${["All","Event","Project","Fundraising"].map(c=>`<button type="button" class="ep-chip ${epState.chip===c?"on":""}" data-epchip="${c}">${c==="All"?"All":c}</button>`).join("")}</div>
+     <input id="epQ" placeholder="Search Event / ID..." value="${esc(epState.q)}" style="flex:1 1 200px;max-width:280px;margin:0">
+    </div>
+    <div class="ep-twrap"><table><thead><tr><th>ID</th><th>Event / Project</th><th>Date</th><th class="num">Income</th><th class="num">Expense</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+     ${list.map(e=>{
+      const ei=ed.receipts.filter(r=>r.eventId===e.id).reduce((a,r)=>a+r.amount+r.subAmount,0);
+      const ex=ed.vouchers.filter(v=>v.eventId===e.id).reduce((a,v)=>a+v.amount,0);
+      const shows=e.eventShows.map(s=>`<span class="ep-show-pill">${esc(s.title||"Show")} · ${+s.price>0?"₹"+inr(s.price):"Free"}</span>`).join("");
+      return `<tr><td><b>${esc(e.code||"—")}</b></td><td><b>${esc(e.name)}</b><br><small style="color:var(--mute)">${esc(e.category)}${e.subCategory?" · "+esc(e.subCategory):""}</small><div>${shows}</div></td><td>${esc(dmy(e.date))}</td><td class="num" style="color:#146c3b"><b>₹${inr(ei)}</b></td><td class="num" style="color:#c0283a"><b>₹${inr(ex)}</b></td><td>${esc(e.status)}</td><td style="white-space:nowrap"><button type="button" class="ep-btn sm pri" data-epv="${esc(e.id)}">👁 View</button> <button type="button" class="ep-btn sm" data-epe="${esc(e.id)}">✏ Edit</button> <button type="button" class="ep-btn sm gold" data-eppdf="${esc(e.id)}">📄 PDF</button></td></tr>`;
+     }).join("")||'<tr><td colspan="7" class="note">No events / projects found.</td></tr>'}
+    </tbody></table></div>
+   </div>`;
+ }else if(epState.tab==="finance"){
+  const evOpts=`<option value="">Club Event (General)</option>`+ed.events.map(e=>`<option value="${esc(e.id)}">${esc((e.code||"")+" – "+e.name)}</option>`).join("");
+  body=`
+   <div class="ep-g2">
+    <div class="ep-card" style="border-top:4px solid #1d7a46"><b>📥 Add Event Income (Excludes Subscriptions)</b>
+     <label>Event / Project<select id="ep_iev">${evOpts}</select></label>
+     <label>Income Category<select id="ep_icat">${ed.incCats.map(c=>`<option>${esc(c)}</option>`).join("")}</select></label>
+     <label>Detail / Sponsor Name<input id="ep_idet" placeholder="e.g. Sponsor or ticket"></label>
+     <label>Amount (₹)<input type="number" id="ep_iamt" min="1"></label>
+     <button type="button" class="ep-btn ok" id="ep_iadd" style="width:100%;justify-content:center;margin-top:6px">＋ Save Event Income</button>
+    </div>
+    <div class="ep-card" style="border-top:4px solid #c0283a"><b>📤 Add Event Expense (Voucher)</b>
+     <label>Event / Project<select id="ep_eev">${evOpts}</select></label>
+     <label>Expense Category<select id="ep_ecat">${ed.expCats.map(c=>`<option>${esc(c)}</option>`).join("")}</select></label>
+     <label>Vendor / Particular<input id="ep_edet" placeholder="e.g. Stage or catering"></label>
+     <label>Amount (₹)<input type="number" id="ep_eamt" min="1"></label>
+     <button type="button" class="ep-btn bad" id="ep_eadd" style="width:100%;justify-content:center;margin-top:6px">＋ Save Event Expense</button>
+    </div>
+   </div>
+   <div class="ep-g2">
+    <div class="ep-card"><b>Event Income Receipts (${ed.receipts.length})</b><div class="ep-twrap"><table><tbody>${ed.receipts.map(r=>`<tr><td>${esc(dmy(r.date))}<br><small>${esc(r.category)} · ${esc(r.name||r.towards)}</small></td><td class="num" style="color:#146c3b"><b>₹${inr(r.amount+r.subAmount)}</b></td></tr>`).join("")||'<tr><td class="note">No non-subscription receipts.</td></tr>'}</tbody></table></div></div>
+    <div class="ep-card"><b>Expenses / Vouchers (${ed.vouchers.length})</b><div class="ep-twrap"><table><tbody>${ed.vouchers.map(v=>`<tr><td>${esc(dmy(v.date))}<br><small>${esc(v.category)} · ${esc(v.particulars||v.vendor)}</small></td><td class="num" style="color:#c0283a"><b>₹${inr(v.amount)}</b></td></tr>`).join("")||'<tr><td class="note">No expenses.</td></tr>'}</tbody></table></div></div>
+   </div>`;
+ }else{
+  const repHtml=epBuildReportHtml(epState.repEv);
+  body=`
+   <div class="ep-card">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+     <b style="white-space:nowrap">Report For:</b>
+     <select id="epRepSel" style="flex:1 1 220px;margin:0"><option value="all">All Events &amp; Projects</option>${ed.events.map(e=>`<option value="${esc(e.id)}" ${epState.repEv===e.id?"selected":""}>${esc((e.code||"")+" – "+e.name)}</option>`).join("")}</select>
+     <button type="button" class="ep-btn pri" id="epDlPdf">⬇ Download PDF Report</button>
+     <button type="button" class="ep-btn" id="epDoPr">🖨 Print / Save PDF</button>
+     <button type="button" class="ep-btn ok" id="epDoXl">⬇ Download Excel</button>
+    </div>
+   </div>
+   <div class="ep-card ep-twrap" id="epRepBox">${repHtml}</div>`;
+ }
+ root.innerHTML=`
+  <div class="ep-top">
+   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <button type="button" class="ep-btn" id="epBack">← Back to My Statement</button>
+    <div><b style="font-size:17px;color:var(--blue)">◎ Happy 360 · Event &amp; Project Portal</b><div class="note">${dtTxt?"🟢 Active until "+esc(dtTxt):"🟢 Active"} · Signed in as ${esc(cur.name)}</div></div>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" class="ep-btn ok" id="epNewBtn">＋ Create Event / Project</button>
+    <button type="button" class="ep-btn" id="epSyncBtn">🔄 Refresh</button>
+   </div>
+  </div>
+  <div class="ep-privacy">🔒 Member Privacy Active: You have access to Events, Projects, Financial Reports &amp; PDF downloads. Club-wide Subscriptions &amp; member payment counts are hidden.</div>
+  <div class="ep-tabs">
+   <button type="button" class="ep-tab ${epState.tab==="events"?"on":""}" data-eptab="events">📊 Events &amp; Projects</button>
+   <button type="button" class="ep-tab ${epState.tab==="finance"?"on":""}" data-eptab="finance">💰 Event Income &amp; Expenses</button>
+   <button type="button" class="ep-tab ${epState.tab==="reports"?"on":""}" data-eptab="reports">📄 Reports &amp; PDF Downloads</button>
+  </div>
+  ${body}`;
+ $("#epBack").onclick=()=>epExit(false);
+ $("#epNewBtn").onclick=()=>openEpEventForm(null);
+ $("#epSyncBtn").onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const f=await find(creds.id,creds.ph);if(f){cur=f;show(cur)}else epExit(true)}catch(err){alert("Sync failed")}finally{b.disabled=false}};
+ root.querySelectorAll("[data-eptab]").forEach(b=>b.onclick=()=>{epState.tab=b.dataset.eptab;renderEp()});
+ root.querySelectorAll("[data-epchip]").forEach(b=>b.onclick=()=>{epState.chip=b.dataset.epchip;renderEp()});
+ if($("#epQ"))$("#epQ").oninput=e=>{epState.q=e.target.value;const pos=e.target.selectionStart;renderEp();const n=$("#epQ");if(n){n.focus();n.setSelectionRange(pos,pos)}};
+ root.querySelectorAll("[data-epv]").forEach(b=>b.onclick=()=>epViewEvent(b.dataset.epv));
+ root.querySelectorAll("[data-epe]").forEach(b=>b.onclick=()=>{const ev=ed.events.find(x=>x.id===b.dataset.epe);if(ev)openEpEventForm(ev)});
+ root.querySelectorAll("[data-eppdf]").forEach(b=>b.onclick=e=>epDownloadPdfReport(b.dataset.eppdf,e.currentTarget));
+ if($("#ep_iadd"))$("#ep_iadd").onclick=async e=>{
+  const amt=+$("#ep_iamt").value||0;if(amt<=0){alert("Enter valid amount");return}
+  const b=e.currentTarget;b.disabled=true;
+  try{
+   const id="rec_"+Date.now().toString(36),evId=$("#ep_iev").value,cat=$("#ep_icat").value,det=$("#ep_idet").value.trim()||cat;
+   await epRpcSave("put","h360_receipts",id,{no:"RCSH/REC/"+String(ed.receipts.length+1).padStart(3,"0"),date:new Date().toISOString().slice(0,10),type:"Event Income",eventId:evId,category:cat,name:det,towards:det,amount:amt,subAmount:0,paymentMode:"Cash",club:cur.isAura?"aura":"main",yr:cur.cy||new Date().getFullYear(),at:new Date().toISOString()});
+  }catch(err){alert(err?.message||"Save failed")}finally{b.disabled=false}
+ };
+ if($("#ep_eadd"))$("#ep_eadd").onclick=async e=>{
+  const amt=+$("#ep_eamt").value||0;if(amt<=0){alert("Enter valid amount");return}
+  const b=e.currentTarget;b.disabled=true;
+  try{
+   const id="vch_"+Date.now().toString(36),evId=$("#ep_eev").value,cat=$("#ep_ecat").value,det=$("#ep_edet").value.trim()||cat;
+   await epRpcSave("put","vouchers",id,{kind:"exp",no:"RCSH/VCH/"+String(ed.vouchers.length+1).padStart(3,"0"),date:new Date().toISOString().slice(0,10),proj:evId,cat,category:cat,vendor:det,pur:det,amt,mode:"Cash",club:cur.isAura?"aura":"main",yr:cur.cy||new Date().getFullYear(),at:new Date().toISOString()});
+  }catch(err){alert(err?.message||"Save failed")}finally{b.disabled=false}
+ };
+ if($("#epRepSel"))$("#epRepSel").onchange=e=>{epState.repEv=e.target.value;renderEp()};
+ if($("#epDlPdf"))$("#epDlPdf").onclick=e=>epDownloadPdfReport(epState.repEv,e.currentTarget);
+ if($("#epDoPr"))$("#epDoPr").onclick=()=>{const ev=epState.repEv!=="all"?ed.events.find(x=>x.id===epState.repEv):null;epPrintHtml(ev?ev.name:"Happy 360 Report",ev?(ev.code||"")+" · "+dmy(ev.date):"All Events & Projects",epBuildReportHtml(epState.repEv))};
+ if($("#epDoXl"))$("#epDoXl").onclick=()=>{const ev=epState.repEv!=="all"?ed.events.find(x=>x.id===epState.repEv):null;epDownloadExcel(ev?ev.name:"Happy360-Report",ev?ev.name:"Happy 360 Event Report","",epBuildReportHtml(epState.repEv))};
+}
+if($("#openEpBtn"))$("#openEpBtn").addEventListener("click",()=>{if(!epGuard())return;document.body.classList.add("ep-open");$("#ep").hidden=false;renderEp();scrollTo({top:0,behavior:"smooth"})});
 $("#lang").addEventListener("click",()=>{lang=lang==="en"?"ta":"en";try{localStorage.setItem("rcsh-lang",lang)}catch(e){}apply()});
 apply();
 /* install as an app (members' page only) */
