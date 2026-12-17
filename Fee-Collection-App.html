@@ -3611,6 +3611,21 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
   }
 
   /* ---------------- Event form + Live Expandable AI Panel ---------------- */
+  const eventShowDrafts = new Map();
+  function getShowDraft(key) {
+    if (eventShowDrafts.has(key)) return eventShowDrafts.get(key);
+    try { return JSON.parse(sessionStorage.getItem('h360.showDraft.' + key)); }
+    catch { return null; }
+  }
+  function setShowDraft(key, shows) {
+    if (shows === null) eventShowDrafts.delete(key);
+    else eventShowDrafts.set(key, shows);
+    try {
+      if (shows === null) sessionStorage.removeItem('h360.showDraft.' + key);
+      else sessionStorage.setItem('h360.showDraft.' + key, JSON.stringify(shows));
+    } catch { /* The in-memory draft remains available during navigation. */ }
+  }
+
   function eventForm(container, ev, o = {}) {
     const e = ev ? JSON.parse(JSON.stringify(ev)) : { name: '', purposeNote: '', avenue: '', director: '', supportingCommittee: '', type: 'Event', status: 'Planned', date: todayISO(), category: DB.masters.eventCategory[0]?.name || '', subCategory: '', attachments: [] };
     const atts = [...(e.attachments || [])];
@@ -3770,12 +3785,17 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
 
     const q = s => container.querySelector(s);
     const showRows = q('#ef_shows');
+    const draftKey = () => JSON.stringify([window.__RCSH_BRIDGE.getClubFilter(), ev?.id || null]);
     const readShows = () => Array.from(showRows.children, row => ({
-      name: row.querySelector('[data-name]').value.trim(),
+      name: row.querySelector('[data-name]').value,
       admission: row.querySelector('select').value,
       available: row.querySelector('[type=checkbox]').checked
     }));
-    const previewShows = () => { q('#ef_showPreview').innerHTML = availableShows(readShows()); };
+    const updateShowDraft = () => {
+      const shows = readShows();
+      setShowDraft(draftKey(), shows);
+      q('#ef_showPreview').innerHTML = availableShows(shows);
+    };
     function addShow(show = {}) {
       const row = document.createElement('div');
       row.className = 'event-show-row';
@@ -3783,14 +3803,20 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         <label>Admission<select>${opts(['Free', 'Paid'], show.admission || 'Free')}</select></label>
         <label class="show-check"><input type="checkbox" ${show.available ? 'checked' : ''}> Available</label>
         <button type="button" class="icon-btn" aria-label="Remove show" title="Remove show">&times;</button>`;
-      row.querySelector('button').onclick = () => { row.remove(); previewShows(); };
+      row.querySelector('button').onclick = () => { row.remove(); updateShowDraft(); };
       showRows.append(row);
       return row;
     }
-    (e.eventShows || []).forEach(addShow);
-    previewShows();
-    showRows.oninput = previewShows;
-    q('#ef_addShow').onclick = () => addShow().querySelector('input').focus();
+    const initialShows = getShowDraft(draftKey()) ?? e.eventShows ?? [];
+    initialShows.forEach(addShow);
+    q('#ef_showPreview').innerHTML = availableShows(initialShows);
+    showRows.oninput = updateShowDraft;
+    showRows.onchange = updateShowDraft;
+    q('#ef_addShow').onclick = () => {
+      const row = addShow();
+      updateShowDraft();
+      row.querySelector('input').focus();
+    };
     const dashLower = container.closest('.dash-lower');
     const setAiLayout = showAi => {
       aiExpanded = showAi;
@@ -3996,6 +4022,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     };
     if (q('#ef_ai_reset')) q('#ef_ai_reset').onclick = () => {
       Object.keys(touched).forEach(k => delete touched[k]);
+      setShowDraft(draftKey(), null);
       UI.editEventId = null;
       if (dashLower) dashLower.classList.remove('ai-open');
       eventForm(container, null, o);
@@ -4149,7 +4176,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       const scom = q('#ef_scom')?.value.trim() || (aiExpanded ? q('#ef_ai_scom')?.value.trim() : '') || e.supportingCommittee || '';
       const desc = q('#ef_desc')?.value.trim() || (aiExpanded ? q('#ef_ai_desc')?.value.trim() : '') || '';
       return {
-        eventShows: readShows(),
+        eventShows: readShows().map(show => ({ ...show, name: show.name.trim() })),
         name: q('#ef_name').value.trim(), purposeNote: q('#ef_purpNote') ? q('#ef_purpNote').value.trim() : '',
         category: cat, subCategory: subCat, avenue: ave, director: dir, supportingCommittee: scom,
         type, date: q('#ef_date').value, target: num(q('#ef_target').value), venue: q('#ef_venue').value.trim(),
@@ -4176,7 +4203,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       }
       const existing = ev && evById(ev.id);
       const rec = existing ? { ...existing, ...d } : { id: uid(), code: nextEventCode(d.type), visible: false, at: new Date().toISOString(), ...d };
-      try { await persistEvent(rec, !existing); ev = rec; } catch (err) { toast(err?.message || 'Save failed', true); return null; }
+      const savedDraftKey = draftKey();
+      try { await persistEvent(rec, !existing); setShowDraft(savedDraftKey, null); ev = rec; } catch (err) { toast(err?.message || 'Save failed', true); return null; }
       q('#ef_code').value = rec.code;
       return rec;
     };
@@ -4189,8 +4217,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     };
     q('#efSaveClose').onclick = async () => { const rec = await doSave(); if (rec) { toast(`Saved: ${rec.code}`); finish(); } };
     const finish = () => { if (o.modal) o.modal.close(); UI.editEventId = null; syncFromHost(true); };
-    q('#efCancel').onclick = () => { if (o.modal) o.modal.close(); else { UI.editEventId = null; if (dashLower) dashLower.classList.remove('ai-open'); eventForm(container, null, o); } };
-    if (q('#efClose')) q('#efClose').onclick = () => { UI.editEventId = null; if (dashLower) dashLower.classList.remove('ai-open'); eventForm(container, null, o); };
+    q('#efCancel').onclick = () => { setShowDraft(draftKey(), null); if (o.modal) o.modal.close(); else { UI.editEventId = null; if (dashLower) dashLower.classList.remove('ai-open'); eventForm(container, null, o); } };
+    if (q('#efClose')) q('#efClose').onclick = () => { setShowDraft(draftKey(), null); UI.editEventId = null; if (dashLower) dashLower.classList.remove('ai-open'); eventForm(container, null, o); };
   }
 
   /* ---------------- View Event Achievement Dashboard & Certificates ---------------- */
