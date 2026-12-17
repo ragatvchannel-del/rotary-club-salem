@@ -5597,7 +5597,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       <div class="field" style="min-width:260px"><label>Event / Project</label><select id="rEv">${opts([{ value: 'all', label: 'All Events / Projects' }, { value: '_none', label: '— General / Club —' }, ...DB.events.map(e => ({ value: e.id, label: `${e.code} – ${e.name}` }))], f.ev)}</select></div>
       <div class="field"><label>From</label><input type="date" id="rFrom" value="${f.from}"></div>
       <div class="field"><label>To</label><input type="date" id="rTo" value="${f.to}"></div>
-      <div class="right" style="align-self:flex-end"><button type="button" class="btn" id="rClear">Clear</button><button type="button" class="btn success" id="rXls">⬇ Excel</button><button type="button" class="btn danger" id="rPdf">🖨 PDF / Print</button></div>
+      <div class="right" style="align-self:flex-end"><button type="button" class="btn" id="rClear">Clear</button><button type="button" class="btn success" id="rXls">⬇ Excel</button><button type="button" class="btn danger" id="rPdf">&#8595; Download PDF</button></div>
     </div>
     <div class="card-body"><h3 style="margin:0;color:var(--navy)">${esc(rep.title)}</h3><p style="margin:2px 0 12px;color:var(--muted)">${esc(rep.scope)}</p><div id="repBody">${rep.html}</div></div></div>`;
     $('#rType').onchange = e => { f.type = e.target.value; render(); };
@@ -5606,7 +5606,14 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     $('#rTo').onchange = e => { f.to = e.target.value; render(); };
     $('#rClear').onclick = () => { UI.rep = { type: f.type, ev: 'all', from: '', to: '' }; render(); };
     $('#rXls').onclick = () => exportExcel(rep.title, rep.scope, rep.html);
-    $('#rPdf').onclick = () => printReport(rep.title, rep.scope, rep.html);
+    $('#rPdf').onclick = async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = 'Preparing PDF…';
+      try { await downloadReportPdf(rep); }
+      catch (err) { toast(err.message || 'PDF download failed', true); }
+      finally { button.disabled = false; button.textContent = '↓ Download PDF'; }
+    };
   };
 
   function exportExcel(title, scope, html) {
@@ -5619,6 +5626,54 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     download(`${title.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_')}_${todayISO()}.xls`, '\ufeff' + doc, 'application/vnd.ms-excel');
     toast('Excel file downloaded');
   }
+  async function downloadReportPdf(report) {
+    const [pdf, capture] = await Promise.all([
+      paperLibrary('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', 'PDFLib'),
+      paperLibrary('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js', 'html2canvas')
+    ]);
+    const doc = await pdf.PDFDocument.create();
+    doc.setTitle(report.title);
+    const sheet = document.createElement('div');
+    sheet.setAttribute('aria-hidden', 'true');
+    sheet.style.cssText = 'position:absolute;left:-12000px;top:0;width:1000px;padding:12px;box-sizing:border-box;background:white;color:#172b49;pointer-events:none';
+    sheet.innerHTML = '<h3>' + esc(DB.settings.clubName) + '</h3><h2>' + esc(report.title) + '</h2><p>' + esc(report.scope) + '</p>' + report.html;
+    rootEl.appendChild(sheet);
+    try {
+      await document.fonts.ready;
+      sheet.querySelectorAll('.rep-grid').forEach(grid => grid.style.display = 'block');
+      sheet.querySelectorAll('table').forEach(table => {
+        table.style.width = '100%';
+        table.style.tableLayout = 'fixed';
+        table.style.overflowWrap = 'anywhere';
+      });
+      const bounds = sheet.getBoundingClientRect();
+      const width = Math.ceil(bounds.width);
+      const height = Math.ceil(Math.max(bounds.height, sheet.scrollHeight));
+      const scale = 547 / width;
+      const pageHeight = Math.floor(780 / scale);
+      const breaks = [...sheet.querySelectorAll('tr, section, h3, h4, p')].map(el => Math.floor(el.getBoundingClientRect().top - bounds.top)).sort((a,b) => a-b);
+      for (let y = 0; y < height;) {
+        const limit = Math.min(height, y + pageHeight);
+        const end = limit === height ? limit : breaks.filter(pos => pos > y + pageHeight / 2 && pos <= limit).pop() || limit;
+        const canvas = await capture(sheet, { x:0, y, width, height:end-y, scale:1.5, backgroundColor:'#ffffff', logging:false, useCORS:true });
+        const image = await doc.embedPng(canvas.toDataURL('image/png'));
+        canvas.width = canvas.height = 0;
+        const page = doc.addPage([595,842]);
+        const drawnHeight = (end-y)*scale;
+        page.drawImage(image,{x:24,y:818-drawnHeight,width:547,height:drawnHeight});
+        page.drawText(String(doc.getPageCount()),{x:290,y:14,size:9});
+        y = end;
+      }
+      const bytes = await doc.save();
+      const url = URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = (report.title + ' - ' + report.scope).replace(/[<>:"/\\|?*]/g,'-').slice(0,160) + '.pdf';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url),60000);
+    } finally { sheet.remove(); }
+  }
+
   function printReport(title, scope, html) {
     const s = DB.settings;
     printHTML(`<div class="print-report"><div class="doc" style="width:auto;border:0">${docHeader(esc(title))}</div>
