@@ -91,11 +91,11 @@ h2{font-size:18px;margin:22px 0 8px}
  </div>
  <div id="out" hidden></div>
 <style>
-#acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-22px 0 34px}#acts[hidden]{display:none}
+#acts{display:grid;grid-template-columns:1fr;gap:10px;margin:-22px 0 34px}#acts[hidden]{display:none}
 #acts button{min-height:50px;border-radius:12px;font-weight:800;cursor:pointer;border:2px solid var(--blue);padding:0 10px}
-#dl{background:var(--blue);color:#fff}#pr{background:var(--bg);color:var(--blue)}#acts button:disabled{opacity:.6;cursor:wait}
+#pr{background:var(--blue);color:#fff}#acts button:disabled{opacity:.6;cursor:wait}
 </style>
- <div id="acts" hidden><button type="button" id="dl" data-t="dl">⬇ Download PDF</button><button type="button" id="pr" data-t="pr">🖨 Print statement</button></div>
+ <div id="acts" hidden><button type="button" id="pr" data-t="pr">🖨 Print statement</button></div>
 <style>
 .wrap{transition:max-width .18s ease}
 body.ep-open .wrap{max-width:1180px}
@@ -370,7 +370,6 @@ function pdfOf(cs){const e=new TextEncoder(),parts=[],offs=[];let len=0;
 const fname=m=>"Statement-"+String(m.no||m.name||"member").replace(/[^\w-]+/g,"_")+"-"+new Date().toISOString().slice(0,10);
 async function act(b,fn){if(!cur)return;const l=b.textContent;b.disabled=true;b.textContent=t("mk");
  try{try{await document.fonts.ready}catch(e){}await imgsReady(cur);await fn([rcpt(cur)])}catch(err){alert(t("fail"))}finally{b.disabled=false;b.textContent=l}}
-$("#dl").addEventListener("click",e=>act(e.currentTarget,cs=>{const u=URL.createObjectURL(pdfOf(cs)),a=document.createElement("a");a.href=u;a.download=fname(cur)+".pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}));
 $("#pr").addEventListener("click",e=>act(e.currentTarget,async cs=>{const f=document.createElement("iframe");f.setAttribute("aria-hidden","true");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.appendChild(f);
  const d=f.contentDocument;d.open();d.write('<!DOCTYPE html><html><head><title>'+esc(fname(cur))+'</title><style>@page{size:A4;margin:8mm}html,body{margin:0}img{display:block;margin:0 auto;width:auto;height:auto;max-width:194mm;max-height:280mm}</style></head><body>'+cs.map(c=>'<img alt="" src="'+c.toDataURL("image/png")+'">').join("")+'</body></html>');d.close();
  await Promise.all([...d.images].map(i=>i.decode?i.decode().catch(()=>{}):0));
