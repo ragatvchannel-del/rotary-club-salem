@@ -2072,7 +2072,11 @@ $("#qCard").addEventListener("click",e=>{if(e.target.closest("#qX")){qId=null;$(
 
 /* receipts summary */
 let rF="all",nOverride=null;
-function scopeR(){const ys0=allYears(),ys=[...ys0,Math.max(...ys0)+1];if(fSc==null||(fSc!=="all"&&!ys.includes(+fSc)))fSc=String(S.settings.year);
+function feeCollectionYears(){
+ const years=[...new Set([2024,...allYears()])].sort((a,b)=>a-b);
+ return [...years,years[years.length-1]+1];
+}
+function scopeR(){const ys=feeCollectionYears();if(fSc==null||(fSc!=="all"&&!ys.includes(+fSc)))fSc=String(S.settings.year);
  return S.members.filter(m=>m.active!==false&&inClub(m)&&xF(m)&&(fSc==="all"||inYear(m,+fSc))).map(m=>{if(fSc!=="all")return rowFor(m,+fSc);const d=stData(m,"all");return{m,fee:d.rows.reduce((a,x)=>a+x.fee,0),paid:d.rows.reduce((a,x)=>a+x.paid,0),bal:d.due}})}
 const fOk=(k,r)=>k==="all"||(k==="owe"&&r.bal>0)||(k==="none"&&r.paid<=0)||(k==="part"&&r.paid>0&&r.bal>0)||(k==="full"&&r.bal<=0)||(k==="paid"&&r.paid>0);
 const scLabel=()=>fSc==="all"?t("both_yrs"):yrLabel(fSc);
@@ -2170,7 +2174,7 @@ const waOne=m=>{const d=stData(m,fSc),sf=sFor(m);if(isHon(m))return waLink(m.pho
 function renderDues(){
  if(fSc==null)fSc=String(S.settings.year);
  const box=$("#duesList");if(!box)return;
- const ys0=allYears(),nx=Math.max(...ys0)+1,ys=[...ys0,nx];if(fSc!=="all"&&!ys.includes(+fSc))fSc=String(S.settings.year);
+ const ys=feeCollectionYears(),nx=ys[ys.length-1];if(fSc!=="all"&&!ys.includes(+fSc))fSc=String(S.settings.year);
  $("#fScope").innerHTML=[...ys.map(y=>[String(y),(y===nx?"+ ":"")+yrLabel(y)]),["all",t("both_yrs")]].map(([k,l])=>`<button type="button" data-fs="${k}" class="${fSc===k?"on":""}">${esc(l)}</button>`).join("");
  const R=scopeR(),Y=+fSc,yd=hasYrData();
  const gone=fSc!=="all"&&yd&&dM==="all"?S.members.filter(m=>m.active!==false&&inClub(m)&&xF(m)&&Array.isArray(m.yrs)&&m.yrs.includes(Y-1)&&!m.yrs.includes(Y)):[];
