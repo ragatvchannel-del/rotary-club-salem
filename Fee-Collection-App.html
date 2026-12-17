@@ -3336,15 +3336,51 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     $('#dRy').onchange = e => { UI.ry = e.target.value; render(); };
     $('#dPeriod').onchange = e => { UI.period = e.target.value; render(); };
     $('#dSumEv').onchange = e => { UI.sumEvent = e.target.value; render(); };
+    async function saveSummaryCategory(kind, field) {
+      const name = field.value.trim();
+      if (!name) {
+        field.focus();
+        toast('Enter a category name', true);
+        return '';
+      }
+      const categories = DB.masters[kind === 'inc' ? 'incomeCategory' : 'expenseCategory'];
+      const existing = categories.find(c => c.toLowerCase() === name.toLowerCase());
+      field.value = existing || name;
+      if (existing) return existing;
+      categories.push(name);
+      try {
+        await saveMastersConfig();
+      } catch (err) {
+        const index = categories.indexOf(name);
+        if (index >= 0) categories.splice(index, 1);
+        toast(err?.message || 'Category save failed', true);
+        return '';
+      }
+      field.list?.append(new Option(name, name));
+      return name;
+    }
+    for (const kind of ['inc', 'exp']) {
+      const field = $('#qs_' + kind + 'Cat');
+      if (!field) continue;
+      field.onkeydown = async e => {
+        if (e.key !== 'Enter' || e.isComposing || e.repeat) return;
+        e.preventDefault();
+        if (!await saveSummaryCategory(kind, field)) return;
+        toast('Category selected');
+        if (document.activeElement === field) $('#qs_' + kind + 'Detail').focus();
+      };
+    }
     const quickSaveSummary = async (kind) => {
       const isInc = kind === 'inc';
       const catEl = $(isInc ? '#qs_incCat' : '#qs_expCat');
       const detEl = $(isInc ? '#qs_incDetail' : '#qs_expDetail');
       const amtEl = $(isInc ? '#qs_incAmt' : '#qs_expAmt');
-      const cat = catEl ? catEl.value : (isInc ? 'Other Income' : 'Other Expenses');
+      if (!catEl) return;
       const detail = detEl ? detEl.value.trim() : '';
       const amt = num(amtEl ? amtEl.value : '');
       if (!(amt > 0)) { amtEl && amtEl.focus(); return toast(`Enter ${isInc ? 'income' : 'expense'} amount`, true); }
+      const cat = await saveSummaryCategory(kind, catEl);
+      if (!cat) return;
       const B = window.__RCSH_BRIDGE;
       const evId = UI.sumEvent === 'all' ? '' : UI.sumEvent;
       const club = B.getClubFilter() === 'aura' ? 'aura' : 'main';
@@ -3452,7 +3488,10 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     const interactive = !!entryCfg;
     const entryHtml = interactive ? `<div class="sum-entry">
       <div class="sum-entry-r1">
-        <select id="${entryCfg.catId}">${opts(entryCfg.cats || [], '')}</select>
+        <div style="min-width:0">
+          <input id="${entryCfg.catId}" list="${entryCfg.catId}List" placeholder="${cls === 'inc' ? 'Income Category' : 'Expenses Category'}" aria-label="${esc(colName)}" autocomplete="off" title="Type a category and press Enter to save">
+          <datalist id="${entryCfg.catId}List">${opts(entryCfg.cats || [], '')}</datalist>
+        </div>
         <input id="${entryCfg.detailId}" placeholder="${esc(entryCfg.detailPh || 'Detail')}">
       </div>
       <div class="sum-entry-r2">
