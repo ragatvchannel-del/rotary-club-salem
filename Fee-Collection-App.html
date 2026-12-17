@@ -5447,6 +5447,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
   /* ---------------- Reports & Analytics ---------------- */
   const REPORTS = [
     { value: 'summary', label: 'Event Financial Summary (Sponsor · Expense · Balance)' },
+    { value: 'totalProject', label: 'Total Project / Event Summary' },
     { value: 'events', label: 'Event Income vs Expense Summary (all events)' },
     { value: 'sponsors', label: 'Sponsor List with Amount' },
     { value: 'incomecat', label: 'Income Category-wise Report' },
@@ -5465,6 +5466,33 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     ${foot ? `<tfoot><tr>${foot.map(c => `<td class="${typeof c === 'number' ? 'num' : ''}">${typeof c === 'number' ? inr(c) : c}</td>`).join('')}</tr></tfoot>` : ''}</table>`;
   }
 
+  function totalProjectSummary(event, receipts, vouchers) {
+    const section = (title, table) => '<h4>' + esc(title) + '</h4>' + table;
+    const income = sum(receipts, rTotal), expenses = sum(vouchers, 'amount');
+    let html = '<section><h3>' + esc(event.code) + ' ? ' + esc(event.name) + '</h3>';
+    for (const [title, fields] of paperSections) {
+      const details = fields.filter(([key]) => !['eventShows','committeeList'].includes(key)).map(([key,label]) => {
+        const value = key === 'date' ? fmtDate(event.date) : ['budget','target'].includes(key) ? rs(event[key]) : event[key];
+        return [esc(label), esc(value || '?').replace(/\r?\n/g,'<br>')];
+      });
+      if (title === 'Basic details') details.push(['Project ID',esc(event.code)],['Beneficiary category',esc(event.beneficiaryCategory || '?')],['Show on member statement',event.visible ? 'Yes' : 'No']);
+      html += section(title, details.length ? plainTable(['Field','Details'],details) : '');
+      if (title === 'Event shows') html += plainTable(['Show','Admission','Available'], (event.eventShows || []).map(s => [esc(s.name),esc(s.admission),s.available ? 'Yes' : 'No']));
+      if (title === 'Committee') {
+        html += plainTable(['Member','Member ID','Role','Club','Mobile'],(event.committeeList || []).map(m => [m.name,m.memberId,m.role,m.club,m.mobile].map(esc)));
+        if (event.team?.length) html += plainTable(['Team'],event.team.map(id => [esc(memById(id)?.name || id)]));
+      }
+      if (title === 'Attachments' && event.attachments?.length) html += plainTable(['File','Type'],event.attachments.map(a => [esc(a.name),esc(a.type)]));
+    }
+    const plan = ['income','expense'].flatMap(kind => (event.plan?.[kind] || []).map(p => [kind === 'income' ? 'Expected income' : 'Planned expense',esc(p.cat),num(p.amt)]));
+    if (plan.length) html += section('Financial plan',plainTable(['Type','Category','Amount (?)'],plan));
+    html += section('Receipts and sponsorships',plainTable(['Receipt','Date','Received from','Category','Details','Payment mode','Amount (?)'],
+      receipts.map(r => [esc(r.no),fmtDate(r.date),esc(r.name),esc(r.category),esc(r.towards),esc(r.paymentMode),rTotal(r)]),['','','','','','Total income',income]));
+    html += section('Expenses',plainTable(['Voucher','Date','Paid to','Category','Details','Payment mode','Amount (?)'],
+      vouchers.map(v => [esc(v.no),fmtDate(v.date),esc(v.vendor),esc(v.category),esc(v.particulars),esc(v.paymentMode),num(v.amount)]),['','','','','','Total expenses',expenses]));
+    return html + plainTable(['Financial summary','Amount (?)'],[['Income',income],['Expenses',expenses],['Net balance',income-expenses]]) + '</section>';
+  }
+
   function buildReport() {
     const f = UI.rep;
     const evOk = x => f.ev === 'all' || (f.ev === '_none' ? !x.eventId : x.eventId === f.ev);
@@ -5477,7 +5505,11 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     const label = (REPORTS.find(r => r.value === f.type) || REPORTS[0]).label;
     let html = '';
 
-    if (f.type === 'summary') {
+    if (f.type === 'totalProject') {
+      const events = f.ev === 'all' ? DB.events : ev ? [ev] : [];
+      html = events.map(event => totalProjectSummary(event, recs.filter(r => r.eventId === event.id), vchs.filter(v => v.eventId === event.id))).join('')
+        || '<p class="empty">Select an event or project to view its complete summary.</p>';
+    } else if (f.type === 'summary') {
       const sp = recs.filter(r => r.type === 'Sponsor Receipt').sort((a, b) => rTotal(b) - rTotal(a));
       const other = groupSum(recs.filter(r => r.type !== 'Sponsor Receipt'), r => r.category, rTotal);
       const ex = groupSum(vchs, v => v.category, v => num(v.amount));
