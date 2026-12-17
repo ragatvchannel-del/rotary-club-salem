@@ -80,6 +80,15 @@ h2{font-size:18px;margin:22px 0 8px}
 .rcv{margin-top:24px}.rcv img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 6px 24px rgba(10,25,60,.18)}
 @media(max-width:480px){.qr{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
 </style>
+ <div id="epLaunch" hidden>
+  <div class="ep-lrow">
+   <div>
+    <div class="ep-ltitle">◎ Happy 360 · <span data-t="ep_title">Event &amp; Project Portal</span></div>
+    <div class="ep-lmeta" id="epMeta"></div>
+   </div>
+   <button type="button" id="openEpBtn" data-t="ep_open">🎉 Open Event &amp; Project →</button>
+  </div>
+ </div>
  <div id="out" hidden></div>
 <style>
 #acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-22px 0 34px}#acts[hidden]{display:none}
@@ -92,13 +101,13 @@ h2{font-size:18px;margin:22px 0 8px}
 body.ep-open .wrap{max-width:1180px}
 body.ep-open header{padding:16px 0 22px}
 body.ep-open #f,body.ep-open #out,body.ep-open #acts,body.ep-open #pj,body.ep-open #epLaunch{display:none!important}
-#epLaunch{background:linear-gradient(135deg,#fffdf4 0%,#f0f6ff 100%);border:2px solid var(--gold);border-radius:16px;padding:16px 18px;margin:-18px 0 28px;box-shadow:0 6px 20px rgba(23,69,143,.1)}
+#epLaunch{background:linear-gradient(135deg,#fffdf4 0%,#eef5ff 100%);border:2px solid var(--gold);border-radius:16px;padding:14px 18px;margin:16px 0 4px;box-shadow:0 6px 20px rgba(23,69,143,.12)}
 #epLaunch[hidden]{display:none}
 .ep-lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.ep-ltitle{font-size:18px;font-weight:800;color:var(--blue)}
-.ep-lmeta{font-size:13px;color:var(--mute);margin-top:3px}
+.ep-ltitle{font-size:17.5px;font-weight:800;color:var(--blue)}
+.ep-lmeta{font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.45}
 .ep-pill{display:inline-flex;align-items:center;gap:6px;background:#e2f6e9;color:#146c3b;border:1px solid #a7dfbd;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800}
-#openEpBtn{min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--gold);color:#13203a;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(247,168,27,.3)}
+#openEpBtn{min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--gold);color:#13203a;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(247,168,27,.3);white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #openEpBtn:hover{filter:brightness(.97)}
 #ep{margin:20px 0 42px}
 #ep[hidden]{display:none}
@@ -142,7 +151,23 @@ body.ep-open #f,body.ep-open #out,body.ep-open #acts,body.ep-open #pj,body.ep-op
 .ep-att-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
 .ep-att-card{border:1px solid var(--line);border-radius:9px;padding:6px;text-align:center;background:var(--card)}
 .ep-att-card img{width:100%;height:96px;object-fit:cover;border-radius:6px}
-@media(max-width:780px){.ep-kpis{grid-template-columns:1fr 1fr}.ep-g2{grid-template-columns:1fr}}
+@media(max-width:960px){.ep-kpis{grid-template-columns:1fr 1fr}.ep-g2{grid-template-columns:1fr}.ep-top{padding:12px}}
+@media(max-width:600px){
+ #epLaunch{padding:13px 14px}
+ .ep-lrow{flex-direction:column;align-items:stretch}
+ #openEpBtn{width:100%;justify-content:center}
+ .ep-top{flex-direction:column;align-items:stretch}
+ .ep-top>div{width:100%}
+ .ep-tabs{display:grid;grid-template-columns:1fr;gap:6px}
+ .ep-tab{width:100%;text-align:center}
+ .ep-kpis{grid-template-columns:1fr 1fr;gap:8px}
+ .ep-kpi{padding:10px}
+ .ep-kpi b{font-size:17px}
+ .ep-mbg{padding:6px}
+ .ep-mdl{max-height:96vh;border-radius:12px}
+ .ep-mbd{padding:12px}
+ .ep-comm-grid{grid-template-columns:1fr}
+}
 body.in #out,body.in #pj{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #wm{position:fixed;inset:0;pointer-events:none;z-index:5;display:none;opacity:.13}
 body.in #wm{display:block}
@@ -159,15 +184,6 @@ body.hide #lock{display:flex}
 #pj .it span{font-size:13px;color:var(--mute)}
 </style>
  <div id="wm"></div><div id="lock" data-t="lock">Tap here to view again</div>
- <div id="epLaunch" hidden>
-  <div class="ep-lrow">
-   <div>
-    <div class="ep-ltitle">◎ Happy 360 · <span data-t="ep_title">Event &amp; Project Portal</span></div>
-    <div class="ep-lmeta" id="epMeta"></div>
-   </div>
-   <button type="button" id="openEpBtn" data-t="ep_open">🎉 Open Event &amp; Project →</button>
-  </div>
- </div>
  <section id="ep" hidden></section>
  <div id="epModal"></div>
  <section id="pj" hidden><h2 data-t="pjh">Club projects</h2><p class="note" style="margin:0" data-t="pjs">What each project cost – tap a project to see the details.</p><div id="pjl"></div></section>
@@ -265,12 +281,12 @@ function show(m){
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(off+k*cell,off+r*cell,cell,cell)}
 }
 $("#f").addEventListener("submit",async e=>{
- e.preventDefault();const id=nid($("#mid").value),ph=nph($("#mob").value);$("#msg").textContent="";$("#out").hidden=true;$("#acts").hidden=true;cur=null;
+ e.preventDefault();const id=nid($("#mid").value),ph=nph($("#mob").value);$("#msg").textContent="";$("#out").hidden=true;$("#acts").hidden=true;if($("#epLaunch"))$("#epLaunch").hidden=true;cur=null;
  const b=$(".go");b.disabled=true;b.textContent=t("wait");
  let m=null,ne=false;try{if(id&&ph.length===10)m=await find(id,ph)}catch(err){ne=true}
  b.disabled=false;b.textContent=t("view");
  if(!m){creds={id:"",ph:""};$("#msg").textContent=ne?t("neterr"):t("nf");return}
- creds={id,ph};cur=m;ysel=(m.rows||[]).length>1?"all":String(((m.rows||[])[0]||{}).y||"all");show(m);$("#out").scrollIntoView({behavior:"smooth",block:"start"});
+ creds={id,ph};cur=m;ysel=(m.rows||[]).length>1?"all":String(((m.rows||[])[0]||{}).y||"all");show(m);(isEpActive(m)?$("#epLaunch"):$("#out")).scrollIntoView({behavior:"smooth",block:"start"});
 });
 function wm(m){const d=new Date(),tx=(m.name||"")+" · "+(m.no||"")+" · "+String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
  const sv=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170"><text x="10" y="100" transform="rotate(-24 150 85)" font-family="sans-serif" font-size="16" font-weight="700" fill="#17458f">${esc(tx)}</text></svg>`;

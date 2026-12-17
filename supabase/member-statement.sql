@@ -5,7 +5,8 @@
 --   2. Members NEVER see club-wide Subscription payments, subscription counts, or other members' fees.
 --   3. Event & Project Portal data and saves are accessible ONLY while Admin's tick box is ON and before Valid Until Date/Time expires.
 
-create or replace function public.member_portal_window()
+drop function if exists public.member_portal_window();
+create or replace function public.member_portal_window(p_member_id text default null, p_member_no text default null)
 returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare
@@ -14,6 +15,9 @@ declare
   en boolean := false;
   until_txt text;
   until_ts timestamptz := null;
+  mp_scope text := 'all';
+  norm_no text := lower(regexp_replace(coalesce(p_member_no, ''), '\s', '', 'g'));
+  mem_ok boolean := true;
   active boolean := false;
 begin
   select d.data into h360_data from app_docs d where d.col = 'config' and d.id = 'h360' limit 1;
@@ -29,10 +33,24 @@ begin
       until_ts := null;
     end;
   end if;
-  active := en and (until_ts is null or now() <= until_ts);
+  mp_scope := case when coalesce(mp->>'scope', 'all') = 'selected' then 'selected' else 'all' end;
+  if mp_scope = 'selected' then
+    mem_ok := (
+      p_member_id is not null and exists (
+        select 1 from jsonb_array_elements_text(coalesce(mp->'allowedMemberIds', '[]'::jsonb)) x where x = p_member_id
+      )
+    ) or (
+      norm_no <> '' and exists (
+        select 1 from jsonb_array_elements_text(coalesce(mp->'allowedMemberNos', '[]'::jsonb)) y where lower(regexp_replace(y, '\s', '', 'g')) = norm_no
+      )
+    );
+  end if;
+  active := en and mem_ok and (until_ts is null or now() <= until_ts);
   return jsonb_build_object(
     'enabled', en,
-    'days', coalesce((mp->>'days')::int, 7),
+    'scope', mp_scope,
+    'permitted', mem_ok,
+    'days', coalesce((mp->>'days')::int, 1),
     'untilDate', coalesce(mp->>'untilDate', ''),
     'untilTime', coalesce(mp->>'untilTime', '23:59'),
     'untilIso', coalesce(mp->>'untilIso', ''),
@@ -68,7 +86,7 @@ begin
     return null;
   end if;
 
-  win := public.member_portal_window();
+  win := public.member_portal_window(m.id, coalesce(m.data->>'no', ''));
   mp_active := coalesce((win->>'active')::boolean, false);
   h360_data := coalesce(win->'h360', '{}'::jsonb);
 
@@ -217,7 +235,7 @@ begin
     raise exception 'Member not verified';
   end if;
 
-  win := public.member_portal_window();
+  win := public.member_portal_window(m.id, coalesce(m.data->>'no', ''));
   if not coalesce((win->>'active')::boolean, false) then
     raise exception 'Member Event & Project access is currently closed or expired';
   end if;
@@ -256,7 +274,7 @@ begin
   end if;
 end $$;
 
-revoke all on function public.member_portal_window() from public;
+revoke all on function public.member_portal_window(text, text) from public;
 revoke all on function public.member_statement(text, text) from public;
 revoke all on function public.member_portal_save(text, text, text, text, text, jsonb) from public;
 

@@ -837,6 +837,23 @@ body.lay-modern{padding-bottom:20px!important}
   #h360-root .mp-status.exp{background:#fff1d6;color:#9a5200;border:1px solid #f0cb82}
   #h360-root .mp-status.off{background:#f1f4f9;color:#55627a;border:1px solid #d5deec}
   #h360-root .mp-subnote{font-size:12px;color:#55627a;margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  #h360-root .mp-aud-btn{display:inline-flex;align-items:center;gap:6px;background:#eef4ff;border:1.5px solid #9cb9ec;color:var(--navy);border-radius:9px;padding:6px 11px;font-size:12.5px;font-weight:800;cursor:pointer}
+  #h360-root .mp-aud-btn:hover{background:#dfebff;border-color:var(--navy)}
+  #h360-root .mp-aud-btn.sel{background:#fff7df;border-color:#d4af37;color:#6e4700}
+  #h360-root .mp-who{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}
+  #h360-root .mp-mtag{background:#eef4ff;border:1px solid #c6d8f7;color:var(--navy);border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700}
+  #h360-overlays .mp-mem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;max-height:52vh;overflow:auto;padding:4px 2px;margin-top:8px}
+  #h360-overlays .mp-mem-item{display:flex;align-items:center;gap:9px;border:1px solid #d5e0f2;border-radius:10px;padding:8px 10px;background:#fff;cursor:pointer;margin:0}
+  #h360-overlays .mp-mem-item:hover{background:#f5f9ff;border-color:var(--blue)}
+  #h360-overlays .mp-mem-item input{width:17px;height:17px;flex:none;accent-color:var(--navy);margin:0}
+  @media (max-width:760px){
+    #h360-root .mp-bar{padding:11px 12px}
+    #h360-root .mp-row{flex-direction:column;align-items:stretch;gap:8px}
+    #h360-root .mp-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+    #h360-root .mp-quick{grid-column:1 / -1}
+    #h360-root .mp-aud-btn,#h360-root #mp_save{grid-column:1 / -1;justify-content:center;width:100%}
+    #h360-root .mp-f{justify-content:space-between;width:100%}
+  }
   @media (max-width:1380px){
     #h360-root .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
     #h360-root .dash-lower{grid-template-columns:1fr}
@@ -3584,13 +3601,17 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     const box = document.getElementById('mpAccessCard');
     if (!box) return;
     const saved = DB.settings.memberPortal || {};
-    const defDays = Math.max(1, num(saved.days) || 7);
+    const defDays = Math.max(1, num(saved.days) || 1);
+    const activeMems = [...(DB.members || [])].filter(m => m.active !== false).sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
     const state = {
       enabled: !!saved.enabled,
       days: defDays,
       untilDate: saved.untilDate || addDaysYMD(todayISO(), defDays),
-      untilTime: saved.untilTime || '23:59'
+      untilTime: saved.untilTime || '23:59',
+      scope: saved.scope === 'selected' ? 'selected' : 'all',
+      allowedMemberIds: Array.isArray(saved.allowedMemberIds) ? [...saved.allowedMemberIds] : []
     };
+    const normNo = v => String(v || '').trim().toLowerCase().replace(/\s+/g, '');
     const calcStatus = (en, dtStr, tmStr) => {
       const iso = buildUntilIso(dtStr, tmStr);
       const ms = iso ? Date.parse(iso) - Date.now() : -1;
@@ -3599,54 +3620,126 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       const hrs = Math.floor(ms / 3600000);
       const dLeft = Math.floor(hrs / 24), hLeft = hrs % 24;
       const rem = dLeft > 0 ? `${dLeft}d ${hLeft}h left` : `${Math.max(1, hLeft)}h left`;
-      return { cls: 'on', text: `🟢 LIVE in Members Dashboard · Till ${fmtDate(dtStr)} ${tmStr || '23:59'} (${rem})` };
+      return { cls: 'on', text: `🟢 LIVE in My Subscription · Till ${fmtDate(dtStr)} ${tmStr || '23:59'} (${rem})` };
+    };
+    const quickDays = [[1, '1d'], [3, '3d'], [7, '7d'], [30, '30d'], [365, '1y']];
+    const openMemberPicker = () => {
+      let pickScope = state.scope;
+      const picked = new Set(state.allowedMemberIds);
+      const m = modal('👥 Member Access – All Members or Specific Member IDs', `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+          <button type="button" class="btn sm ${pickScope === 'all' ? 'primary' : ''}" id="mp_allBtn">👥 Select All Members (${activeMems.length})</button>
+          <button type="button" class="btn sm ${pickScope === 'selected' ? 'primary' : ''}" id="mp_selBtn">🎯 Select Specific Members (<span id="mp_cnt">${picked.size}</span>)</button>
+          <button type="button" class="btn sm" id="mp_clrBtn" style="margin-left:auto">Clear Selection</button>
+        </div>
+        <input id="mp_msearch" placeholder="Search member by Name or Member ID..." style="width:100%">
+        <div class="mp-mem-grid" id="mp_mgrid"></div>
+      `, `
+        <button type="button" class="btn" id="mp_mcancel">Cancel</button>
+        <button type="button" class="btn primary" id="mp_msave">✔ Apply &amp; Save</button>
+      `, true);
+      const drawGrid = () => {
+        const q = (m.querySelector('#mp_msearch').value || '').trim().toLowerCase();
+        const cntEl = m.querySelector('#mp_cnt');
+        if (cntEl) cntEl.textContent = picked.size;
+        m.querySelector('#mp_allBtn').className = `btn sm ${pickScope === 'all' ? 'primary' : ''}`;
+        m.querySelector('#mp_selBtn').className = `btn sm ${pickScope === 'selected' ? 'primary' : ''}`;
+        const hits = activeMems.filter(mb => !q || (mb.name + ' ' + (mb.memberId || '') + ' ' + (mb.club || '')).toLowerCase().includes(q));
+        m.querySelector('#mp_mgrid').innerHTML = hits.map(mb => {
+          const chk = pickScope === 'all' || picked.has(mb.id);
+          return `<label class="mp-mem-item"><input type="checkbox" data-mpid="${esc(mb.id)}" ${chk ? 'checked' : ''} ${pickScope === 'all' ? 'disabled' : ''}><span><b>${esc(mb.name)}</b><br><small style="color:#55627a">${mb.memberId ? 'ID: ' + esc(mb.memberId) : 'No ID'}${mb.club ? ' · ' + esc(mb.club) : ''}</small></span></label>`;
+        }).join('') || '<p style="color:#64748b;padding:8px">No matching active members.</p>';
+        m.querySelectorAll('[data-mpid]').forEach(cb => cb.onchange = () => {
+          pickScope = 'selected';
+          if (cb.checked) picked.add(cb.dataset.mpid);
+          else picked.delete(cb.dataset.mpid);
+          const cnt = m.querySelector('#mp_cnt');
+          if (cnt) cnt.textContent = picked.size;
+        });
+      };
+      m.querySelector('#mp_msearch').oninput = drawGrid;
+      m.querySelector('#mp_allBtn').onclick = () => { pickScope = 'all'; drawGrid(); };
+      m.querySelector('#mp_selBtn').onclick = () => { pickScope = 'selected'; drawGrid(); };
+      m.querySelector('#mp_clrBtn').onclick = () => { pickScope = 'selected'; picked.clear(); drawGrid(); };
+      m.querySelector('#mp_mcancel').onclick = () => m.close();
+      m.querySelector('#mp_msave').onclick = async () => {
+        if (pickScope === 'selected' && picked.size === 0) {
+          toast('Select at least 1 member or choose All Members', true);
+          return;
+        }
+        state.scope = pickScope;
+        state.allowedMemberIds = pickScope === 'selected' ? [...picked] : [];
+        m.close();
+        await box._persist(true);
+      };
+      drawGrid();
     };
     const draw = () => {
       const st = calcStatus(state.enabled, state.untilDate, state.untilTime);
+      const selMems = activeMems.filter(m => state.allowedMemberIds.includes(m.id));
+      const whoTags = state.scope === 'selected'
+        ? (selMems.length
+            ? `<div class="mp-who"><small style="font-weight:700;color:#6e4700">Visible only to:</small>${selMems.slice(0, 6).map(m => `<span class="mp-mtag">${esc(m.name)}${m.memberId ? ' (' + esc(m.memberId) + ')' : ''}</span>`).join('')}${selMems.length > 6 ? `<span class="mp-mtag">+${selMems.length - 6} more</span>` : ''}</div>`
+            : '<div class="mp-who"><small style="color:#b42318;font-weight:700">No specific member selected — click Select Members.</small></div>')
+        : '';
       box.innerHTML = `
         <div class="mp-row">
           <label class="mp-toggle">
             <input type="checkbox" id="mp_enabled" ${state.enabled ? 'checked' : ''}>
-            <span>Show Event &amp; Project in Members Dashboard</span>
+            <span>Show Event &amp; Project in My Subscription Statement</span>
           </label>
           <span class="mp-status ${st.cls}" id="mp_badge">${esc(st.text)}</span>
         </div>
         <div class="mp-row" style="margin-top:8px">
           <div class="mp-fields">
-            <div class="mp-f"><span>Days</span><input type="number" id="mp_days" min="1" max="365" value="${esc(state.days)}"></div>
-            <div class="mp-quick">${[1, 3, 7, 15, 30].map(n => `<button type="button" class="mp-qbtn ${+state.days === n ? 'on' : ''}" data-mpq="${n}">${n}d</button>`).join('')}</div>
+            <div class="mp-f"><span>Days</span><input type="number" id="mp_days" min="1" max="3650" value="${esc(state.days)}"></div>
+            <div class="mp-quick">${quickDays.map(([n, lbl]) => `<button type="button" class="mp-qbtn ${+state.days === n ? 'on' : ''}" data-mpq="${n}">${lbl}</button>`).join('')}</div>
             <div class="mp-f"><span>Until Date</span><input type="date" id="mp_date" value="${esc(state.untilDate)}"></div>
             <div class="mp-f"><span>Until Time</span><input type="time" id="mp_time" value="${esc(state.untilTime)}"></div>
+            <button type="button" class="mp-aud-btn ${state.scope === 'selected' ? 'sel' : ''}" id="mp_membersBtn">
+              ${state.scope === 'selected' ? `🎯 Specific Members (${selMems.length})` : `👥 All Members (${activeMems.length})`} ▾
+            </button>
             <button type="button" class="btn primary sm" id="mp_save">✔ Save Access</button>
           </div>
         </div>
+        ${whoTags}
         <div class="mp-subnote">
-          <span>🔒 When enabled, logged-in members can access Events/Projects, Reports &amp; PDF downloads until the selected date &amp; time. Club-wide Subscriptions &amp; member counts remain strictly hidden.</span>
+          <span>🔒 When enabled, permitted members see Events/Projects inside <b>My Subscription Statement</b> until the chosen date &amp; time. Club Subscriptions remain hidden.</span>
         </div>`;
       const persist = async (showMsg) => {
         const untilIso = buildUntilIso(state.untilDate, state.untilTime);
+        const allowedNos = state.scope === 'selected'
+          ? activeMems.filter(m => state.allowedMemberIds.includes(m.id)).map(m => normNo(m.memberId)).filter(Boolean)
+          : [];
         DB.settings.memberPortal = {
           enabled: !!state.enabled,
           days: Math.max(1, Math.round(num(state.days) || 1)),
           untilDate: state.untilDate,
           untilTime: state.untilTime || '23:59',
           untilIso,
+          scope: state.scope === 'selected' ? 'selected' : 'all',
+          allowedMemberIds: state.scope === 'selected' ? [...state.allowedMemberIds] : [],
+          allowedMemberNos: allowedNos,
           updatedAt: new Date().toISOString()
         };
         try {
           await saveMastersConfig();
           draw();
-          if (showMsg) toast(state.enabled ? `Members Portal Event access active till ${fmtDate(state.untilDate)} ${state.untilTime}` : 'Members Portal Event access hidden');
+          if (showMsg) {
+            const audTxt = state.scope === 'selected' ? `${allowedNos.length} selected member(s)` : 'all members';
+            toast(state.enabled ? `Event & Project live for ${audTxt} till ${fmtDate(state.untilDate)} ${state.untilTime}` : 'Members Portal Event access hidden');
+          }
         } catch (err) {
           toast(err?.message || 'Access save failed', true);
         }
       };
+      box._persist = persist;
       box.querySelector('#mp_enabled').onchange = e => {
         state.enabled = e.target.checked;
         if (state.enabled) {
           const curIso = buildUntilIso(state.untilDate, state.untilTime);
           if (!curIso || Date.parse(curIso) <= Date.now()) {
-            state.days = Math.max(1, num(state.days) || 7);
+            state.days = Math.max(1, num(state.days) || 1);
             state.untilDate = addDaysYMD(todayISO(), state.days);
             if (!state.untilTime) state.untilTime = '23:59';
           }
@@ -3654,7 +3747,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         persist(true);
       };
       box.querySelector('#mp_days').oninput = e => {
-        const v = Math.max(1, Math.min(365, Math.round(num(e.target.value) || 1)));
+        const v = Math.max(1, Math.min(3650, Math.round(num(e.target.value) || 1)));
         state.days = v;
         state.untilDate = addDaysYMD(todayISO(), v);
         box.querySelector('#mp_date').value = state.untilDate;
@@ -3680,6 +3773,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         state.untilTime = e.target.value || '23:59';
         draw();
       };
+      box.querySelector('#mp_membersBtn').onclick = openMemberPicker;
       box.querySelector('#mp_save').onclick = () => persist(true);
     };
     draw();
