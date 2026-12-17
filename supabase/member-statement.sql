@@ -17,6 +17,8 @@ declare
   until_ts timestamptz := null;
   mp_scope text := 'all';
   norm_no text := lower(regexp_replace(coalesce(p_member_no, ''), '\s', '', 'g'));
+  mp_ev_id text := '';
+  mp_ev_code text := '';
   mem_ok boolean := true;
   active boolean := false;
 begin
@@ -45,11 +47,15 @@ begin
       )
     );
   end if;
+  mp_ev_id := trim(coalesce(mp->>'allowedEventId', ''));
+  mp_ev_code := trim(coalesce(mp->>'allowedEventCode', ''));
   active := en and mem_ok and (until_ts is null or now() <= until_ts);
   return jsonb_build_object(
     'enabled', en,
     'scope', mp_scope,
     'permitted', mem_ok,
+    'allowedEventId', mp_ev_id,
+    'allowedEventCode', mp_ev_code,
     'days', coalesce((mp->>'days')::int, 1),
     'untilDate', coalesce(mp->>'untilDate', ''),
     'untilTime', coalesce(mp->>'untilTime', '23:59'),
@@ -68,6 +74,7 @@ declare
   m   record;
   win jsonb;
   mp_active boolean := false;
+  mp_ev_id text := '';
   h360_data jsonb;
   ep jsonb := null;
 begin
@@ -88,6 +95,7 @@ begin
 
   win := public.member_portal_window(m.id, coalesce(m.data->>'no', ''));
   mp_active := coalesce((win->>'active')::boolean, false);
+  mp_ev_id := trim(coalesce(win->>'allowedEventId', ''));
   h360_data := coalesce(win->'h360', '{}'::jsonb);
 
   if mp_active then
@@ -95,6 +103,7 @@ begin
       'events', coalesce((
         select jsonb_agg((pj.data || jsonb_build_object('id', pj.id)) order by pj.data->>'date' desc, pj.id desc)
         from app_docs pj where pj.col = 'projects'
+          and (mp_ev_id = '' or pj.id = mp_ev_id)
       ), '[]'::jsonb),
       'receipts', coalesce((
         select jsonb_agg(r_obj order by (r_obj->>'date') desc)
@@ -104,6 +113,7 @@ begin
           where r.col = 'h360_receipts'
             and coalesce(r.data->>'type', '') <> 'Subscription Receipt'
             and lower(coalesce(r.data->>'category', '')) <> 'subscription'
+            and (mp_ev_id = '' or coalesce(r.data->>'eventId', '') = mp_ev_id)
           union all
           select jsonb_build_object(
             'id', 'vinc:' || v.id,
@@ -134,6 +144,7 @@ begin
             and v.data->>'kind' = 'inc'
             and lower(coalesce(v.data->>'cat', '')) <> 'subscription'
             and lower(coalesce(v.data->>'category', '')) <> 'subscription'
+            and (mp_ev_id = '' or coalesce(v.data->>'proj', '') = mp_ev_id)
         ) sub
       ), '[]'::jsonb),
       'vouchers', coalesce((
@@ -141,6 +152,7 @@ begin
         from app_docs v
         where v.col = 'vouchers'
           and coalesce(v.data->>'kind', 'exp') <> 'inc'
+          and (mp_ev_id = '' or coalesce(v.data->>'proj', '') = mp_ev_id)
       ), '[]'::jsonb),
       'sponsors', coalesce((
         select jsonb_agg((sp.data || jsonb_build_object('id', sp.id)) order by sp.data->>'name')
@@ -214,6 +226,7 @@ declare
   ph  text := right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 10);
   m   record;
   win jsonb;
+  mp_ev_id text := '';
   op  text := lower(coalesce(p_op, ''));
   col_name text := coalesce(p_col, '');
   doc_id text := trim(coalesce(p_doc_id, ''));
@@ -238,6 +251,16 @@ begin
   win := public.member_portal_window(m.id, coalesce(m.data->>'no', ''));
   if not coalesce((win->>'active')::boolean, false) then
     raise exception 'Member Event & Project access is currently closed or expired';
+  end if;
+  mp_ev_id := trim(coalesce(win->>'allowedEventId', ''));
+  if mp_ev_id <> '' then
+    if col_name = 'projects' and doc_id <> mp_ev_id then
+      raise exception 'Access is restricted to the permitted Event only';
+    elsif op = 'put' and col_name = 'h360_receipts' and coalesce(p_data->>'eventId', '') <> mp_ev_id then
+      raise exception 'Receipts can only be added for the permitted Event';
+    elsif op = 'put' and col_name = 'vouchers' and coalesce(p_data->>'proj', '') <> mp_ev_id then
+      raise exception 'Vouchers can only be added for the permitted Event';
+    end if;
   end if;
 
   if col_name not in ('projects', 'h360_receipts', 'vouchers', 'h360_sponsors') then

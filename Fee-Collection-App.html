@@ -846,7 +846,12 @@ body.lay-modern{padding-bottom:20px!important}
   #h360-overlays .mp-mem-item{display:flex;align-items:center;gap:9px;border:1px solid #d5e0f2;border-radius:10px;padding:8px 10px;background:#fff;cursor:pointer;margin:0}
   #h360-overlays .mp-mem-item:hover{background:#f5f9ff;border-color:var(--blue)}
   #h360-overlays .mp-mem-item input{width:17px;height:17px;flex:none;accent-color:var(--navy);margin:0}
+  #h360-root .mp-link-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed #d6e0f0}
+  #h360-root .mp-link-in{flex:1 1 240px;background:#fff;border:1px solid #c9d7ef;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600;color:var(--navy);min-height:34px}
+  #h360-root .mp-ev-pill{display:inline-flex;align-items:center;gap:6px;background:#eef5ff;color:#17458f;border:1px solid #b5cef7;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800}
   @media (max-width:760px){
+    #h360-root .mp-link-row{flex-direction:column;align-items:stretch}
+    #h360-root .mp-link-in{flex:1 1 auto;width:100%}
     #h360-root .mp-bar{padding:11px 12px}
     #h360-root .mp-row{flex-direction:column;align-items:stretch;gap:8px}
     #h360-root .mp-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
@@ -3622,7 +3627,39 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       untilDate: saved.untilDate || addDaysYMD(todayISO(), defDays),
       untilTime: saved.untilTime || '23:59',
       scope: saved.scope === 'selected' ? 'selected' : 'all',
-      allowedMemberIds: Array.isArray(saved.allowedMemberIds) ? [...saved.allowedMemberIds] : []
+      allowedMemberIds: Array.isArray(saved.allowedMemberIds) ? [...saved.allowedMemberIds] : [],
+      allowedEventId: saved.allowedEventId || '',
+      allowedEventCode: saved.allowedEventCode || '',
+      allowedEventLink: saved.allowedEventLink || ''
+    };
+    const resolveEventFromInput = (raw) => {
+      const s = String(raw || '').trim();
+      if (!s) return null;
+      let eid = '', code = '';
+      try {
+        if (/^https?:/i.test(s) || s.includes('?')) {
+          const u = new URL(s.startsWith('http') ? s : 'https://x.local/' + s.replace(/^\/+/, ''));
+          eid = u.searchParams.get('eid') || '';
+          code = u.searchParams.get('event') || '';
+        }
+      } catch (e) {}
+      const low = (code || eid || s).trim().toLowerCase();
+      return (DB.events || []).find(ev =>
+        (eid && ev.id === eid) ||
+        String(ev.id || '').toLowerCase() === low ||
+        String(ev.code || '').toLowerCase() === low ||
+        String(ev.name || '').toLowerCase() === low
+      ) || null;
+    };
+    const collectEventMemberIds = (ev) => {
+      if (!ev) return [];
+      const set = new Set((ev.committeeList || []).map(c => c.id).filter(Boolean));
+      const leadNames = [ev.convener, ev.secretary, ev.treasurer, ev.mentor].map(x => String(x || '').trim().toLowerCase()).filter(Boolean);
+      activeMems.forEach(mb => {
+        const nm = String(mb.name || '').trim().toLowerCase();
+        if (leadNames.some(ln => ln === nm || (nm && ln.includes(nm)))) set.add(mb.id);
+      });
+      return [...set].filter(id => activeMems.some(mb => mb.id === id));
     };
     const normNo = v => String(v || '').trim().toLowerCase().replace(/\s+/g, '');
     const calcStatus = (en, dtStr, tmStr) => {
@@ -3715,9 +3752,17 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
             <button type="button" class="btn primary sm" id="mp_save">✔ Save Access</button>
           </div>
         </div>
+        <div class="mp-link-row">
+          <span style="font-size:12px;font-weight:800;color:var(--navy)">🔗 Specific Event Link / ID:</span>
+          <input type="text" class="mp-link-in" id="mp_evLink" placeholder="Paste Event link or ID (leave blank to allow ALL Events)" value="${esc(state.allowedEventLink || state.allowedEventCode || '')}">
+          <button type="button" class="mp-qbtn" id="mp_evPaste">📋 Paste</button>
+          <button type="button" class="btn primary sm" id="mp_evAccept">✔ Accept Link</button>
+          ${state.allowedEventId ? `<button type="button" class="mp-qbtn" id="mp_evCommOnly" title="Restrict to this Event's committee & lead members">👥 Event Members Only</button><button type="button" class="mp-qbtn" id="mp_evClear">✕ All Events</button>` : ''}
+        </div>
+        ${state.allowedEventId ? `<div class="mp-who"><span class="mp-ev-pill">🎯 Active Event Only: ${esc((evById(state.allowedEventId)?.code || state.allowedEventCode || state.allowedEventId) + (evById(state.allowedEventId)?.name ? ' – ' + evById(state.allowedEventId).name : ''))}</span></div>` : ''}
         ${whoTags}
         <div class="mp-subnote">
-          <span>🔒 When enabled, permitted members see Events/Projects inside <b>My Subscription Statement</b> until the chosen date &amp; time. Club Subscriptions remain hidden.</span>
+          <span>🔒 Paste a copied Event link/ID above to restrict access to <b>that Event only</b> (leave blank so <b>all Events</b> &amp; selected Member IDs work). Club Subscriptions stay hidden.</span>
         </div>`;
       const persist = async (showMsg) => {
         const untilIso = buildUntilIso(state.untilDate, state.untilTime);
@@ -3733,6 +3778,9 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
           scope: state.scope === 'selected' ? 'selected' : 'all',
           allowedMemberIds: state.scope === 'selected' ? [...state.allowedMemberIds] : [],
           allowedMemberNos: allowedNos,
+          allowedEventId: state.allowedEventId || '',
+          allowedEventCode: state.allowedEventCode || '',
+          allowedEventLink: state.allowedEventLink || '',
           updatedAt: new Date().toISOString()
         };
         try {
@@ -3740,7 +3788,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
           draw();
           if (showMsg) {
             const audTxt = state.scope === 'selected' ? `${allowedNos.length} selected member(s)` : 'all members';
-            toast(state.enabled ? `Event & Project live for ${audTxt} till ${fmtDate(state.untilDate)} ${state.untilTime}` : 'Members Portal Event access hidden');
+            const evTxt = state.allowedEventId ? ` (${state.allowedEventCode || '1 Event'})` : ' (All Events)';
+            toast(state.enabled ? `Live for ${audTxt}${evTxt} till ${fmtDate(state.untilDate)} ${state.untilTime}` : 'Members Portal Event access hidden');
           }
         } catch (err) {
           toast(err?.message || 'Access save failed', true);
@@ -3787,7 +3836,64 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         draw();
       };
       box.querySelector('#mp_membersBtn').onclick = openMemberPicker;
-      box.querySelector('#mp_save').onclick = () => persist(true);
+      const applyEvLink = (autoSave) => {
+        const raw = (box.querySelector('#mp_evLink').value || '').trim();
+        if (!raw) {
+          state.allowedEventId = '';
+          state.allowedEventCode = '';
+          state.allowedEventLink = '';
+          if (autoSave) persist(true);
+          return true;
+        }
+        const ev = resolveEventFromInput(raw);
+        if (!ev) {
+          toast('Event link or ID not found – check copied link', true);
+          return false;
+        }
+        state.allowedEventId = ev.id;
+        state.allowedEventCode = ev.code || '';
+        state.allowedEventLink = raw;
+        state.enabled = true;
+        const curIso = buildUntilIso(state.untilDate, state.untilTime);
+        if (!curIso || Date.parse(curIso) <= Date.now()) {
+          state.days = Math.max(1, num(state.days) || 1);
+          state.untilDate = addDaysYMD(todayISO(), state.days);
+          if (!state.untilTime) state.untilTime = '23:59';
+        }
+        if (autoSave) persist(true);
+        return true;
+      };
+      box.querySelector('#mp_evPaste').onclick = async () => {
+        let clip = window.__H360_LAST_LINK || '';
+        try { const tClip = await navigator.clipboard.readText(); if (tClip) clip = tClip; } catch (e) {}
+        if (!clip) { toast('Copy an Event link using the 🔗 button below first', true); return; }
+        box.querySelector('#mp_evLink').value = clip.trim();
+        applyEvLink(false);
+        toast('Link pasted – click Accept Link');
+      };
+      box.querySelector('#mp_evAccept').onclick = () => applyEvLink(true);
+      if (box.querySelector('#mp_evCommOnly')) {
+        box.querySelector('#mp_evCommOnly').onclick = () => {
+          const ev = evById(state.allowedEventId);
+          const ids = collectEventMemberIds(ev);
+          if (!ids.length) { toast('No club members assigned in this Event committee yet', true); return; }
+          state.scope = 'selected';
+          state.allowedMemberIds = ids;
+          persist(true);
+        };
+      }
+      if (box.querySelector('#mp_evClear')) {
+        box.querySelector('#mp_evClear').onclick = () => {
+          state.allowedEventId = '';
+          state.allowedEventCode = '';
+          state.allowedEventLink = '';
+          persist(true);
+        };
+      }
+      box.querySelector('#mp_save').onclick = () => {
+        if (!applyEvLink(false)) return;
+        persist(true);
+      };
     };
     draw();
   }
@@ -3840,10 +3946,25 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         return `<tr><td>${i + 1}</td><td>${esc(e.code)}</td><td><a href="javascript:void(0)" onclick="viewEvent('${e.id}')" style="font-weight:700;text-decoration:none;color:var(--navy)">${esc(e.name)}</a><div class="show-list">${availableShows(e.eventShows)}</div></td><td>${catBadge(e.category)}${e.subCategory ? `<br><small style="color:var(--muted)">${esc(e.subCategory)}</small>` : ''}</td><td>${fmtDate(e.date) || '–'}</td>
         ${opts2.target ? `<td class="num">${inr(e.target)}</td>` : ''}
         <td class="num">${inr(inc)}</td><td class="num">${inr(ex)}</td><td class="num ${bal >= 0 ? 'pos' : 'neg'}">${inr(bal)}</td><td>${statusBadge(e.status)}</td>
-        <td class="actions"><button type="button" class="icon-btn" title="View" onclick="viewEvent('${e.id}')">👁</button><button type="button" class="icon-btn" title="Edit" onclick="editEvent('${e.id}')">✏️</button><button type="button" class="icon-btn" title="Report" onclick="eventReport('${e.id}')">📊</button><button type="button" class="icon-btn" title="More" onclick="eventMenu(event,'${e.id}')">⋯</button></td></tr>`; }).join('')}
+        <td class="actions"><button type="button" class="icon-btn" title="View" onclick="viewEvent('${e.id}')">👁</button><button type="button" class="icon-btn" title="Edit" onclick="editEvent('${e.id}')">✏️</button><button type="button" class="icon-btn" title="Report" onclick="eventReport('${e.id}')">📊</button><button type="button" class="icon-btn" title="Copy Event ID Link for Member Portal" onclick="copyEventPortalLink('${e.id}')">🔗</button><button type="button" class="icon-btn" title="More" onclick="eventMenu(event,'${e.id}')">⋯</button></td></tr>`; }).join('')}
     </tbody></table>`;
   }
 
+  window.copyEventPortalLink = async function (id) {
+    const e = evById(id);
+    if (!e) return;
+    const base = (/vercel\.app$/.test(location.hostname) ? location.origin : 'https://rotary-happy-fees.vercel.app') + '/mysubscription';
+    const link = `${base}?event=${encodeURIComponent(e.code || e.name || e.id)}&eid=${encodeURIComponent(e.id)}`;
+    window.__H360_LAST_LINK = link;
+    try {
+      await navigator.clipboard.writeText(link);
+      toast(`🔗 Copied ${e.code || e.name} link – Paste in top Access box`);
+    } catch (err) {
+      const inp = document.getElementById('mp_evLink');
+      if (inp) { inp.value = link; inp.select(); }
+      toast(`Link ready in top box: ${e.code || e.name}`);
+    }
+  };
   function eventMenu(ev, id) {
     ev.stopPropagation();
     document.querySelectorAll('.h360-pop-menu').forEach(m => m.remove());

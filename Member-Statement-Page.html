@@ -243,6 +243,7 @@ async function find(id,ph){
 const sigHtml=()=>`<div class="rcv" id="rcv"></div>`;
 const isEpActive=m=>{const mp=m&&m.memberPortal;return !!(mp&&mp.active&&m.eventPortal&&(!mp.untilIso||Date.now()<=Date.parse(mp.untilIso)))};
 const epDeadlineText=m=>{const mp=(m&&m.memberPortal)||{};return mp.untilDate?dmy(mp.untilDate)+" "+(mp.untilTime||"23:59"):""};
+const _qp=new URLSearchParams(location.search),_urlEid=_qp.get("eid")||"",_urlEvCode=_qp.get("event")||"";
 function show(m){
  const o=$("#out");o.hidden=false;$("#acts").hidden=false;document.body.classList.add("in");
  const epOk=isEpActive(m);
@@ -250,8 +251,9 @@ function show(m){
  if(epL){
   epL.hidden=!epOk;
   if(epOk){
-   const dtTxt=epDeadlineText(m);
-   $("#epMeta").innerHTML=`<span class="ep-pill">🟢 ${lang==="ta"?"அனுமதி உள்ளது":"Access Active"}${dtTxt?" · "+(lang==="ta"?"வரை: ":"Until ")+esc(dtTxt):""}</span> <span style="margin-left:6px">${lang==="ta"?"நிகழ்வு, திட்டம், ரிப்போர்ட் & PDF மட்டுமே (சந்தா விவரம் மறைக்கப்பட்டது)":"Events, Projects, Reports & PDF only · Club Subscriptions hidden"}</span>`;
+   const dtTxt=epDeadlineText(m),mp=m.memberPortal||{};
+   const evTag=mp.allowedEventId?` <span class="ep-pill" style="background:#eef5ff;color:#17458f;border-color:#b5cef7">🎯 ${esc(mp.allowedEventCode||"1 Event Only")}</span>`:"";
+   $("#epMeta").innerHTML=`<span class="ep-pill">🟢 ${lang==="ta"?"அனுமதி உள்ளது":"Access Active"}${dtTxt?" · "+(lang==="ta"?"வரை: ":"Until ")+esc(dtTxt):""}</span>${evTag} <span style="margin-left:6px">${mp.allowedEventId?(lang==="ta"?"தேர்ந்தெடுத்த நிகழ்வு & PDF மட்டும்":"Restricted to shared Event & Reports"):(lang==="ta"?"நிகழ்வு, திட்டம், ரிப்போர்ட் & PDF மட்டுமே (சந்தா விவரம் மறைக்கப்பட்டது)":"Events, Projects, Reports & PDF only · Club Subscriptions hidden")}</span>`;
   }
  }
  if(document.body.classList.contains("ep-open")){
@@ -764,6 +766,8 @@ function renderEp(){
  const root=$("#ep"),ed=epData();if(!root||!ed)return;
  if(!epGuard())return;
  const dtTxt=epDeadlineText(cur);
+ const lockedEvId=(cur&&cur.memberPortal&&cur.memberPortal.allowedEventId)||"";
+ if(lockedEvId&&ed.events.length===1)epState.repEv=ed.events[0].id;
  const incTot=ed.receipts.reduce((a,r)=>a+r.amount+r.subAmount,0),expTot=ed.vouchers.reduce((a,v)=>a+v.amount,0),net=incTot-expTot;
  let body="";
  if(epState.tab==="events"){
@@ -791,7 +795,7 @@ function renderEp(){
     </tbody></table></div>
    </div>`;
  }else if(epState.tab==="finance"){
-  const evOpts=`<option value="">Club Event (General)</option>`+ed.events.map(e=>`<option value="${esc(e.id)}">${esc((e.code||"")+" – "+e.name)}</option>`).join("");
+  const evOpts=(lockedEvId?"":`<option value="">Club Event (General)</option>`)+ed.events.map(e=>`<option value="${esc(e.id)}">${esc((e.code||"")+" – "+e.name)}</option>`).join("");
   body=`
    <div class="ep-g2">
     <div class="ep-card" style="border-top:4px solid #1d7a46"><b>📥 Add Event Income (Excludes Subscriptions)</b>
@@ -819,7 +823,7 @@ function renderEp(){
    <div class="ep-card">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
      <b style="white-space:nowrap">Report For:</b>
-     <select id="epRepSel" style="flex:1 1 220px;margin:0"><option value="all">All Events &amp; Projects</option>${ed.events.map(e=>`<option value="${esc(e.id)}" ${epState.repEv===e.id?"selected":""}>${esc((e.code||"")+" – "+e.name)}</option>`).join("")}</select>
+     <select id="epRepSel" style="flex:1 1 220px;margin:0">${lockedEvId?"":'<option value="all">All Events &amp; Projects</option>'}${ed.events.map(e=>`<option value="${esc(e.id)}" ${epState.repEv===e.id?"selected":""}>${esc((e.code||"")+" – "+e.name)}</option>`).join("")}</select>
      <button type="button" class="ep-btn pri" id="epDlPdf">⬇ Download PDF Report</button>
      <button type="button" class="ep-btn" id="epDoPr">🖨 Print / Save PDF</button>
      <button type="button" class="ep-btn ok" id="epDoXl">⬇ Download Excel</button>
@@ -834,11 +838,11 @@ function renderEp(){
     <div><b style="font-size:17px;color:var(--blue)">◎ Happy 360 · Event &amp; Project Portal</b><div class="note">${dtTxt?"🟢 Active until "+esc(dtTxt):"🟢 Active"} · Signed in as ${esc(cur.name)}</div></div>
    </div>
    <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button type="button" class="ep-btn ok" id="epNewBtn">＋ Create Event / Project</button>
+    ${lockedEvId?"":'<button type="button" class="ep-btn ok" id="epNewBtn">＋ Create Event / Project</button>'}
     <button type="button" class="ep-btn" id="epSyncBtn">🔄 Refresh</button>
    </div>
   </div>
-  <div class="ep-privacy">🔒 Member Privacy Active: You have access to Events, Projects, Financial Reports &amp; PDF downloads. Club-wide Subscriptions &amp; member payment counts are hidden.</div>
+  <div class="ep-privacy">🔒 Member Privacy Active: You have access to ${lockedEvId?"the permitted Event":"Events & Projects"}, Financial Reports &amp; PDF downloads. Club-wide Subscriptions &amp; member payment counts are hidden.</div>
   <div class="ep-tabs">
    <button type="button" class="ep-tab ${epState.tab==="events"?"on":""}" data-eptab="events">📊 Events &amp; Projects</button>
    <button type="button" class="ep-tab ${epState.tab==="finance"?"on":""}" data-eptab="finance">💰 Event Income &amp; Expenses</button>
@@ -846,7 +850,7 @@ function renderEp(){
   </div>
   ${body}`;
  $("#epBack").onclick=()=>epExit(false);
- $("#epNewBtn").onclick=()=>openEpEventForm(null);
+ if($("#epNewBtn"))$("#epNewBtn").onclick=()=>openEpEventForm(null);
  $("#epSyncBtn").onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const f=await find(creds.id,creds.ph);if(f){cur=f;show(cur)}else epExit(true)}catch(err){alert("Sync failed")}finally{b.disabled=false}};
  root.querySelectorAll("[data-eptab]").forEach(b=>b.onclick=()=>{epState.tab=b.dataset.eptab;renderEp()});
  root.querySelectorAll("[data-epchip]").forEach(b=>b.onclick=()=>{epState.chip=b.dataset.epchip;renderEp()});
@@ -875,7 +879,7 @@ function renderEp(){
  if($("#epDoPr"))$("#epDoPr").onclick=()=>{const ev=epState.repEv!=="all"?ed.events.find(x=>x.id===epState.repEv):null;epPrintHtml(ev?ev.name:"Happy 360 Report",ev?(ev.code||"")+" · "+dmy(ev.date):"All Events & Projects",epBuildReportHtml(epState.repEv))};
  if($("#epDoXl"))$("#epDoXl").onclick=()=>{const ev=epState.repEv!=="all"?ed.events.find(x=>x.id===epState.repEv):null;epDownloadExcel(ev?ev.name:"Happy360-Report",ev?ev.name:"Happy 360 Event Report","",epBuildReportHtml(epState.repEv))};
 }
-if($("#openEpBtn"))$("#openEpBtn").addEventListener("click",()=>{if(!epGuard())return;document.body.classList.add("ep-open");$("#ep").hidden=false;renderEp();scrollTo({top:0,behavior:"smooth"})});
+if($("#openEpBtn"))$("#openEpBtn").addEventListener("click",()=>{if(!epGuard())return;const ed=epData(),locked=(cur&&cur.memberPortal&&cur.memberPortal.allowedEventId)||"";if((_urlEid||_urlEvCode)&&ed){const mEv=ed.events.find(e=>e.id===_urlEid||String(e.code||"").toLowerCase()===_urlEvCode.toLowerCase());if(locked&&!mEv){alert(lang==="ta"?"இந்த நிகழ்வு லிங்க் தற்போது அனுமதிக்கப்படவில்லை.":"This Event link is not active or not permitted.");return}if(mEv)epState.repEv=mEv.id;}document.body.classList.add("ep-open");$("#ep").hidden=false;renderEp();scrollTo({top:0,behavior:"smooth"})});
 $("#lang").addEventListener("click",()=>{lang=lang==="en"?"ta":"en";try{localStorage.setItem("rcsh-lang",lang)}catch(e){}apply()});
 apply();
 /* install as an app (members' page only) */
