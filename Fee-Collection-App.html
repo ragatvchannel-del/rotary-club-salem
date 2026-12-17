@@ -315,18 +315,44 @@ body.lay-modern{padding-bottom:20px!important}
   #h360-root .user small{font-size:13px;opacity:.85;color:#fff}
   /* Layout */
   #h360-root .layout{display:flex;flex:1;min-height:calc(100vh - 84px);width:100%;position:relative}
-  #h360-overlays .sidebar{display:none;position:fixed;left:0;top:0;bottom:0;width:248px;height:100vh;background:linear-gradient(180deg,var(--navy3),var(--navy));color:#fff;padding:14px 10px;overflow:auto;z-index:95;box-shadow:8px 0 30px rgba(6,20,60,.38);border-right:3px solid var(--gold);flex-direction:column}
+  #h360-overlays .sidebar{display:none;position:fixed;left:16px;top:82px;width:min(468px,calc(100vw - 32px));max-height:calc(100dvh - 96px);background:linear-gradient(155deg,rgba(8,29,76,.98),rgba(19,54,116,.98));backdrop-filter:blur(14px);color:#fff;padding:12px 14px;border-radius:16px;overflow-y:auto;scrollbar-width:thin;z-index:120;box-shadow:0 20px 48px rgba(6,20,60,.42),0 0 0 1px rgba(255,255,255,.08);border:1.5px solid rgba(247,168,27,.55);flex-direction:column;gap:8px;animation:h360PopIn .16s ease-out}
   #h360-overlays .sidebar.open{display:flex}
-  @media (min-width:900px){body.lay-pro #h360-overlays .sidebar{left:270px}}
-  #h360-overlays .side-brand{display:flex;align-items:center;gap:8px;font-size:26px;font-weight:800;padding:4px 10px 14px;color:#fff}
-  #h360-overlays .side-brand span{border-bottom:3px solid var(--gold)}
-  #h360-overlays .h360-nav a{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;padding:11px 12px;border-radius:8px;font-size:15.5px;margin-bottom:2px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer;font-weight:400}
-  #h360-overlays .h360-nav a .ic{width:24px;text-align:center;font-size:18px;flex:none}
-  #h360-overlays .h360-nav a:hover{background:rgba(255,255,255,.1)}
-  #h360-overlays .h360-nav a.active{background:var(--gold2);color:#111;font-weight:700}
-  #h360-overlays .h360-nav .sub{padding-left:26px}
-  #h360-overlays .h360-nav .sub a{font-size:14px;padding:7px 10px;border:0}
-  #h360-overlays .h360-nav .sub a:before{content:"•";margin-right:4px}
+  @keyframes h360PopIn{from{opacity:0;transform:translateX(-6px) scale(.985)}to{opacity:1;transform:none}}
+  @media (min-width:900px){
+    body.lay-pro #h360-overlays .sidebar{left:276px;border-left:4px solid var(--gold)}
+    body.lay-pro #h360-overlays .sidebar::before{content:"";position:absolute;left:-14px;top:0;bottom:0;width:14px}
+  }
+  @media (max-width:899px){
+    #h360-overlays .sidebar{left:50%;transform:translateX(-50%);top:74px;width:min(500px,calc(100vw - 24px));animation:none}
+  }
+  #h360-overlays .sb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px 8px;border-bottom:1px solid rgba(247,168,27,.28)}
+  #h360-overlays .sb-brand{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#fff;letter-spacing:.2px}
+  #h360-overlays .sb-brand b{color:#ffd24d;border-bottom:2px solid var(--gold);padding-bottom:1px}
+  #h360-overlays .sb-brand small{font-size:11.5px;font-weight:600;color:#b8cae8;background:rgba(255,255,255,.09);padding:2px 8px;border-radius:99px}
+  #h360-overlays .sb-close{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);color:#e2ecff;font-size:16px;line-height:1;cursor:pointer;flex:none;transition:background .15s,color .15s}
+  #h360-overlays .sb-close:hover{background:rgba(247,168,27,.25);color:#fff}
+  #h360-overlays .h360-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 7px}
+  #h360-overlays .h360-nav a{display:flex;align-items:center;gap:8px;color:#e4ecfb;text-decoration:none;padding:7px 10px;border-radius:9px;font-size:13px;cursor:pointer;font-weight:500;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s,border-color .15s,transform .15s,color .15s}
+  #h360-overlays .h360-nav a .ic{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.08);display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+  #h360-overlays .h360-nav a:hover{background:rgba(255,255,255,.13);border-color:rgba(247,168,27,.45);color:#fff;transform:translateY(-1px)}
+  #h360-overlays .h360-nav a.active{background:linear-gradient(135deg,rgba(247,168,27,.28),rgba(247,168,27,.14));border-color:var(--gold);color:#ffd55a;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+  #h360-overlays .h360-nav a.active .ic{background:var(--gold);color:#0b1f4b}
+  #h360-overlays .h360-nav .sb-sub-lbl{grid-column:1 / -1;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#f7c552;padding:5px 2px 1px;margin-top:2px;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-between}
+  #h360-overlays .h360-nav .sub{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #h360-overlays .h360-nav .sub a{font-size:11.8px;padding:5px 8px;border-radius:7px;justify-content:flex-start}
+  #h360-overlays .h360-nav .sub a:before{content:"•";color:var(--gold);font-weight:800;margin-right:2px}
+  @media (max-width:560px){
+    #h360-overlays .sidebar{left:10px;right:10px;width:auto;transform:none;top:66px;padding:10px 11px;max-height:calc(100dvh - 78px)}
+    #h360-overlays .sb-brand small{display:none}
+    #h360-overlays .h360-nav{gap:4px 5px}
+    #h360-overlays .h360-nav a{font-size:12.2px;padding:6px 8px;gap:6px}
+    #h360-overlays .h360-nav a .ic{width:20px;height:20px;font-size:12px}
+    #h360-overlays .h360-nav .sub{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+    #h360-overlays .h360-nav .sub a{font-size:11.5px;padding:5px 7px}
+  }
+  @media (max-width:360px){
+    #h360-overlays .h360-nav{grid-template-columns:1fr}
+  }
   #h360-root .main{flex:1;width:100%;padding:18px 22px 40px;min-width:0}
   /* Page header */
   #h360-root .page-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
@@ -521,8 +547,6 @@ body.lay-modern{padding-bottom:20px!important}
   #h360_printArea .print-report h1{font-size:20px;margin:0 0 4px;color:var(--navy)}
   #h360_printArea .print-report p{margin:0 0 12px;color:var(--muted)}
   /* Smart Suggestion / Create wizard */
-  #h360-overlays .side-foot{text-align:center;color:var(--gold2);font-weight:700;font-size:17px;padding:22px 0 10px;margin-top:auto}
-  #h360-overlays .side-foot .heart{font-size:40px}
   #h360-root .wz-head{display:flex;align-items:center;gap:14px;background:#e9eef8;border-radius:12px;padding:6px 10px 6px 0;margin-bottom:12px;flex-wrap:wrap}
   #h360-root .wz-title{background:linear-gradient(100deg,var(--navy3),var(--navy2));color:#fff;font-size:24px;font-weight:700;padding:12px 26px;border-radius:12px 40px 40px 12px;display:flex;gap:12px;align-items:center}
   #h360-root .steps{display:flex;gap:10px;flex:1;justify-content:space-around;flex-wrap:wrap}
@@ -2273,7 +2297,10 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
 
 <div id="h360-overlays">
   <aside class="sidebar" id="h360_sidebar">
-    <div class="side-brand">◎ <span>Happy 360</span></div>
+    <div class="sb-head">
+      <div class="sb-brand">◎ <b>Happy 360</b><small>Event / Project</small></div>
+      <button type="button" class="sb-close" id="h360_sbClose" aria-label="Close navigation">×</button>
+    </div>
     <div class="h360-nav" id="h360_nav" role="navigation">
       <a data-page="dashboard"><span class="ic">🏠</span>Dashboard</a>
       <a data-page="create"><span class="ic">🗓️</span>Create Event / Project</a>
@@ -2286,17 +2313,17 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       <a data-page="contributions"><span class="ic">👥</span>Member Contributions</a>
       <a data-page="subscriptions"><span class="ic">🧾</span>Subscriptions</a>
       <a data-page="reports"><span class="ic">📊</span>Reports &amp; Analytics</a>
-      <a data-page="settings"><span class="ic">⚙️</span>Masters / Settings ▾</a>
+      <a data-page="settings"><span class="ic">⚙️</span>Masters / Settings</a>
+      <div class="sb-sub-lbl"><span>Masters &amp; Quick Setup</span></div>
       <div class="sub">
         <a data-page="settings" data-sub="eventCategory">Event Categories</a>
         <a data-page="settings" data-sub="subCategory">Sub Categories</a>
-        <a data-page="settings" data-sub="smartRules">Smart Keywords (AI)</a>
+        <a data-page="settings" data-sub="smartRules">Smart Keywords</a>
         <a data-page="settings" data-sub="templates">Templates</a>
-        <a data-page="settings" data-sub="incomeCategory">Income / Expense Masters</a>
+        <a data-page="settings" data-sub="incomeCategory">Income / Exp</a>
         <a data-page="members">Members</a>
       </div>
     </div>
-    <div class="side-foot"><div class="heart">🤲</div>Service Above Self</div>
   </aside>
   <div id="h360_modalRoot"></div>
   <div id="h360_toast"></div>
@@ -2857,10 +2884,15 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     inc: { type: '', ev: '', mode: '', q: '' }, exp: { cat: '', ev: '', mode: '', q: '' },
     rep: { type: 'summary', ev: 'all', from: '', to: '' }, settingsSub: '' };
 
+  function syncNavActive(page, sub) {
+    document.querySelectorAll('#h360_nav a').forEach(a =>
+      a.classList.toggle('active', a.dataset.page === page && (!a.dataset.sub || a.dataset.sub === sub))
+    );
+  }
   function go(page, sub) {
     PAGE = page;
     if (page === 'settings') UI.settingsSub = sub || '';
-    ovEl.querySelectorAll('#h360_nav a').forEach(a => a.classList.toggle('active', a.dataset.page === page && (!a.dataset.sub || a.dataset.sub === sub)));
+    syncNavActive(page, sub);
     const sb = document.getElementById('h360_sidebar');
     if (sb) sb.classList.remove('open');
     render();
@@ -2881,7 +2913,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
   function render() {
     if (!DB) DB = buildDBFromBridge();
     renderHeaderOnly();
-    ovEl.querySelectorAll('#h360_nav a').forEach(a => a.classList.toggle('active', a.dataset.page === PAGE && (!a.dataset.sub || a.dataset.sub === UI.settingsSub)));
+    syncNavActive(PAGE, UI.settingsSub);
     (PAGES[PAGE] || PAGES.dashboard)();
   }
 
@@ -5562,36 +5594,60 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     const sb = document.getElementById('h360_sidebar');
     const hostNavLink = document.querySelector('#nav a[data-v="vouchers"]');
     let sbHideTimer = null;
-    const openSb = () => { clearTimeout(sbHideTimer); sb && sb.classList.add('open'); };
-    const closeSbSoon = () => { clearTimeout(sbHideTimer); sbHideTimer = setTimeout(() => sb && sb.classList.remove('open'), 180); };
-    if (hostNavLink && sb) {
-      hostNavLink.addEventListener('mouseenter', openSb);
-      hostNavLink.addEventListener('mouseleave', closeSbSoon);
-      sb.addEventListener('mouseenter', openSb);
-      sb.addEventListener('mouseleave', closeSbSoon);
-    }
-    $('#h360_nav').addEventListener('click', e => {
-      const a = e.target.closest('a'); if (!a) return;
-      clearTimeout(sbHideTimer);
-      if (location.hash.replace('#', '') !== 'vouchers') {
-        location.hash = 'vouchers';
+    const isDesktopPro = () => document.body.classList.contains('lay-pro') && window.innerWidth >= 900;
+    const positionMenu = () => {
+      if (!sb) return;
+      if (isDesktopPro() && hostNavLink) {
+        const rect = hostNavLink.getBoundingClientRect();
+        const cardH = sb.offsetHeight || 360;
+        const maxTop = Math.max(78, window.innerHeight - cardH - 14);
+        const top = Math.max(78, Math.min(rect.top - 14, maxTop));
+        sb.style.top = top + 'px';
+      } else {
+        sb.style.top = '';
       }
-      if (a.dataset.page) go(a.dataset.page, a.dataset.sub);
-    });
-    $('#h360_menuBtn').onclick = e => {
-      e.stopPropagation();
-      sb && sb.classList.toggle('open');
     };
-    if ($('#h360_topBadge')) {
-      $('#h360_topBadge').onclick = e => {
-        e.stopPropagation();
-        sb && sb.classList.toggle('open');
-      };
+    const openMenu = () => {
+      clearTimeout(sbHideTimer);
+      if (!sb) return;
+      sb.classList.add('open');
+      positionMenu();
+    };
+    const closeMenu = () => {
+      clearTimeout(sbHideTimer);
+      if (sb) sb.classList.remove('open');
+    };
+    const closeSoon = () => { clearTimeout(sbHideTimer); sbHideTimer = setTimeout(closeMenu, 240); };
+    if (hostNavLink && sb) {
+      hostNavLink.addEventListener('mouseenter', () => { if (isDesktopPro()) openMenu(); });
+      hostNavLink.addEventListener('mouseleave', closeSoon);
+      sb.addEventListener('mouseenter', openMenu);
+      sb.addEventListener('mouseleave', closeSoon);
     }
+    window.addEventListener('resize', () => { if (sb && sb.classList.contains('open')) positionMenu(); });
+    if ($('#h360_nav')) {
+      $('#h360_nav').addEventListener('click', e => {
+        const a = e.target.closest('a'); if (!a) return;
+        e.preventDefault();
+        clearTimeout(sbHideTimer);
+        if (location.hash.replace('#', '') !== 'vouchers') {
+          location.hash = 'vouchers';
+        }
+        if (a.dataset.page) go(a.dataset.page, a.dataset.sub);
+      });
+    }
+    const toggleMenu = e => {
+      e.stopPropagation();
+      if (!sb) return;
+      if (sb.classList.contains('open')) closeMenu();
+      else openMenu();
+    };
+    $('#h360_menuBtn').onclick = toggleMenu;
+    if ($('#h360_topBadge')) $('#h360_topBadge').onclick = toggleMenu;
+    if ($('#h360_sbClose')) $('#h360_sbClose').onclick = e => { e.stopPropagation(); closeMenu(); };
     document.addEventListener('click', e => {
-      if (sb && sb.classList.contains('open') && !sb.contains(e.target) && !e.target.closest('#h360_menuBtn') && !e.target.closest('#h360_topBadge') && !e.target.closest('#nav a[data-v="vouchers"]')) {
-        sb.classList.remove('open');
-      }
+      if (e.target.closest('#h360_menuBtn') || e.target.closest('#h360_topBadge') || e.target.closest('#nav a[data-v="vouchers"]')) return;
+      if (sb && sb.classList.contains('open') && !sb.contains(e.target)) closeMenu();
     });
     $('#h360_bell').onclick = () => {
       const n = notifications();
@@ -5608,7 +5664,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       if (e.key === 'Escape') {
         const m = [...ovEl.querySelectorAll('.modal-bg')].pop();
         if (m) m.remove();
-        else if (sb) sb.classList.remove('open');
+        else closeMenu();
       }
     });
     syncFromHost(true);
