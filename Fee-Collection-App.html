@@ -3378,7 +3378,9 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       if (!catEl) return;
       const detail = detEl ? detEl.value.trim() : '';
       const amt = num(amtEl ? amtEl.value : '');
-      if (!(amt > 0)) { amtEl && amtEl.focus(); return toast(`Enter ${isInc ? 'income' : 'expense'} amount`, true); }
+      const zeroSponsor = isInc && /sponsor/i.test(catEl.value) && /^0+(?:\.0+)?$/.test(amtEl.value.trim());
+      if (zeroSponsor && !detail) { detEl.focus(); return toast('Enter the event sponsor name', true); }
+      if (!(amt > 0) && !zeroSponsor) { amtEl && amtEl.focus(); return toast(`Enter ${isInc ? 'income' : 'expense'} amount`, true); }
       const cat = await saveSummaryCategory(kind, catEl);
       if (!cat) return;
       const B = window.__RCSH_BRIDGE;
@@ -3455,6 +3457,23 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         syncFromHost(true); toast('Entry deleted');
       } catch (err) { toast(err?.message || 'Delete failed', true); }
     });
+    rootEl.querySelectorAll('[data-sumedit]').forEach(btn => btn.onclick = () => {
+      const [kind, index] = btn.dataset.sumedit.split(':');
+      const [category, , , entries] = (kind === 'inc' ? incByCat : expByCat)[index];
+      const edit = item => kind === 'inc' ? openReceipt({ id: item.id }) : openVoucher({ id: item.id });
+      if (entries.length === 1) return edit(entries[0]);
+      const records = kind === 'inc' ? sumRecs : sumVchs;
+      const byId = new Map(records.map(record => [record.id, record]));
+      const choices = entries.map((item, i) => {
+        const record = byId.get(item.id);
+        return `<button type="button" class="btn" data-entry="${i}">${esc(record.no)} &middot; ${esc(item.lbl)} &middot; ${rs(item.val)}</button>`;
+      }).join('');
+      const picker = modal('Edit entry &ndash; ' + esc(category), '<div style="display:grid;gap:6px">' + choices + '</div>');
+      picker.querySelectorAll('[data-entry]').forEach(choice => choice.onclick = () => {
+        picker.close();
+        edit(entries[choice.dataset.entry]);
+      });
+    });
     rootEl.querySelectorAll('[data-sumdel]').forEach(btn => btn.onclick = async () => {
       const sep = btn.dataset.sumdel.indexOf(':');
       const kind = btn.dataset.sumdel.slice(0, sep), cat = decodeURIComponent(btn.dataset.sumdel.slice(sep + 1));
@@ -3495,7 +3514,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         <input id="${entryCfg.detailId}" placeholder="${esc(entryCfg.detailPh || 'Detail')}">
       </div>
       <div class="sum-entry-r2">
-        <input id="${entryCfg.amtId}" inputmode="numeric" placeholder="₹ Amount">
+        <input id="${entryCfg.amtId}" title="${cls === 'inc' ? 'For in-kind sponsorship, enter the sponsor name and 0' : 'Expense amount'}" inputmode="numeric" placeholder="₹ Amount">
         <button type="button" class="btn sm ${cls === 'inc' ? 'success' : 'danger'}" id="${entryCfg.btnId}">＋ Add</button>
       </div>
     </div>` : '';
@@ -3508,7 +3527,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     };
     return `<div class="sum ${cls}"><h4>${title} <small style="font-weight:400">– (Event / Project)</small></h4>
     <table class="t"><thead><tr><th>S.No</th><th>${colName}</th><th class="num">Amount (₹)</th>${interactive ? '<th style="width:36px"></th>' : ''}</tr></thead>
-    <tbody>${rows.length ? rows.map((r, i) => `<tr><td>${i + 1}</td><td><b>${esc(r[0])}</b>${renderNotes(r)}</td><td class="num">${inr(r[1])}</td>${interactive ? `<td style="text-align:center"><button type="button" class="icon-btn sum-del-btn" data-sumdel="${cls}:${encodeURIComponent(r[0])}" title="Delete ${esc(r[0])}">🗑</button></td>` : ''}</tr>`).join('') : `<tr><td colspan="${interactive ? 4 : 3}" class="empty">No entries</td></tr>`}</tbody>
+    <tbody>${rows.length ? rows.map((r, i) => `<tr><td>${i + 1}</td><td><b>${esc(r[0])}</b>${renderNotes(r)}</td><td class="num">${inr(r[1])}</td>${interactive ? `<td style="white-space:nowrap"><button type="button" class="icon-btn" data-sumedit="${cls}:${i}" title="Edit ${esc(r[0])}">&#9998;</button> <button type="button" class="icon-btn sum-del-btn" data-sumdel="${cls}:${encodeURIComponent(r[0])}" title="Delete ${esc(r[0])}">🗑</button></td>` : ''}</tr>`).join('') : `<tr><td colspan="${interactive ? 4 : 3}" class="empty">No entries</td></tr>`}</tbody>
     <tfoot><tr><td></td><td>Total ${cls === 'inc' ? 'Income' : 'Expenses'}</td><td class="num">${inr(total)}</td>${interactive ? '<td></td>' : ''}</tr></tfoot></table>${entryHtml}</div>`;
   }
 
@@ -4656,7 +4675,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     </div>
     <h4 style="margin:16px 0 8px;color:var(--navy)">Amount</h4>
     <div class="grid4">
-      <div class="field"><label>Amount (₹) <span class="req">*</span></label><input id="rc_amt" inputmode="numeric" value="${r.amount ? inr(r.amount) : ''}"></div>
+      <div class="field"><label>Amount (₹) <span class="req">*</span></label><input id="rc_amt" inputmode="numeric" value="${r.amount === 0 || r.amount ? inr(r.amount) : ''}"></div>
       <div class="field"><label>Subscription (if any)</label><input id="rc_sub" inputmode="numeric" value="${inr(r.subAmount)}"></div>
       <div class="field"><label>Total Received</label><input id="rc_total" readonly></div>
       <div class="field"><label>Payment Mode</label><select id="rc_mode">${opts(DB.masters.paymentMode, r.paymentMode)}</select></div>
@@ -4702,7 +4721,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       };
       if (!d.name) return toast('Enter the name of the payer', true), null;
       if (!d.date) return toast('Select the date', true), null;
-      if (!(d.amount + d.subAmount > 0)) return toast('Enter the amount', true), null;
+      const zeroSponsor = d.type === 'Sponsor Receipt' && d.subAmount === 0 && /^0+(?:\.0+)?$/.test(q('#rc_amt').value.trim());
+      if (!(d.amount + d.subAmount > 0) && !zeroSponsor) return toast('Enter the amount', true), null;
       if (!d.no) return toast('Receipt number is required', true), null;
       if (DB.receipts.some(x => x.no === d.no && (!editing || x.id !== editing.id))) return toast('This receipt number already exists', true), null;
 
