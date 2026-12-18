@@ -70,6 +70,19 @@ nav a.on{background:var(--bg);color:var(--ink)}
  .hero{padding:16px 0 4px;gap:14px}
  .kpi{padding:10px 12px}.kpi b{font-size:20px}
 }
+.yr-pick{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:0 10px;min-height:42px}
+.yr-pick svg{width:17px;height:17px;fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.yr-pick select{background:transparent;border:0;color:#fff;min-height:38px;padding:0 4px;font-weight:700;width:auto}
+.yr-pick select option{color:#13203a;background:#fff}
+.cy-box{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);display:grid;gap:10px}
+.cy-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cy-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:700;background:#eef4ff;color:var(--blue);border:1px solid #c3d5f5}
+:root[data-theme=dark] .cy-chip{background:#1b2c4d;color:#dce8ff;border-color:#355188}
+.cy-chip button{min-height:0;padding:0 4px;border:0;background:none;color:var(--bad);font-weight:800;font-size:14px;line-height:1}
+.yp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.yp-btn{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:13px}
+.yp-btn.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+@media(max-width:520px){.yp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #conn{font-size:13px;color:#c9d6ee;padding:6px 0}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -79,7 +92,7 @@ nav a.on{background:var(--bg);color:var(--ink)}
    <div class="brand"><div class="logo" id="logoBox"><span>RCSH</span></div><div><small id="yrLab">Rotary year</small><h1 id="clubName">Rotary Club of Salem Happy</h1><div id="offs" style="font-size:14px;color:#c9d6ee;margin-top:6px"></div></div></div>
    <div class="tools">
     <select id="clubSel" aria-label="Club"><option value="all" data-t="both">Both clubs</option><option value="main" data-t="c_main">Salem Happy</option><option value="aura" data-t="c_aura">Salem Happy Aura</option></select>
-    <select id="yearSel" aria-label="Rotary year"></select>
+    <div class="yr-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><select id="yearSel" aria-label="Rotary year"></select></div>
     <button id="layBtn" type="button" aria-label="Layout"></button>
     <button id="langBtn" type="button">தமிழ்</button>
    </div>
@@ -218,7 +231,7 @@ body.lay-modern{padding-bottom:20px!important}
    <h2 style="font-size:24px;margin-bottom:16px" data-t="record_payment">Record a payment</h2>
    <div class="grid2">
     <label class="full"><span data-t="member">Member</span><select id="pMem" required></select><div id="pMemInfo"></div><div id="bal" class="sub"></div></label>
-    <label class="full"><span data-t="yr_for">Which Rotary year is this payment for?</span><select id="pYr"></select></label>
+    <label class="full"><span>📅 <span data-t="yr_for">Which Rotary year is this payment for?</span></span><select id="pYr"></select></label>
     <label><span data-t="amount">Amount (₹)</span><input id="pAmt" type="number" min="1" step="1" inputmode="numeric" required><div class="quick" id="quick"></div></label>
     <label><span data-t="date">Date</span><input id="pDate" type="date" required></label>
     <label><span data-t="mode">Mode</span><select id="pMode"><option value="UPI">UPI</option><option value="Cash" data-t="cash">Cash</option><option value="Cheque" data-t="cheque">Cheque</option><option value="Bank">Bank transfer</option><option value="Card">Card</option><option value="Other">Other</option></select></label>
@@ -1128,13 +1141,23 @@ body.lay-modern{padding-bottom:20px!important}
    <h2 style="font-size:24px;margin-bottom:16px" data-t="settings">Settings</h2>
    <div class="grid2">
     <label class="full"><span data-t="club">Club name</span><input id="sClub"></label>
-    <label class="full"><span data-t="clubA">Satellite club name</span><input id="sClubA"></label>
+    <label><span>Short code / Logo letters</span><input id="sShort" maxlength="10" placeholder="e.g. MC / RCSH"></label>
+    <label><span>District / Org tag</span><input id="sDistrict" placeholder="e.g. RI District 2982"></label>
+    <label class="full"><span data-t="clubA">Satellite / Sub-club name (optional)</span><input id="sClubA" placeholder="Leave blank if single club"></label>
     <label><span>Club ID</span><input id="sCid"></label>
     <label><span>Zone</span><input id="sZone"></label>
     <label><span data-t="charter">Charter date</span><input id="sCharter" type="date"></label>
-    <label><span data-t="feeA">Aura annual fee (₹, blank = same as main)</span><input id="sFeeA" type="number" min="0" step="1"></label>
-    <label><span data-t="year_start">Subscription year starts (1 June)</span><input id="sYear" type="number" min="2000" max="2100"></label>
+    <label><span data-t="feeA">Satellite annual fee (₹, blank = same as main)</span><input id="sFeeA" type="number" min="0" step="1"></label>
+    <label><span>📅 <span data-t="year_start">Active Club Year</span></span><select id="sYear"></select></label>
     <label><span data-t="annual_fee">Annual subscription per member (₹)</span><input id="sFee" type="number" min="0" step="1"></label>
+    <div class="full cy-box" id="customYearsBox">
+     <div style="font-size:14px;font-weight:700">📅 Customize Available Club Years (for all dropdowns &amp; fees)</div>
+     <div class="cy-chips" id="sCustomYrsList"></div>
+     <div class="row" style="margin:0;gap:8px">
+      <input id="sAddYrInput" type="number" min="2000" max="2099" placeholder="Enter start year e.g. 2023 (for 2023-24)" style="flex:1 1 200px">
+      <button type="button" id="sAddYrBtn" class="pri">📅 ＋ Add Year</button>
+     </div>
+    </div>
     <label><span data-t="inst">Instalments per year</span><select id="sInst"><option value="1">1 – Annual</option><option value="2">2 – Half-yearly</option><option value="4">4 – Quarterly</option><option value="12">12 – Monthly</option></select></label>
     <label><span data-t="pres">President</span><input id="sPres"></label>
     <label><span data-t="sec">Secretary</span><input id="sSec"></label>
@@ -1292,8 +1315,8 @@ td .acts.rca .rb-img:not(.rb-off):hover{background:linear-gradient(180deg,#fff,#
   <label class="full"><span data-t="addr">Address</span><textarea id="mAddr" rows="2"></textarea></label>
   <label><span data-t="mno">Member no / RI ID</span><input id="mNo"></label>
   <label><span data-t="mtype">Member type</span><select id="mCat"></select></label>
-  <label><span data-t="yr_from">From year</span><select id="mYrF"></select></label>
-  <label><span data-t="yr_to">To year</span><select id="mYrT"></select></label>
+  <label><span>📅 <span data-t="yr_from">From year</span></span><select id="mYrF"></select></label>
+  <label><span>📅 <span data-t="yr_to">To year</span></span><select id="mYrT"></select></label>
   <div class="full" id="mYrSum" style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:14px"></div>
   <label><span data-t="m_term_yr">Period for year</span><select id="mTermYr"></select></label>
   <label><span id="mTermLbl">Period</span><select id="mTerm"><option value="full" data-t="tm_full">Full year</option><option value="half" data-t="tm_half">Half year</option><option value="q" data-t="tm_q">Quarterly</option><option value="m" data-t="tm_m">Monthly</option></select></label>
@@ -1358,13 +1381,24 @@ td .acts.rca .rb-img:not(.rb-off):hover{background:linear-gradient(180deg,#fff,#
  <div class="row" style="margin:14px 0 0;justify-content:flex-end"><button type="button" data-close data-t="close">Close</button></div>
 </div></div>
 
+<div class="dlg" id="dYearPick" role="dialog" aria-modal="true"><div class="box" style="width:min(440px,100%)">
+ <h3>📅 Choose or Add Club Year</h3>
+ <p class="note" style="margin:0 0 8px">Tap any Rotary / Accounting year to select it, or add a custom year below.</p>
+ <div class="yp-grid" id="ypGrid"></div>
+ <div class="row" style="margin:0;gap:8px">
+  <input id="ypInput" type="number" min="2000" max="2099" placeholder="Start year e.g. 2022 (for 2022-23)">
+  <button type="button" class="pri" id="ypAddBtn">Add &amp; Select</button>
+ </div>
+ <div class="row" style="margin:14px 0 0;justify-content:flex-end"><button type="button" data-close>Close</button></div>
+</div></div>
+
 <div class="dlg" id="dEdP" role="dialog" aria-modal="true"><form class="box" id="edpForm">
  <h3><span data-t="edit_pay">Edit payment</span> <span id="edpNo" class="sub"></span></h3>
  <div class="grid2">
   <label class="full"><span data-t="member">Member</span><select id="edpMem"></select></label>
   <label><span data-t="amount">Amount (₹)</span><input id="edpAmt" type="number" min="1" step="1" inputmode="numeric" required></label>
   <label><span data-t="date">Date</span><input id="edpDate" type="date"></label>
-  <label><span data-t="yr">Rotary year</span><select id="edpYr"></select></label>
+  <label><span>📅 <span data-t="yr">Rotary year</span></span><select id="edpYr"></select></label>
   <label><span data-t="mode">Mode</span><select id="edpMode"><option>UPI</option><option>Cash</option><option>Cheque</option><option value="Bank">Bank transfer</option><option>Card</option><option>Other</option><option>Opening</option></select></label>
   <label><span data-t="ref">Reference / UTR / cheque no</span><input id="edpRef"></label>
   <label><span data-t="note_l">Note</span><input id="edpNote"></label>
@@ -1672,7 +1706,8 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 const nowY=()=>{const d=new Date();return d.getMonth()>=5?d.getFullYear():d.getFullYear()-1};
 const yrLabel=y=>y+"-"+String((+y+1)%100).padStart(2,"0");
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const DEF={club:"Rotary Club of Salem Happy",year:nowY(),fee:30000,inst:1,clubAura:"Rotary Club of Salem Happy Aura",clubId:"",zone:"Zone 17",charter:"2026-09-30",feeAura:"",upi:"",tr:"Rtn. Sureshkumar",trph:"",pres:"Dr. Ragavendra Balaji",sec:"Rtn. Prasanan"};
+const autoShort=n=>{const w=String(n||"").trim().split(/\s+/).filter(Boolean);if(!w.length)return"CLUB";if(w.length===1)return w[0].slice(0,4).toUpperCase();return w.slice(0,4).map(x=>x[0]).join("").toUpperCase()};
+const DEF={club:"Rotary Club of Salem Happy",shortCode:"",district:"RI District 2982",year:nowY(),fee:30000,inst:1,clubAura:"Rotary Club of Salem Happy Aura",clubId:"",zone:"Zone 17",charter:"2026-09-30",feeAura:"",upi:"",tr:"Rtn. Sureshkumar",trph:"",pres:"Dr. Ragavendra Balaji",sec:"Rtn. Prasanan",customYears:[]};
 
 let lang="en";try{lang=localStorage.getItem("rcsh-lang")||"en"}catch(e){}
 const t=k=>(L[lang][k]??L.en[k]??k);
@@ -1716,7 +1751,7 @@ async function boot(){
   try{db=await SBDB.connect()}catch(e){$("#conn").textContent="⚠ Could not reach the online database – check the internet and reload. ("+(e&&e.message||e)+")";return}
  }
  if(!db){mode="local";await loadLocalAsync();render();renderSigs();return}
- const buyerDef=()=>{const b=window.SBDB_CLUB||window.SBDB_LABEL||"My Club";return{...DEF,club:b,clubAura:"",pres:"",sec:"",tr:"",trph:"",upi:"",zone:"",clubId:"",charter:""}};
+ const buyerDef=()=>{const b=window.SBDB_CLUB||window.SBDB_LABEL||"My Club";return{...DEF,club:b,shortCode:autoShort(b),district:"",clubAura:"",pres:"",sec:"",tr:"",trph:"",upi:"",zone:"",clubId:"",charter:"",customYears:[2024,2025,2026,2027]}};
  if(window.SBDB_IS_BUYER){S.settings=buyerDef();document.body.classList.add("is-buyer");fillSettings();applyLogo();render();ptInit();show(location.hash.slice(1))}
  mode="live";connMsg();ptInit();
  try{window.claude.use("downloads").then(d=>{dl=d;$("#rcDl").hidden=!d;$("#rqDl").hidden=!d;$("#vcDl").hidden=!d;$("#pjDl").hidden=!d;$("#stDl").hidden=!d}).catch(()=>{})}catch(e){}
@@ -1793,11 +1828,12 @@ function applyLang(){
 function render(){try{ptInit()}catch(e){}
  if(view==="home")setTimeout(renderTiles,0);
  const y=curY(),R=rows(y),s=S.settings;
+ syncClubOptions();
  $("#clubName").textContent=cf==="aura"?(s.clubAura||s.club||DEF.club):(s.club||DEF.club);
  $("#offs").innerHTML=[[t("pres"),s.pres,1],[t("sec"),s.sec],[t("treasurer"),s.tr]].filter(x=>x[1]).map(x=>`<span class="off${x[2]?" p":""}"><i>${esc(x[0])}</i><b>${esc(x[1])}</b></span>`).join("");
- $("#yrLab").textContent=t("yr")+" "+yrLabel(y);
- const ys=new Set([2024,+s.year,...allYears(),...S.payments.map(p=>+p.yr)].filter(Boolean));
- $("#yearSel").innerHTML=[...ys].sort((a,b)=>b-a).map(v=>`<option value="${v}"${v===y?" selected":""}>${yrLabel(v)}</option>`).join("");
+ $("#yrLab").textContent="📅 "+t("yr")+" "+yrLabel(y);
+ const ys=new Set([2024,2025,2026,2027,+s.year,...allYears(),...S.payments.map(p=>+p.yr)].filter(Boolean));
+ $("#yearSel").innerHTML=[...ys].sort((a,b)=>b-a).map(v=>`<option value="${v}"${v===y?" selected":""}>${yrLabel(v)}</option>`).join("")+`<option value="__add__">📅 ＋ Add / Choose Year…</option>`;
  const tot=R.reduce((a,r)=>a+r.fee,0),got=R.reduce((a,r)=>a+Math.min(r.paid,r.fee),0)+R.reduce((a,r)=>a+Math.max(0,r.paid-r.fee),0);
  $("#heroBig").innerHTML=`₹${inr(got)} <span>/ ₹${inr(tot)}</span>`;
  $("#heroBar").style.width=(tot?Math.min(100,got/tot*100):0)+"%";
@@ -1839,7 +1875,7 @@ function renderMembers(){
  const yrPills=`<div class="chips" id="mYrPills" style="margin:0 0 10px;display:flex;gap:6px;flex-wrap:wrap">${[["all",t("all")],...mYrs.map(y=>[String(y),yrLabel(y)]),["triple",t("triple_yrs")]].map(([k,l])=>`<button type="button" data-myf="${k}" class="${mScope===k?"on":""}" style="min-height:34px;padding:0 12px;font-size:13px">${esc(l)}</button>`).join("")}</div>`;
  $("#memList").innerHTML=yrPills+`<p class="note" style="margin:0 0 8px;display:flex;gap:14px;flex-wrap:wrap;align-items:center"><b>${list.length} ${esc(t("t_mem"))}</b><span class="nc" style="gap:4px">${ICM} ${esc(t("g_m"))} ${nM}</span><span class="nc" style="gap:4px">${ICF} ${esc(t("g_f"))} ${nF}</span><span class="note">${esc(t("g_tip"))}</span></p><table class="stack"><thead><tr><th>${esc(t("name"))}</th><th>${esc(t("mno"))}</th><th>${esc(t("phone"))}</th><th>${esc(t("email"))}</th><th>${esc(t("addr"))}</th><th>${esc(t("mtype"))}</th><th>${esc(t("m_span"))}</th><th></th></tr></thead><tbody>${list.map(m=>`<tr${m.active===false?' style="opacity:.55"':""}><td>${nameCell(m)}</td><td>${esc(m.no||"—")}</td><td>${esc(m.phone||"—")}</td><td style="overflow-wrap:anywhere">${esc(m.email||"—")}</td><td style="max-width:240px">${esc(m.addr||"—")}</td><td><span class="tag" style="background:var(--card)">${esc(tType(typeOf(m)))}</span></td><td style="white-space:nowrap">${spanHTML(m)}</td><td><div class="acts"><button type="button" data-stm="${esc(m.id)}">${esc(t("stmt"))}</button><button type="button" data-ed="${esc(m.id)}">${esc(t("edit"))}</button></div></td></tr>`).join("")}</tbody></table>`;
 }
-const yrList=()=>{const c=+S.settings.year;return[...new Set([c+1,c,c-1,c-2,...S.payments.map(p=>+p.yr)])].sort((a,b)=>b-a)};
+const yrList=()=>[...allYears(),+S.settings.year+1].filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>b-a);
 const pY=()=>+$("#pYr").value||curY();
 function fillPYr(){const sel=$("#pYr"),v=sel.value||String(curY());sel.innerHTML=yrList().map(y=>`<option value="${y}">${yrLabel(y)}${y===+S.settings.year?" ✓":""}</option>`).join("");sel.value=[...sel.options].some(o=>o.value===v)?v:String(S.settings.year)}
 function renderPayForm(){
@@ -1867,7 +1903,41 @@ function renderPays(){
  $("#payList").innerHTML=`<div class="row" style="gap:18px"><b style="font-size:22px">₹${inr(sum)}</b>${Object.entries(bm).map(([k,v])=>`<span class="sub">${esc(k)} ₹${inr(v)}</span>`).join("")}</div>
  <table class="stack"><thead><tr><th>${esc(t("receipt_no"))}</th><th>${esc(t("date"))}</th><th>${esc(t("member"))}</th><th>${esc(t("mode"))}</th><th style="text-align:end">${esc(t("amount"))}</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td>${esc(x.p.no)}</td><td>${esc(x.p.date)}</td><td><div class="mname">${esc(x.m.name)}</div><div class="sub">${esc(x.p.note||"")}</div></td><td>${esc(x.p.mode)}${x.p.ref?`<div class="sub">${esc(x.p.ref)}</div>`:""}</td><td class="n"><b>₹${inr(x.p.amt)}</b></td><td><div class="acts"><button type="button" data-edp="${esc(x.p.id)}">${esc(t("edit"))}</button><button type="button" data-rc="${esc(x.p.id)}">${esc(t("receipt"))}</button><button type="button" data-delp="${esc(x.p.id)}" style="color:var(--bad)">${esc(t("delete"))}</button>${x.m.phone?`<a class="wa" target="_blank" rel="noopener" href="${esc(waLink(x.m.phone,rcText(x.p,x.m)))}">${esc(t("send_wa"))}</a>`:""}</div></td></tr>`).join("")}</tbody></table>`;
 }
-function fillSettings(){renderHideYrsBars();const s=S.settings;$("#sBal").value=s.balMode==="due"?"due":"full";$("#sDue").value=(s.dues||{})[s.year]||"";$("#sRem").value=s.remDay||"";$("#sClub").value=s.club||"";$("#sClubA").value=s.clubAura||"";$("#sCid").value=s.clubId||"";$("#sZone").value=s.zone||"";$("#sCharter").value=s.charter||"";$("#sFeeA").value=s.feeAura??"";$("#sYear").value=s.year;$("#sFee").value=s.fee;$("#sInst").value=String(s.inst);$("#sUpi").value=s.upi||"";$("#sTr").value=s.tr||"";$("#sTrPh").value=s.trph||"";$("#sPres").value=s.pres||"";$("#sSec").value=s.sec||"";renderFeeYears()}
+function syncClubOptions(){
+ const s=S.settings,hasA=!!String(s.clubAura||"").trim(),cs=$("#clubSel"),mc=$("#mClub");
+ if(cs){
+  if(!hasA){cs.hidden=true;if(cf!=="all"){cf="all";cs.value="all"}}
+  else{
+   cs.hidden=false;const cur=cs.value||cf||"all";
+   cs.innerHTML=`<option value="all">${esc(t("both"))}</option><option value="main">${esc(s.club||DEF.club)}</option><option value="aura">${esc(s.clubAura)}</option>`;
+   cs.value=[...cs.options].some(o=>o.value===cur)?cur:"all";
+  }
+ }
+ if(mc){
+  const cur=mc.value||"main";
+  mc.innerHTML=`<option value="main">${esc(s.club||DEF.club)}</option>`+(hasA?`<option value="aura">${esc(s.clubAura)}</option>`:"");
+  mc.value=[...mc.options].some(o=>o.value===cur)?cur:"main";
+ }
+}
+function renderCustomYrsBar(){
+ const box=$("#sCustomYrsList");if(!box)return;
+ const ys=allYears();
+ const customSet=new Set(Array.isArray(S.settings.customYears)?S.settings.customYears.map(Number):[]);
+ box.innerHTML=ys.map(y=>`<span class="cy-chip">📅 ${esc(yrLabel(y))}${customSet.has(y)?` <button type="button" data-delcy="${y}" title="Remove custom year">×</button>`:""}</span>`).join("");
+}
+function fillSettings(){
+ renderHideYrsBars();syncClubOptions();renderCustomYrsBar();
+ const s=S.settings;
+ const sy=$("#sYear");
+ if(sy){
+  const ys=new Set([...allYears(),2022,2023,2024,2025,2026,2027,2028,2029,+s.year].filter(Boolean));
+  sy.innerHTML=[...ys].sort((a,b)=>a-b).map(y=>`<option value="${y}">📅 ${esc(yrLabel(y))}</option>`).join("");
+  sy.value=String(s.year||nowY());
+ }
+ if($("#sShort"))$("#sShort").value=s.shortCode||"";
+ if($("#sDistrict"))$("#sDistrict").value=s.district??"";
+ $("#sBal").value=s.balMode==="due"?"due":"full";$("#sDue").value=(s.dues||{})[s.year]||"";$("#sRem").value=s.remDay||"";$("#sClub").value=s.club||"";$("#sClubA").value=s.clubAura||"";$("#sCid").value=s.clubId||"";$("#sZone").value=s.zone||"";$("#sCharter").value=s.charter||"";$("#sFeeA").value=s.feeAura??"";$("#sFee").value=s.fee;$("#sInst").value=String(s.inst);$("#sUpi").value=s.upi||"";$("#sTr").value=s.tr||"";$("#sTrPh").value=s.trph||"";$("#sPres").value=s.pres||"";$("#sSec").value=s.sec||"";renderFeeYears();
+}
 
 /* ---------- views ---------- */
 function show(v){
@@ -1893,7 +1963,7 @@ function editMember(id){
  editId=id;const m=S.members.find(x=>x.id===id)||{};
  $("#memTitle").textContent=id?t("edit_member"):t("add_member").replace("+ ","");
  $("#mClub").value=m.club==="aura"?"aura":"main";$("#mName").value=m.name||"";$("#mPhone").value=m.phone||"";$("#mMail").value=m.email||"";$("#mAddr").value=m.addr||"";$("#mGen").value=m.gen||"";mPhoto=m.photo||"";showMPh();$("#mCat").innerHTML=TYPES.map(x=>`<option value="${x}">${esc(tType(x))}</option>`).join("");$("#mNo").value=m.no||"";$("#mCat").value=typeOf(m);$("#mFee").value=m.fee??"";$("#mAct").checked=m.active!==false;
- const y0=+S.settings.year,mys=[...new Set([2024,...allYears(),y0-1,y0,y0+1,y0+2,...(Array.isArray(m.yrs)?m.yrs.map(Number):[])])].sort((a,b)=>a-b);
+ const y0=+S.settings.year,mys=[...new Set([2022,2023,2024,2025,2026,2027,2028,...allYears(),y0-1,y0,y0+1,y0+2,...(Array.isArray(m.yrs)?m.yrs.map(Number):[])])].sort((a,b)=>a-b);
  const yo=mys.map(y=>`<option value="${y}">${esc(yrLabel(y))}</option>`).join("");$("#mYrF").innerHTML=yo;$("#mYrT").innerHTML=yo;
  const my=Array.isArray(m.yrs)&&m.yrs.length?[...new Set(m.yrs.map(Number))].sort((a,b)=>a-b):[y0];
  $("#mYrF").value=String(my[0]);$("#mYrT").value=String(my[my.length-1]);editM=m;
@@ -2063,7 +2133,7 @@ $("#csvPay").addEventListener("click",()=>{const q=v=>`"${String(v??"").replace(
  copyText(txt,$("#csvPMsg"))});
 
 /* fee per year */
-function allYears(){const y0=+S.settings.year;return[...new Set([2024,y0-1,y0,...S.payments.map(p=>+p.yr),...S.members.flatMap(m=>Array.isArray(m.yrs)?m.yrs:[])].filter(Boolean))].sort((a,b)=>a-b)}
+function allYears(){const y0=+S.settings.year||nowY(),cy=Array.isArray(S.settings.customYears)?S.settings.customYears.map(Number):[];return[...new Set([2024,2025,2026,2027,y0-1,y0,y0+1,...cy,...S.payments.map(p=>+p.yr),...S.members.flatMap(m=>Array.isArray(m.yrs)?m.yrs:[])].filter(y=>y>=2000&&y<=2099))].sort((a,b)=>a-b)}
 function renderFeeYears(){
  const f=S.settings.fees||{},box=$("#feeYears");
  box.innerHTML=`<div style="font-size:14px;font-weight:600;color:var(--mute);margin-bottom:6px"></div><div class="grid2"></div>`;
@@ -2451,7 +2521,7 @@ function renderDues(){
  if(fSc==null)fSc=String(S.settings.year);
  const box=$("#duesList");if(!box)return;
  const ys=feeCollectionYears(),nx=ys[ys.length-1];if(fSc!=="all"&&fSc!=="triple"&&!ys.includes(+fSc))fSc=String(S.settings.year);
- $("#fScope").innerHTML=[...ys.map(y=>[String(y),(y===nx?"+ ":"")+yrLabel(y)]),["all",t("both_yrs")],["triple",t("triple_yrs")]].map(([k,l])=>`<button type="button" data-fs="${k}" class="${fSc===k?"on":""}">${esc(l)}</button>`).join("");
+ $("#fScope").innerHTML=[...ys.map(y=>[String(y),"📅 "+(y===nx?"+ ":"")+yrLabel(y)]),["all",t("both_yrs")],["triple",t("triple_yrs")]].map(([k,l])=>`<button type="button" data-fs="${k}" class="${fSc===k?"on":""}">${esc(l)}</button>`).join("");
  const R=scopeR(),Y=+fSc,yd=hasYrData();
  const gone=fSc!=="all"&&fSc!=="triple"&&yd&&dM==="all"?S.members.filter(m=>m.active!==false&&inClub(m)&&xF(m)&&Array.isArray(m.yrs)&&m.yrs.includes(Y-1)&&!m.yrs.includes(Y)):[];
  const isNew=m=>fSc!=="all"&&fSc!=="triple"&&yd&&Array.isArray(m.yrs)&&!m.yrs.includes(Y-1)&&S.members.some(x=>Array.isArray(x.yrs)&&x.yrs.includes(Y-1));
@@ -2763,7 +2833,7 @@ function renderTiles(){const box=$("#tiles");if(!box)return;box.innerHTML=TILE_V
  [...box.querySelectorAll(".tile b")].forEach((b,i)=>{const a=$(`#nav a[data-v="${TILE_V[i]}"]`);b.textContent=a?a.textContent.trim():TILE_V[i]})}
 TILE_V.forEach(v=>{const sec=$("#v-"+v);if(!sec)return;const b=document.createElement("button");b.type="button";b.className="backH";b.dataset.t="t_home";b.textContent="← Home";b.onclick=()=>{location.hash="home";show("home")};sec.prepend(b)});
 /* club logo */
-function applyLogo(){const u=S.sigs.logo;["#logoBox","#logoBox2","#logoBox3"].forEach(id=>{const el=$(id);if(!el)return;el.innerHTML="";if(u){const im=new Image();im.src=u;im.alt="Club logo";el.appendChild(im)}else{const sp=document.createElement("span");sp.textContent="RCSH";el.appendChild(sp)}});const nc=$("#navClub");if(nc)nc.textContent=S.settings.club||DEF.club}
+function applyLogo(){const u=S.sigs.logo,sc=String(S.settings.shortCode||"").trim()||(window.SBDB_IS_BUYER?autoShort(S.settings.club):"RCSH");["#logoBox","#logoBox2","#logoBox3"].forEach(id=>{const el=$(id);if(!el)return;el.innerHTML="";if(u){const im=new Image();im.src=u;im.alt="Club logo";el.appendChild(im)}else{const sp=document.createElement("span");sp.textContent=sc;el.appendChild(sp)}});const nc=$("#navClub");if(nc)nc.textContent=S.settings.club||DEF.club}
 $("#logoUp").addEventListener("click",()=>{$("#logoFile").value="";$("#logoFile").click()});
 $("#logoFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=async()=>{URL.revokeObjectURL(u);const k=Math.min(1,400/im.naturalWidth,400/im.naturalHeight),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);await saveSig("logo",c.toDataURL("image/png"));applyLogo()};im.onerror=()=>flash($("#sigMsg"),t("sig_bad"));im.src=u});
 $("#logoRm").addEventListener("click",async()=>{await saveSig("logo",null);applyLogo()});
@@ -2877,9 +2947,30 @@ $("#sigFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!
 
 /* settings + header */
 $("#setForm").addEventListener("submit",async e=>{e.preventDefault();
- const o={balMode:$("#sBal").value,dues:{...(S.settings.dues||{}),[+$("#sYear").value||nowY()]:$("#sDue").value},remDay:$("#sRem").value,club:$("#sClub").value.trim()||DEF.club,clubAura:$("#sClubA").value.trim(),clubId:$("#sCid").value.trim(),zone:$("#sZone").value.trim(),charter:$("#sCharter").value,feeAura:$("#sFeeA").value===""?"":+$("#sFeeA").value,year:+$("#sYear").value||nowY(),fee:+$("#sFee").value||0,inst:+$("#sInst").value,upi:$("#sUpi").value.trim(),tr:$("#sTr").value.trim(),trph:$("#sTrPh").value.trim(),pres:$("#sPres").value.trim(),sec:$("#sSec").value.trim(),hiddenMemberYears:Array.isArray(S.settings.hiddenMemberYears)?S.settings.hiddenMemberYears:[],fees:Object.fromEntries($$("#feeYears input").filter(i=>i.value!=="").map(i=>[i.dataset.y,+i.value]))};
- try{await put("config","settings",o);S.year=null;flash($("#setMsg"),t("saved"))}catch(err){fail(err)}});
-$("#yearSel").addEventListener("change",e=>{S.year=+e.target.value;render()});
+ const o={balMode:$("#sBal").value,dues:{...(S.settings.dues||{}),[+$("#sYear").value||nowY()]:$("#sDue").value},remDay:$("#sRem").value,club:$("#sClub").value.trim()||DEF.club,shortCode:($("#sShort")?.value||"").trim()||autoShort($("#sClub").value.trim()||DEF.club),district:($("#sDistrict")?.value||"").trim(),clubAura:$("#sClubA").value.trim(),clubId:$("#sCid").value.trim(),zone:$("#sZone").value.trim(),charter:$("#sCharter").value,feeAura:$("#sFeeA").value===""?"":+$("#sFeeA").value,year:+$("#sYear").value||nowY(),fee:+$("#sFee").value||0,inst:+$("#sInst").value,upi:$("#sUpi").value.trim(),tr:$("#sTr").value.trim(),trph:$("#sTrPh").value.trim(),pres:$("#sPres").value.trim(),sec:$("#sSec").value.trim(),customYears:Array.isArray(S.settings.customYears)?S.settings.customYears:[],hiddenMemberYears:Array.isArray(S.settings.hiddenMemberYears)?S.settings.hiddenMemberYears:[],fees:Object.fromEntries($$("#feeYears input").filter(i=>i.value!=="").map(i=>[i.dataset.y,+i.value]))};
+ try{await put("config","settings",o);S.year=null;applyLogo();syncClubOptions();flash($("#setMsg"),t("saved"))}catch(err){fail(err)}});
+async function addCustomYearAndSelect(yr,doSelect){
+ const y=+yr;if(!y||y<2000||y>2099)return;
+ const cur=new Set(Array.isArray(S.settings.customYears)?S.settings.customYears.map(Number):[]);
+ cur.add(y);
+ const next={...S.settings,customYears:[...cur].sort((a,b)=>a-b)};
+ if(doSelect)S.year=y;
+ try{await put("config","settings",next);S.settings=next;fillSettings();render()}catch(err){S.settings=next;fillSettings();render()}
+}
+function openYearPicker(){
+ const g=$("#ypGrid"),cur=curY(),base=new Set([...allYears(),2022,2023,2024,2025,2026,2027,2028,2029,2030]);
+ g.innerHTML=[...base].sort((a,b)=>a-b).map(y=>`<button type="button" class="yp-btn${y===cur?" on":""}" data-picky="${y}">📅 ${esc(yrLabel(y))}</button>`).join("");
+ $("#ypInput").value="";open("#dYearPick");
+}
+$("#ypGrid").addEventListener("click",async e=>{const b=e.target.closest("[data-picky]");if(!b)return;const y=+b.dataset.picky;close("#dYearPick");await addCustomYearAndSelect(y,true)});
+$("#ypAddBtn").addEventListener("click",async()=>{const y=+$("#ypInput").value;if(y<2000||y>2099)return;$("#ypInput").value="";close("#dYearPick");await addCustomYearAndSelect(y,true)});
+$("#sAddYrBtn")?.addEventListener("click",async()=>{const y=+$("#sAddYrInput").value;if(y<2000||y>2099)return;$("#sAddYrInput").value="";await addCustomYearAndSelect(y,false)});
+$("#sCustomYrsList")?.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-delcy]");if(!b)return;const y=+b.dataset.delcy;
+ const next={...S.settings,customYears:(S.settings.customYears||[]).map(Number).filter(x=>x!==y)};
+ try{await put("config","settings",next);S.settings=next;fillSettings();render()}catch(err){fail(err)}
+});
+$("#yearSel").addEventListener("change",e=>{if(e.target.value==="__add__"){e.target.value=String(curY());openYearPicker();return}S.year=+e.target.value;render()});
 $("#clubSel").addEventListener("change",e=>{cf=e.target.value;render()});
 $("#langBtn").addEventListener("click",()=>{lang=lang==="en"?"ta":"en";try{localStorage.setItem("rcsh-lang",lang)}catch(e){}applyLang();setLay(lay);render();renderSigs()});
 
@@ -3170,9 +3261,10 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     if (h360.masters) {
       d.masters = { ...d.masters, ...h360.masters };
     }
-    d.settings.clubName = cf === 'aura' ? (hs.clubAura || 'Rotary Club of Salem Happy Aura') : (hs.club || d.settings.clubName || 'Rotary Club of Salem Happy');
-    if (cf === 'aura') d.settings.shortCode = 'RCSHA';
-    else d.settings.shortCode = h360.settings?.shortCode || 'RCSH';
+    d.settings.clubName = cf === 'aura' ? (hs.clubAura || hs.club || d.settings.clubName || 'My Club') : (hs.club || d.settings.clubName || 'Rotary Club of Salem Happy');
+    if (cf === 'aura') d.settings.shortCode = (hs.shortCode || 'CLB') + 'A';
+    else d.settings.shortCode = hs.shortCode || h360.settings?.shortCode || (window.SBDB_IS_BUYER ? 'CLB' : 'RCSH');
+    d.settings.district = hs.district !== undefined ? hs.district : (window.SBDB_IS_BUYER ? '' : (h360.settings?.district || 'RI District 2982'));
     d.settings.zone = hs.zone || d.settings.zone || '';
     d.settings.clubId = hs.clubId || '';
     d.settings.rotaryYear = B.yrLabel(curY);
@@ -3444,6 +3536,9 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     const B = window.__RCSH_BRIDGE;
     const set = new Set([DB.settings.rotaryYear]);
     if (B) {
+      const hs = B.getState().settings || {};
+      const cy = Array.isArray(hs.customYears) ? hs.customYears : [];
+      [2024, 2025, 2026, 2027, ...cy].forEach(y => y && set.add(B.yrLabel(y)));
       DB.members.forEach(m => Array.isArray(m.yrs) && m.yrs.forEach(y => y && set.add(B.yrLabel(y))));
     }
     [...DB.events, ...DB.receipts, ...DB.vouchers].forEach(x => {
@@ -3505,7 +3600,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     const s = DB.settings;
     if ($('#h360_hdClub')) $('#h360_hdClub').textContent = s.clubName;
     $('#h360_hdDistrict').textContent = [s.district, s.zone, s.clubId ? `Club ID ${s.clubId}` : ''].filter(Boolean).join(' | ');
-    $('#h360_hdYear').textContent = `Rotary Year ${fy(s.rotaryYear)}`;
+    $('#h360_hdYear').textContent = `📅 Rotary Year ${fy(s.rotaryYear)}`;
     $('#h360_hdUser').textContent = s.president || '—';
     $('#h360_hdRole').textContent = s.president ? `${s.presidentRole || 'President'} (${s.rotaryYear.replace('-', '–')})` : '';
     $('#h360_hdAvatar').innerHTML = s.presidentPhoto ? `<img src="${s.presidentPhoto}" alt="">` : esc(initials(s.president || s.clubName));
@@ -3572,7 +3667,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     <div class="page-head">
       <h2>📊 Dashboard</h2>
       <div class="tools">
-        <label>Rotary Year</label><select class="inline" id="dRy">${opts([{ value: 'all', label: 'All Years' }, ...allYears().map(y => ({ value: y, label: fy(y) }))], UI.ry)}</select>
+        <label>📅 Rotary Year</label><select class="inline" id="dRy">${opts([{ value: 'all', label: 'All Years' }, ...allYears().map(y => ({ value: y, label: fy(y) }))], UI.ry)}</select>
         <label>Period</label><select class="inline" id="dPeriod">${opts([{ value: 'all', label: 'All' }, { value: 'q1', label: 'Q1 (Jul–Sep)' }, { value: 'q2', label: 'Q2 (Oct–Dec)' }, { value: 'q3', label: 'Q3 (Jan–Mar)' }, { value: 'q4', label: 'Q4 (Apr–Jun)' }], UI.period)}</select>
         <button type="button" class="btn success" onclick="startNewEvent()">＋ Create Event / Project</button>
       </div>
@@ -6058,7 +6153,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       return { m, due: r.fee, paid: r.paid, bal: r.bal };
     });
     main().innerHTML = `
-    <div class="page-head"><h2>🧾 Subscriptions</h2><div class="tools"><label>Rotary Year</label><select class="inline" id="subRy">${opts(allYears().map(y => ({ value: y, label: fy(y) })), st.ry)}</select>
+    <div class="page-head"><h2>🧾 Subscriptions</h2><div class="tools"><label>📅 Rotary Year</label><select class="inline" id="subRy">${opts(allYears().map(y => ({ value: y, label: fy(y) })), st.ry)}</select>
     <button type="button" class="btn success" onclick="openReceipt({type:'Subscription Receipt',_ry:'${esc(st.ry)}'})">＋ Subscription Receipt</button></div></div>
     <div class="mini-kpis">
       <div class="mini"><small>Base annual subscription</small><b>${rs(B.feeY(yNum))}</b></div>
