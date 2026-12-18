@@ -1676,7 +1676,7 @@ window.SBDB=(function(){
     if(!ok){await sb.auth.signOut({scope:"local"});setMasterKey("");msg="This email is not on the club officers list.";continue}
     const vr=await verifyMasterKey(getMasterKey());
     if(!vr.ok){await sb.auth.signOut({scope:"local"});setMasterKey("");msg=reasonMsg(vr.reason);continue}
-    window.SBDB_IS_BUYER=false;window.SBDB_WORKSPACE="default";window.SBDB_CLUB="";window.SBDB_LABEL="";
+    window.SBDB_VIA_KEY=false;window.SBDB_IS_BUYER=false;window.SBDB_WORKSPACE="default";window.SBDB_CLUB="";window.SBDB_LABEL="";
     const m=makeMasterDb();await m.ensure("config");m.live();
     sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")location.reload()});
     const c=document.getElementById("conn");
@@ -1687,8 +1687,9 @@ window.SBDB=(function(){
    if(bk){
     const r=await buyerLoginRpc(bk);
     if(r.ok){
-     window.SBDB_IS_BUYER=true;window.SBDB_WORKSPACE=r.workspace_id;window.SBDB_CLUB=r.club_name||"";window.SBDB_LABEL=r.label||"";
-     document.body.classList.add("is-buyer");
+     const isMain=r.workspace_id==="default";
+     window.SBDB_VIA_KEY=true;window.SBDB_IS_BUYER=!isMain;window.SBDB_WORKSPACE=r.workspace_id;window.SBDB_CLUB=isMain?"":(r.club_name||"");window.SBDB_LABEL=r.label||"";
+     document.body.classList.toggle("is-buyer",!isMain);
      const bdb=makeBuyerDb(bk);await bdb.ensure("config");bdb.live();
      const c=document.getElementById("conn");
      if(c&&!document.getElementById("sbOut")){const b=document.createElement("button");b.id="sbOut";b.type="button";b.textContent="Sign out";b.onclick=()=>{setBuyerKey("");location.reload()};c.after(b)}
@@ -1813,7 +1814,7 @@ async function del(col,id){
  S[col]=S[col].filter(x=>x.id!==id);saveLocal();render();
 }
 const strip=o=>{const c={...o};delete c.id;return c};
-function connMsg(){$("#conn").textContent=mode==="live"?(window.SBDB_IS_BUYER?"● Live · "+(window.SBDB_CLUB||window.SBDB_LABEL||"Licensed Workspace"):"● "+t("live")):mode==="local"?t("local"):t("conn")}
+function connMsg(){$("#conn").textContent=mode==="live"?(window.SBDB_IS_BUYER?"● Live · "+(window.SBDB_CLUB||window.SBDB_LABEL||"Licensed Workspace"):window.SBDB_VIA_KEY?"● "+t("live")+(window.SBDB_LABEL?" · "+window.SBDB_LABEL:""):"● "+t("live")):mode==="local"?t("local"):t("conn")}
 function fail(e){$("#conn").textContent=/perm|denied|auth/i.test(String(e&&e.message||e))?t("rofail"):String(e&&e.message||e)}
 
 async function boot(){
@@ -1840,7 +1841,7 @@ async function boot(){
  db.collection("payments").onSnapshot(s=>{S.payments=s.docs.map(d=>({id:d.id,...d.data()}));render()},fail);
  db.collection("sigs").onSnapshot(s=>{S.sigs={};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v.img==="string"&&v.img.startsWith("data:image/"))S.sigs[d.id]=v.img});renderSigs()},fail);
  db.doc("config/settings").onSnapshot(s=>{if(s.exists){const base=window.SBDB_IS_BUYER?buyerDef():DEF;S.settings={...base,...s.data()};if(window.SBDB_IS_BUYER&&S.settings.clubAura==="Rotary Club of Salem Happy Aura")S.settings.clubAura=""}else if(window.SBDB_IS_BUYER)S.settings=buyerDef();fillSettings();applyLogo();ptInit();render();renderSigs()},fail);
- if(db.bulk&&!window.SBDB_IS_BUYER)setTimeout(offerLocalUpload,1500);
+ if(db.bulk&&!window.SBDB_VIA_KEY&&!window.SBDB_IS_BUYER)setTimeout(offerLocalUpload,1500);
 }
 /* one-time copy of data saved in this browser (old offline mode) into the online database */
 async function offerLocalUpload(){

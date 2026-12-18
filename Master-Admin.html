@@ -119,20 +119,21 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
  <main class="wrap">
   <div class="kpis">
    <div class="kpi"><b id="kTotal">0</b><span>Total Keys Issued</span></div>
-   <div class="kpi"><b id="kActive" style="color:var(--ok)">0</b><span>Active Buyer Keys</span></div>
+   <div class="kpi"><b id="kActive" style="color:var(--ok)">0</b><span>Active Keys</span></div>
    <div class="kpi"><b id="kPaused" style="color:var(--bad)">0</b><span>Paused / Expired</span></div>
    <div class="kpi"><b id="kClubs">0</b><span>Isolated Buyer Clubs</span></div>
   </div>
 
   <form class="panel" id="genForm">
-   <h2>＋ Generate Buyer Secret Key</h2>
-   <p class="note" style="margin-bottom:14px">Each buyer logs in on the main app using <strong>only their Secret Key</strong> into their own isolated empty workspace. Buyers cannot view this Master Admin panel or your club data.</p>
+   <h2>＋ Generate Secret Key</h2>
+   <p class="note" style="margin-bottom:14px">Generate a Secret Key for a <strong>new isolated buyer club</strong>, OR choose <strong>🏛 Main Club – Rotary Club of Salem Happy</strong> to open your live club data using a Secret Key on the main login page.</p>
    <div class="grid2">
-    <label><span>Customer Club / Organization Name</span><input id="skClubName" placeholder="e.g. Rotary Club of Madurai (pre-fills their club name)"></label>
-    <label><span>Holder / License Label *</span><input id="skLabel" required placeholder="e.g. Madurai Club License, Buyer Phone 1"></label>
+    <label><span>Customer Club / Organization Name</span><input id="skClubName" placeholder="e.g. Rotary Club of Madurai (auto-filled for Main Club)"></label>
+    <label><span>Holder / License Label *</span><input id="skLabel" required placeholder="e.g. Salem Happy Main Access / Buyer Phone 1"></label>
     <label><span>Club Workspace</span>
      <select id="skWsMode">
       <option value="__new__">✨ New Empty Club Workspace (Separate Buyer Data)</option>
+      <option value="default">🏛 Main Club – Rotary Club of Salem Happy (All Live Data)</option>
      </select>
     </label>
     <div>
@@ -252,14 +253,15 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
    }
   });
   sel.innerHTML='<option value="__new__">✨ New Empty Club Workspace (Separate Buyer Data)</option>'
+   +'<option value="default">🏛 Main Club – Rotary Club of Salem Happy (All Live Data)</option>'
    +[...wsMap.entries()].map(([id,name])=>`<option value="${esc(id)}">🔗 Add Key to Existing: ${esc(name)}</option>`).join("");
   if([...sel.options].some(o=>o.value===cur))sel.value=cur;
  }
 
  function render(){
   const buyers=state.keys.filter(r=>r.workspace_id!=="default");
-  const activeCount=buyers.filter(r=>keyStatus(r).live).length;
-  const pausedCount=buyers.length-activeCount;
+  const activeCount=state.keys.filter(r=>keyStatus(r).live).length;
+  const pausedCount=state.keys.length-activeCount;
   const wsSet=new Set(buyers.map(r=>r.workspace_id).filter(Boolean));
   $("#kTotal").textContent=String(state.keys.length);
   $("#kActive").textContent=String(activeCount);
@@ -288,7 +290,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
    return`<tr data-id="${esc(r.id)}">
     <td><b>${esc(r.club_name||r.label)}</b><div class="sub">${esc(r.label)}</div>${r.notes?`<div class="sub">${esc(r.notes)}</div>`:""}<div class="sub">Created ${esc(fmtDt(r.created_at))}</div></td>
     <td><div class="key-cell"><span>${esc(disp)}</span><button type="button" class="mini" data-sk="eye">${rev?"🙈":"👁"}</button><button type="button" class="mini" data-sk="copy">📋</button></div></td>
-    <td><span class="pill ${isMaster?"off":"ws"}">${isMaster?"🛡 Master Club":"🏢 "+esc(r.workspace_id||"—")}</span></td>
+    <td><span class="pill ${isMaster?"off":"ws"}">${isMaster?"🏛 Main Club (Salem Happy)":"🏢 "+esc(r.workspace_id||"—")}</span></td>
     <td><span class="pill ${st.cls}">${st.txt}</span><div class="sub">${r.expires_at?"Expires: "+esc(fmtDt(r.expires_at)):"Lifetime"}</div></td>
     <td>${r.last_used_at?`<div>${esc(fmtDt(r.last_used_at))}</div><div class="sub">${esc(r.last_used_by||"")}</div>`:`<span class="note">Never used</span>`}</td>
     <td><div class="acts">
@@ -304,7 +306,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
    return`<div class="card" data-id="${esc(r.id)}">
     <div class="card-top"><div><b>${esc(r.club_name||r.label)}</b><div class="sub">${esc(r.label)}</div>${r.notes?`<div class="sub">${esc(r.notes)}</div>`:""}</div><span class="pill ${st.cls}">${st.txt}</span></div>
     <div class="key-cell" style="justify-self:start"><span>${esc(disp)}</span><button type="button" class="mini" data-sk="eye">${rev?"🙈":"👁"}</button><button type="button" class="mini" data-sk="copy">📋 Copy</button></div>
-    <div class="sub">Workspace: <b>${isMaster?"Master Club":esc(r.workspace_id||"—")}</b> · ${r.expires_at?"Expires: "+esc(fmtDt(r.expires_at)):"Lifetime"}</div>
+    <div class="sub">Workspace: <b>${isMaster?"Main Club (Salem Happy)":esc(r.workspace_id||"—")}</b> · ${r.expires_at?"Expires: "+esc(fmtDt(r.expires_at)):"Lifetime"}</div>
     <div class="sub">Last login: ${r.last_used_at?esc(fmtDt(r.last_used_at)):"Never used"}</div>
     <div class="acts">
      <button type="button" class="mini" data-sk="wa">💬 WhatsApp</button>
@@ -372,7 +374,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
 
  $("#genForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const clubName=$("#skClubName").value.trim(),label=$("#skLabel").value.trim(),wsMode=$("#skWsMode").value,code=$("#skCode").value.trim().toUpperCase(),notes=$("#skNotes").value.trim(),pre=$("#skExpPreset").value;
+  const wsMode=$("#skWsMode").value,clubName=$("#skClubName").value.trim()||(wsMode==="default"?"Rotary Club of Salem Happy":""),label=$("#skLabel").value.trim(),code=$("#skCode").value.trim().toUpperCase(),notes=$("#skNotes").value.trim(),pre=$("#skExpPreset").value;
   if(!label||!code){$("#skGenMsg").textContent="Enter holder label and secret key.";return}
   let exp=null;
   if(pre==="custom"){const v=$("#skExpCustom").value;if(!v){$("#skGenMsg").textContent="Select expiry date & time.";return}exp=new Date(v).toISOString()}
@@ -386,9 +388,9 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
    if(error)throw error;
    $("#skCreatedLabel").textContent=row.club_name?row.club_name+" ("+row.label+")":row.label;
    $("#skCreatedVal").textContent=row.key_code;
-   $("#skCreatedWs").textContent="Isolated Club Workspace: "+row.workspace_id;
+   $("#skCreatedWs").textContent=row.workspace_id==="default"?"🏛 Main Club – Rotary Club of Salem Happy (All Live Data)":"Isolated Club Workspace: "+row.workspace_id;
    const appUrl=location.origin+"/";
-   const invite=`*${row.club_name||"Club Subscription & Accounts Software"}*\n\nYour Software Access Secret Key:\n*${row.key_code}*\n\nLogin Link: ${appUrl}\n(Open link -> enter this Secret Key -> Unlock)${row.expires_at?"\nValid until: "+fmtDt(row.expires_at):""}\n\nKeep this Secret Key private.`;
+   const invite=`*${row.club_name||(row.workspace_id==="default"?"Rotary Club of Salem Happy":"Club Subscription & Accounts Software")}*\n\nYour Software Access Secret Key:\n*${row.key_code}*\n\nLogin Link: ${appUrl}\n(Open link -> enter this Secret Key -> Unlock)${row.expires_at?"\nValid until: "+fmtDt(row.expires_at):""}\n\nKeep this Secret Key private.`;
    $("#skCreatedWa").href="https://wa.me/?text="+encodeURIComponent(invite);
    $("#skCreatedBox").hidden=false;
    $("#skClubName").value="";$("#skLabel").value="";$("#skNotes").value="";$("#skExpPreset").value="";$("#skExpCustomWrap").hidden=true;
@@ -417,7 +419,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
   else if(act==="toggle"){
    sb.from("secret_access_keys").update({active:!r.active}).eq("id",r.id).then(({error})=>{
     if(error){if(!checkAuthErr(error))$("#skStatusMsg").textContent=error.message;return}
-    flash($("#skStatusMsg"),r.active?"Customer key paused (locked out).":"Customer key enabled.");
+    flash($("#skStatusMsg"),r.active?"Secret key paused (locked out).":"Secret key enabled.");
     loadKeys();
    });
   }

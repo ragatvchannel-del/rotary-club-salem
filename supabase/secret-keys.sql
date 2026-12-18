@@ -183,7 +183,7 @@ $$;
 revoke all on function public.verify_secret_key(text) from public, anon;
 grant execute on function public.verify_secret_key(text) to authenticated;
 
--- Internal buyer secret key validator (never returns default master club)
+-- Secret key validator for both Buyer workspaces (ws_...) and Main Club ('default')
 drop function if exists public._resolve_buyer_key(text);
 create or replace function public._resolve_buyer_key(p_key text)
 returns jsonb
@@ -218,8 +218,8 @@ begin
   end if;
 
   v_ws := nullif(trim(coalesce(v_row.workspace_id, '')), '');
-  if v_ws is null or v_ws = 'default' then
-    return jsonb_build_object('ok', false, 'reason', 'master_only');
+  if v_ws is null then
+    return jsonb_build_object('ok', false, 'reason', 'invalid');
   end if;
 
   return jsonb_build_object(
@@ -227,7 +227,7 @@ begin
     'id', v_row.id,
     'workspace_id', v_ws,
     'label', v_row.label,
-    'club_name', v_row.club_name,
+    'club_name', case when v_ws = 'default' then coalesce(nullif(trim(v_row.club_name), ''), 'Rotary Club of Salem Happy') else v_row.club_name end,
     'expires_at', v_row.expires_at
   );
 end;
@@ -279,12 +279,21 @@ begin
   end if;
   v_ws := v_res->>'workspace_id';
 
-  select coalesce(
-    jsonb_agg(jsonb_build_object('id', d.id, 'data', d.data) order by d.id),
-    '[]'::jsonb
-  ) into v_rows
-  from public.tenant_docs d
-  where d.workspace_id = v_ws and d.col = p_col;
+  if v_ws = 'default' then
+    select coalesce(
+      jsonb_agg(jsonb_build_object('id', d.id, 'data', d.data) order by d.id),
+      '[]'::jsonb
+    ) into v_rows
+    from public.app_docs d
+    where d.col = p_col;
+  else
+    select coalesce(
+      jsonb_agg(jsonb_build_object('id', d.id, 'data', d.data) order by d.id),
+      '[]'::jsonb
+    ) into v_rows
+    from public.tenant_docs d
+    where d.workspace_id = v_ws and d.col = p_col;
+  end if;
 
   return jsonb_build_object('ok', true, 'rows', v_rows);
 end;
@@ -311,10 +320,17 @@ begin
   end if;
   v_ws := v_res->>'workspace_id';
 
-  insert into public.tenant_docs (workspace_id, col, id, data, updated_at)
-  values (v_ws, p_col, p_id, coalesce(p_data, '{}'::jsonb), now())
-  on conflict (workspace_id, col, id) do update
-    set data = excluded.data, updated_at = now();
+  if v_ws = 'default' then
+    insert into public.app_docs (col, id, data, updated_at, updated_by)
+    values (p_col, p_id, coalesce(p_data, '{}'::jsonb), now(), 'key:' || coalesce(nullif(trim(v_res->>'label'), ''), 'main'))
+    on conflict (col, id) do update
+      set data = excluded.data, updated_at = now(), updated_by = excluded.updated_by;
+  else
+    insert into public.tenant_docs (workspace_id, col, id, data, updated_at)
+    values (v_ws, p_col, p_id, coalesce(p_data, '{}'::jsonb), now())
+    on conflict (workspace_id, col, id) do update
+      set data = excluded.data, updated_at = now();
+  end if;
 
   return jsonb_build_object('ok', true);
 end;
@@ -341,8 +357,13 @@ begin
   end if;
   v_ws := v_res->>'workspace_id';
 
-  delete from public.tenant_docs
-  where workspace_id = v_ws and col = p_col and id = p_id;
+  if v_ws = 'default' then
+    delete from public.app_docs
+    where col = p_col and id = p_id;
+  else
+    delete from public.tenant_docs
+    where workspace_id = v_ws and col = p_col and id = p_id;
+  end if;
 
   return jsonb_build_object('ok', true);
 end;
@@ -372,10 +393,17 @@ begin
 
   for v_item in select * from jsonb_array_elements(coalesce(p_rows, '[]'::jsonb))
   loop
-    insert into public.tenant_docs (workspace_id, col, id, data, updated_at)
-    values (v_ws, v_item->>'col', v_item->>'id', coalesce(v_item->'data', '{}'::jsonb), now())
-    on conflict (workspace_id, col, id) do update
-      set data = excluded.data, updated_at = now();
+    if v_ws = 'default' then
+      insert into public.app_docs (col, id, data, updated_at, updated_by)
+      values (v_item->>'col', v_item->>'id', coalesce(v_item->'data', '{}'::jsonb), now(), 'key:' || coalesce(nullif(trim(v_res->>'label'), ''), 'main'))
+      on conflict (col, id) do update
+        set data = excluded.data, updated_at = now(), updated_by = excluded.updated_by;
+    else
+      insert into public.tenant_docs (workspace_id, col, id, data, updated_at)
+      values (v_ws, v_item->>'col', v_item->>'id', coalesce(v_item->'data', '{}'::jsonb), now())
+      on conflict (workspace_id, col, id) do update
+        set data = excluded.data, updated_at = now();
+    end if;
   end loop;
 
   return jsonb_build_object('ok', true);
