@@ -1793,7 +1793,7 @@ function applyLang(){
 function render(){try{ptInit()}catch(e){}
  if(view==="home")setTimeout(renderTiles,0);
  const y=curY(),R=rows(y),s=S.settings;
- $("#clubName").textContent=cf==="aura"?(s.clubAura||DEF.clubAura):cf==="main"?(s.club||DEF.club):(s.club||DEF.club)+" & Aura";
+ $("#clubName").textContent=cf==="aura"?(s.clubAura||s.club||DEF.club):(s.club||DEF.club);
  $("#offs").innerHTML=[[t("pres"),s.pres,1],[t("sec"),s.sec],[t("treasurer"),s.tr]].filter(x=>x[1]).map(x=>`<span class="off${x[2]?" p":""}"><i>${esc(x[0])}</i><b>${esc(x[1])}</b></span>`).join("");
  $("#yrLab").textContent=t("yr")+" "+yrLabel(y);
  const ys=new Set([2024,+s.year,...allYears(),...S.payments.map(p=>+p.yr)].filter(Boolean));
@@ -2787,7 +2787,7 @@ async function saveXlsx(wb,name){const buf=await wb.xlsx.writeBuffer(),fn=name.r
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function xlSheet(X,title,sub,cols,widths,rows,money){
  const wb=new X.Workbook();wb.creator=S.settings.club||DEF.club;const ws=wb.addWorksheet(title),n=cols.length,fill=c=>({type:"pattern",pattern:"solid",fgColor:{argb:c}});
- ws.mergeCells(1,1,1,n);const a=ws.getCell(1,1);a.value=cf==="aura"?(S.settings.clubAura||DEF.clubAura):(S.settings.club||DEF.club)+(cf==="all"?" & Aura":"");a.font={bold:true,size:15,color:{argb:"FFFFFFFF"}};a.fill=fill("FF0B1F4B");
+ ws.mergeCells(1,1,1,n);const a=ws.getCell(1,1);a.value=cf==="aura"?(S.settings.clubAura||S.settings.club||DEF.club):(S.settings.club||DEF.club);a.font={bold:true,size:15,color:{argb:"FFFFFFFF"}};a.fill=fill("FF0B1F4B");
  ws.mergeCells(2,1,2,n);const b=ws.getCell(2,1);b.value=[title,sub,"Downloaded "+xlDmy(today())].filter(Boolean).join("  ·  ");b.font={bold:true,color:{argb:"FF0B1F4B"}};
  const hr=ws.getRow(4);cols.forEach((c,i)=>{const x=hr.getCell(i+1);x.value=c;x.font={bold:true,color:{argb:"FFFFFFFF"}};x.fill=fill("FFF7A81B")});
  rows.forEach((r,i)=>{const row=ws.getRow(5+i);r.forEach((v,j)=>row.getCell(j+1).value=v)});
@@ -2877,7 +2877,7 @@ $("#sigFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!
 
 /* settings + header */
 $("#setForm").addEventListener("submit",async e=>{e.preventDefault();
- const o={balMode:$("#sBal").value,dues:{...(S.settings.dues||{}),[+$("#sYear").value||nowY()]:$("#sDue").value},remDay:$("#sRem").value,club:$("#sClub").value.trim()||DEF.club,clubAura:$("#sClubA").value.trim()||DEF.clubAura,clubId:$("#sCid").value.trim(),zone:$("#sZone").value.trim(),charter:$("#sCharter").value,feeAura:$("#sFeeA").value===""?"":+$("#sFeeA").value,year:+$("#sYear").value||nowY(),fee:+$("#sFee").value||0,inst:+$("#sInst").value,upi:$("#sUpi").value.trim(),tr:$("#sTr").value.trim(),trph:$("#sTrPh").value.trim(),pres:$("#sPres").value.trim(),sec:$("#sSec").value.trim(),hiddenMemberYears:Array.isArray(S.settings.hiddenMemberYears)?S.settings.hiddenMemberYears:[],fees:Object.fromEntries($$("#feeYears input").filter(i=>i.value!=="").map(i=>[i.dataset.y,+i.value]))};
+ const o={balMode:$("#sBal").value,dues:{...(S.settings.dues||{}),[+$("#sYear").value||nowY()]:$("#sDue").value},remDay:$("#sRem").value,club:$("#sClub").value.trim()||DEF.club,clubAura:$("#sClubA").value.trim(),clubId:$("#sCid").value.trim(),zone:$("#sZone").value.trim(),charter:$("#sCharter").value,feeAura:$("#sFeeA").value===""?"":+$("#sFeeA").value,year:+$("#sYear").value||nowY(),fee:+$("#sFee").value||0,inst:+$("#sInst").value,upi:$("#sUpi").value.trim(),tr:$("#sTr").value.trim(),trph:$("#sTrPh").value.trim(),pres:$("#sPres").value.trim(),sec:$("#sSec").value.trim(),hiddenMemberYears:Array.isArray(S.settings.hiddenMemberYears)?S.settings.hiddenMemberYears:[],fees:Object.fromEntries($$("#feeYears input").filter(i=>i.value!=="").map(i=>[i.dataset.y,+i.value]))};
  try{await put("config","settings",o);S.year=null;flash($("#setMsg"),t("saved"))}catch(err){fail(err)}});
 $("#yearSel").addEventListener("change",e=>{S.year=+e.target.value;render()});
 $("#clubSel").addEventListener("change",e=>{cf=e.target.value;render()});
