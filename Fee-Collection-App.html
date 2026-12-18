@@ -6092,7 +6092,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     <div class="grid3">
       <div class="field"><label>Voucher No</label><input id="vc_no" value="${esc(v.no)}"></div>
       <div class="field"><label>Date <span class="req">*</span></label><input type="date" id="vc_date" value="${esc(v.date)}"></div>
-      <div class="field"><label>Expense Category <span class="req">*</span></label><select id="vc_cat">${opts(cats, v.category)}</select></div>
+      <div class="field"><label>Expense Category <span class="req">*</span></label><div style="position:relative;display:flex;align-items:center"><input id="vc_cat" list="h360_expCatList" value="${esc(v.category || '')}" placeholder="Select or type category" style="padding-right:36px" autocomplete="off"><datalist id="h360_expCatList">${cats.map(x => `<option value="${esc(x)}">`).join('')}</datalist><span aria-hidden="true" style="position:absolute;right:1px;top:1px;bottom:1px;width:32px;display:flex;align-items:center;justify-content:center;color:var(--navy,#17365d);border-left:1px solid var(--line,#dce3f0);pointer-events:none;font-size:12px">▾</span><select id="vc_catDrop" aria-label="Choose Expense Category" title="Choose from existing categories" style="position:absolute;right:0;top:0;bottom:0;width:34px;opacity:0;cursor:pointer;padding:0;margin:0"><option value="" hidden></option>${opts(cats, v.category)}</select></div></div>
       <div class="field" style="grid-column:span 3"><label>Event / Project</label><select id="vc_ev">${opts(DB.events.map(e => ({ value: e.id, label: `${e.code} – ${e.name}` })), v.eventId, '— General / Club (no event) —')}</select></div>
       <div class="field"><label>Vendor / Supplier / Member <span class="req">*</span></label><input id="vc_vendor" list="h360_vendorList" value="${esc(v.vendor)}"><datalist id="h360_vendorList">${vendors.map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
       <div class="field"><label>Mobile</label><input id="vc_vm" value="${esc(v.vendorMobile)}"></div>
@@ -6105,6 +6105,17 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     </div><p id="vc_words" style="font-style:italic;color:var(--muted)"></p>`,
       `<button type="button" class="btn" onclick="this.closest('.modal-bg').remove()">Cancel</button><button type="button" class="btn primary" id="vcSave">💾 Save</button><button type="button" class="btn success" id="vcSavePrint">💾 Save &amp; Print Voucher</button>`, true);
     const q = s => w.querySelector(s);
+    const catIn = q('#vc_cat'), catDrop = q('#vc_catDrop');
+    if (catIn && catDrop) {
+      const syncCatDrop = () => { const val = catIn.value.trim(); catDrop.value = cats.includes(val) ? val : ''; };
+      catIn.addEventListener('input', syncCatDrop);
+      catDrop.addEventListener('change', () => {
+        if (!catDrop.value) return;
+        catIn.value = catDrop.value;
+        catIn.dispatchEvent(new Event('input', { bubbles: true }));
+        catIn.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    }
     let bill = v.bill;
     const calc = () => { const t = num(q('#vc_amt').value); q('#vc_words').textContent = t ? `Rupees ${numWords(t)} Only` : ''; };
     q('#vc_amt').oninput = calc; calc();
@@ -6118,13 +6129,18 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     });
     const doSave = async () => {
       const B = window.__RCSH_BRIDGE;
-      const d = { no: q('#vc_no').value.trim(), date: q('#vc_date').value, category: q('#vc_cat').value, eventId: q('#vc_ev').value, vendor: q('#vc_vendor').value.trim(), vendorMobile: q('#vc_vm').value.trim(),
+      const d = { no: q('#vc_no').value.trim(), date: q('#vc_date').value, category: q('#vc_cat').value.trim(), eventId: q('#vc_ev').value, vendor: q('#vc_vendor').value.trim(), vendorMobile: q('#vc_vm').value.trim(),
         amount: num(q('#vc_amt').value), particulars: q('#vc_part').value.trim(), paymentMode: q('#vc_mode').value, refNo: q('#vc_ref').value.trim(), paidBy: q('#vc_paidby').value.trim(), bill };
+      if (!d.category) return toast('Enter or select expense category', true), null;
       if (!d.vendor) return toast('Enter vendor / supplier name', true), null;
       if (!d.date) return toast('Select the date', true), null;
       if (!(d.amount > 0)) return toast('Enter the amount', true), null;
       if (!d.no) return toast('Voucher number is required', true), null;
       if (DB.vouchers.some(x => x.no === d.no && (!editing || x.id !== editing.id))) return toast('This voucher number already exists', true), null;
+      if (!DB.masters.expenseCategory.some(c => c.toLowerCase() === d.category.toLowerCase())) {
+        DB.masters.expenseCategory.push(d.category);
+        saveMastersConfig().catch(() => {});
+      }
       const vid = editing ? editing.id : uid();
       const oldHost = editing ? B.getState().vouchers.find(x => x.id === vid) : null;
       const matchedM = DB.members.find(m => mDisp(m).toLowerCase() === d.vendor.toLowerCase() || m.name.toLowerCase() === d.vendor.toLowerCase());
@@ -7752,7 +7768,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       const update = () => {
         const list = [];
         const kc = keywordCategory(DB.masters.expenseKeywords, q('#vc_part').value + ' ' + q('#vc_vendor').value);
-        if (kc && kc !== q('#vc_cat').value && DB.masters.expenseCategory.includes(kc)) list.push({ label: `Expense Category → <b>${esc(kc)}</b>`, apply: () => { q('#vc_cat').value = kc; update(); } });
+        if (kc && kc !== q('#vc_cat').value && DB.masters.expenseCategory.includes(kc)) list.push({ label: `Expense Category → <b>${esc(kc)}</b>`, apply: () => { q('#vc_cat').value = kc; q('#vc_cat').dispatchEvent(new Event('input', { bubbles: true })); update(); } });
         const ev = evById(q('#vc_ev').value), amt = num(q('#vc_amt').value);
         if (ev && num(ev.budget) && amt) {
           const spent = sum(DB.vouchers.filter(v => v.eventId === ev.id && v.id !== editingId), 'amount') + amt;
