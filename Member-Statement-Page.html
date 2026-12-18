@@ -28,14 +28,16 @@ h1,h2{line-height:1.1;margin:0}button,input{font:inherit;font-size:16px;color:in
 <body>
 <style>
 header{background:var(--blue);color:#fff;padding:22px 0 90px}
-.top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.top>div:first-child{flex:1 1 auto;min-width:0}
+.top-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex:none}
 header small{color:var(--gold);font-weight:700;font-size:14px;display:block}
 header h1{font-size:clamp(26px,6vw,38px);font-weight:800;margin-top:4px}
 header p{color:#c9d6ee;margin:10px 0 0}
-#inst{background:var(--gold);border:0;color:#13203a;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:800}
+#inst{display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;flex:none;background:var(--gold);border:0;color:#13203a;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:800}
 #inst[hidden],.ios[hidden]{display:none}
 header .ios{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 12px;font-size:14px;color:#fff}
-#lang{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:600}
+#lang{display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;flex:none;min-width:84px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer;font-weight:600;line-height:1.1}
 form{background:var(--bg);border-radius:18px;padding:22px;margin-top:-66px;box-shadow:0 8px 30px rgba(10,25,60,.18);border:1px solid var(--line)}
 label{display:block;font-weight:600;font-size:14px;color:var(--mute);margin-bottom:14px}
 input{display:block;width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;margin-top:4px}
@@ -44,7 +46,7 @@ input{display:block;width:100%;min-height:48px;border:1px solid var(--line);bord
 .note{font-size:13px;color:var(--mute)}
 </style>
 <header><div class="wrap">
- <div class="top"><div><small id="club">Rotary Club of Salem Happy &amp; Aura</small><h1 data-t="h">My subscription statement</h1></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button id="inst" type="button" hidden data-t="inst">📲 Install app</button><button id="lang" type="button">தமிழ்</button></div></div>
+ <div class="top"><div><small id="club">Rotary Club of Salem Happy &amp; Aura</small><h1 data-t="h">My subscription statement</h1></div><div class="top-acts"><button id="inst" type="button" hidden data-t="inst">📲 Install app</button><button id="lang" type="button">தமிழ்</button></div></div>
  <p class="ios" id="iosHint" hidden data-t="ios">On iPhone / iPad: tap Share, then “Add to Home Screen” to install this as an app.</p>
  <p data-t="sub">Enter your member ID and the mobile number registered with the club. You will see only your own account.</p>
 </div></header>
