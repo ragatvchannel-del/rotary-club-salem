@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Club Subscription &amp; Accounts</title>
+<link rel="manifest" href="/app.webmanifest">
+<meta name="theme-color" content="#17458f">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Club Accounts">
 <meta name="claude:search" content="A subscription fee collection app for a Rotary club: keep a member list, record dues payments by cash, UPI, cheque or bank, and see who has paid, who is on track and who is behind for the Rotary year. It sends WhatsApp reminders and receipts, works in English and Tamil, and looks like a clean blue-and-gold treasurer's ledger. Also known as dues tracker, membership fee register or club treasurer software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
@@ -95,6 +102,7 @@ nav a.on{background:var(--bg);color:var(--ink)}
     <div class="yr-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><select id="yearSel" aria-label="Rotary year"></select></div>
     <button id="layBtn" type="button" aria-label="Layout"></button>
     <button id="langBtn" type="button">தமிழ்</button>
+    <button id="pwaInstBtn" type="button" hidden style="background:var(--gold);color:#13203a;border-color:var(--gold);font-weight:800">📲 Install App</button>
    </div>
   </div>
   <div class="hero">
@@ -1302,6 +1310,73 @@ td .acts.rca .rb-img:not(.rb-off):hover{background:linear-gradient(180deg,#fff,#
 </style>
 <footer class="upf"><div class="wrap"><div><b data-t="upd_title">App updates</b><br><span id="verTxt">v2.0</span></div><button type="button" class="gbtn" id="chkUpd"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span data-t="upd_chk2" style="color:inherit;font-size:inherit">Update</span></button></div></footer>
 <div id="updBar" hidden><span id="updTxt"></span><button type="button" class="gbtn" id="updBtn"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span data-t="upd_btn" style="color:inherit;font-size:inherit">Update now</span></button></div>
+<style>
+#pwaPop{position:fixed;right:16px;bottom:16px;z-index:10001;width:min(390px,calc(100vw - 24px));background:linear-gradient(135deg,#0f2f66,#17458f);color:#fff;border:2px solid var(--gold);border-radius:18px;padding:16px;box-shadow:0 14px 36px rgba(8,20,52,.42);display:grid;gap:10px}
+#pwaPop[hidden]{display:none}
+#pwaPop .pw-top{display:flex;gap:12px;align-items:center}
+#pwaPop .pw-ic{width:48px;height:48px;border-radius:12px;border:2px solid var(--gold);background:#fff;flex:none;object-fit:contain}
+#pwaPop .pw-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+#pwaPop .pw-note{margin:0;font-size:13px;color:#dbe7ff}
+@media(max-width:760px){#pwaPop{left:12px;right:12px;width:auto;bottom:92px}}
+</style>
+<div id="pwaPop" hidden role="dialog" aria-label="Install app">
+ <div class="pw-top">
+  <img class="pw-ic" src="/icons/icon-192.png" alt="App icon" onerror="this.style.display='none'">
+  <div style="flex:1;min-width:0">
+   <b style="font-size:16px;display:block">📲 Download as App</b>
+   <p class="pw-note">Install on mobile, tablet, or PC for quick 1-tap access.</p>
+  </div>
+  <button type="button" id="pwaClose" aria-label="Close" style="min-height:32px;padding:0 10px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)">×</button>
+ </div>
+ <p class="pw-note" id="pwaHint" hidden></p>
+ <div class="pw-acts">
+  <button type="button" id="pwaLater" style="background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)">Not now</button>
+  <button type="button" id="pwaGo" class="gold" style="font-weight:800">⬇ Install App</button>
+ </div>
+</div>
+<script>
+(function(){
+ if(window.claude)return;
+ const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/app-sw.js",{scope:"/"}).catch(()=>{});
+ if(standalone)return;
+ const pop=document.getElementById("pwaPop"),btn=document.getElementById("pwaInstBtn"),
+  go=document.getElementById("pwaGo"),hint=document.getElementById("pwaHint"),
+  closeB=document.getElementById("pwaClose"),laterB=document.getElementById("pwaLater");
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ let ask=null;
+ const dismissed=()=>{try{return sessionStorage.getItem("rcsh-pwa-dim")==="1"}catch(e){return false}};
+ const setDim=()=>{try{sessionStorage.setItem("rcsh-pwa-dim","1")}catch(e){}};
+ function showHint(msg){if(hint){hint.textContent=msg;hint.hidden=false}}
+ function openPop(force){if(!pop)return;if(!force&&dismissed())return;pop.hidden=false}
+ if(btn)btn.hidden=false;
+ if(ios){
+  showHint("On iPhone / iPad Safari: tap Share (↑), then tap 'Add to Home Screen'.");
+  if(go)go.hidden=true;
+ }
+ setTimeout(()=>{if(!standalone&&!dismissed())openPop(false)},1200);
+ window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();ask=e;
+  if(go)go.hidden=false;if(hint)hint.hidden=true;
+  if(btn)btn.hidden=false;
+  openPop(false);
+ });
+ async function triggerInstall(){
+  if(ask){
+   ask.prompt();
+   try{const c=await ask.userChoice;if(c&&c.outcome==="accepted"){if(pop)pop.hidden=true;if(btn)btn.hidden=true}}catch(e){}
+   ask=null;return;
+  }
+  if(ios){showHint("Tap the Share icon (↑) at the bottom/top of Safari, then choose 'Add to Home Screen'.");openPop(true);return}
+  showHint("Click the Install icon (⊕) in your browser address bar, or open Browser Menu (⋮) → 'Install app' / 'Add to Home Screen'.");
+  openPop(true);
+ }
+ if(btn)btn.addEventListener("click",triggerInstall);
+ if(go)go.addEventListener("click",triggerInstall);
+ [closeB,laterB].forEach(x=>{if(x)x.addEventListener("click",()=>{setDim();if(pop)pop.hidden=true})});
+ window.addEventListener("appinstalled",()=>{if(pop)pop.hidden=true;if(btn)btn.hidden=true;ask=null});
+})();
+</script>
 
 <div class="dlg" id="dMem" role="dialog" aria-modal="true"><form class="box" id="memForm">
  <h3 id="memTitle" data-t="add_member">Add member</h3>
