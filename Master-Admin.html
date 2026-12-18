@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Master Admin – Secret Key License Manager</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+ --bg:#f4f7fc;--card:#ffffff;--ink:#13203a;--mute:#5b6b88;--line:#d9e2f2;
+ --blue:#17458f;--blue2:#0f2f66;--gold:#f7a81b;--ok:#1d7a46;--bad:#c0283a;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+a{color:inherit}
+button,input,select{font:inherit}
+button{cursor:pointer;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+button:hover{border-color:var(--blue)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.pri:hover{background:var(--blue2)}
+button.bad{color:var(--bad);border-color:#f2b8bf;background:#fff6f7}
+button.bad:hover{background:#fdecef}
+input,select{width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--blue) 30%,transparent);border-color:var(--blue)}
+label>span{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:5px}
+
+.top{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border-bottom:4px solid var(--gold);padding:16px 20px}
+.top-in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand h1{margin:0;font-size:22px;display:flex;align-items:center;gap:8px}
+.brand small{display:block;color:#c9d6ee;font-size:13px;margin-top:2px}
+.top-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top-btn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff}
+.top-btn:hover{background:rgba(255,255,255,.2)}
+.top-btn.gold{background:var(--gold);color:#13203a;border-color:var(--gold)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;color:var(--blue)}
+.kpi span{font-size:13px;color:var(--mute);font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 2px 10px rgba(15,35,80,.04)}
+.panel h2{margin:0 0 6px;font-size:20px;color:var(--blue)}
+.note{color:var(--mute);font-size:13px;margin:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid2 .full{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.code-row{display:flex;gap:8px;align-items:center}
+.code-row input{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+
+.created{margin-top:16px;padding:16px;border-radius:14px;border:2px solid var(--gold);background:#fffaf0}
+.created[hidden]{display:none}
+.created-key{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:22px;font-weight:900;letter-spacing:.08em;color:var(--blue);word-break:break-all;margin:8px 0 10px}
+.wa{background:#1d7a46;color:#fff;border:0;text-decoration:none;display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:10px;font-weight:700}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;font-size:13px}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.pill.on{background:#e7f6ec;color:#116530;border:1px solid #8fd1a6}
+.pill.off{background:#fff4db;color:#8a5300;border:1px solid #f0c36d}
+.pill.warn{background:#fdecea;color:#9b1c1c;border:1px solid #f5a6a6}
+.pill.ws{background:#eef4ff;color:#17458f;border:1px solid #bdd2f7}
+
+.key-cell{display:inline-flex;align-items:center;gap:6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:800;font-size:13px;background:var(--bg);border:1px solid var(--line);padding:5px 9px;border-radius:8px;white-space:nowrap}
+.mini{min-height:32px;padding:0 10px;font-size:12px;border-radius:8px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.sub{font-size:12px;color:var(--mute);margin-top:3px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.cards{display:none;gap:12px;margin-top:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);display:grid;gap:8px}
+.card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+
+#loginWrap{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--bg);padding:16px}
+#loginWrap[hidden]{display:none}
+#loginWrap form{width:min(400px,100%);display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;border-top:6px solid var(--gold);box-shadow:0 14px 36px rgba(10,25,60,.14)}
+#loginWrap h2{margin:0;color:var(--blue);font-size:22px}
+.err{color:var(--bad);font-size:13px;font-weight:700;min-height:1.3em}
+
+@media(max-width:860px){
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .table-wrap{display:none}.cards{display:grid}
+}
+@media(max-width:600px){
+ .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="loginWrap">
+ <form id="loginForm">
+  <h2>🛡 Master Admin Panel</h2>
+  <p class="note">Software Owner Sign In – Secret Key Generator &amp; License Control</p>
+  <label><span>Officer Email</span><input type="email" id="lgEmail" autocomplete="username" placeholder="rotaryraga@gmail.com" required></label>
+  <label><span>Password</span><input type="password" id="lgPass" autocomplete="current-password" required></label>
+  <button type="submit" class="pri" id="lgBtn">Sign in to Master Admin</button>
+  <div class="err" id="lgErr" role="alert"></div>
+ </form>
+</div>
+
+<div id="appShell" hidden>
+ <header class="top">
+  <div class="top-in">
+   <div class="brand">
+    <h1>🔑 Master Admin Panel</h1>
+    <small id="adminEmail">Seller License &amp; Secret Key Control</small>
+   </div>
+   <div class="top-acts">
+    <a class="top-btn gold" id="openClubBtn" href="/" title="Open your Rotary Club of Salem Happy app">🏛 Open My Club (Salem Happy)</a>
+    <button type="button" class="top-btn" id="outBtn">Sign out</button>
+   </div>
+  </div>
+ </header>
+
+ <main class="wrap">
+  <div class="kpis">
+   <div class="kpi"><b id="kTotal">0</b><span>Total Keys Issued</span></div>
+   <div class="kpi"><b id="kActive" style="color:var(--ok)">0</b><span>Active Buyer Keys</span></div>
+   <div class="kpi"><b id="kPaused" style="color:var(--bad)">0</b><span>Paused / Expired</span></div>
+   <div class="kpi"><b id="kClubs">0</b><span>Isolated Buyer Clubs</span></div>
+  </div>
+
+  <form class="panel" id="genForm">
+   <h2>＋ Generate Buyer Secret Key</h2>
+   <p class="note" style="margin-bottom:14px">Each buyer logs in on the main app using <strong>only their Secret Key</strong> into their own isolated empty workspace. Buyers cannot view this Master Admin panel or your club data.</p>
+   <div class="grid2">
+    <label><span>Customer Club / Organization Name</span><input id="skClubName" placeholder="e.g. Rotary Club of Madurai (pre-fills their club name)"></label>
+    <label><span>Holder / License Label *</span><input id="skLabel" required placeholder="e.g. Madurai Club License, Buyer Phone 1"></label>
+    <label><span>Club Workspace</span>
+     <select id="skWsMode">
+      <option value="__new__">✨ New Empty Club Workspace (Separate Buyer Data)</option>
+     </select>
+    </label>
+    <div>
+     <label for="skCode"><span>Secret Key Code *</span></label>
+     <div class="code-row">
+      <input id="skCode" required placeholder="RCSH-XXXX-XXXX-XXXX">
+      <button type="button" id="skRandBtn" style="white-space:nowrap">🎲 Random</button>
+     </div>
+    </div>
+    <label><span>Validity / Expiry</span>
+     <select id="skExpPreset">
+      <option value="">Lifetime (Never expires)</option>
+      <option value="1">1 Day (Demo)</option>
+      <option value="7">7 Days (Trial)</option>
+      <option value="30">30 Days (1 Month)</option>
+      <option value="90">90 Days (3 Months)</option>
+      <option value="365">1 Year (Annual)</option>
+      <option value="custom">Custom Date &amp; Time</option>
+     </select>
+    </label>
+    <label id="skExpCustomWrap" hidden><span>Expires on (Date &amp; Time)</span><input id="skExpCustom" type="datetime-local"></label>
+    <label class="full"><span>Seller Notes (optional)</span><input id="skNotes" placeholder="e.g. Paid ₹5,000 · Buyer mobile 98xxxxxxxx"></label>
+   </div>
+   <div class="row" style="margin-top:16px">
+    <button type="submit" class="pri" id="skCreateBtn">🔑 Generate Secret Key</button>
+    <span class="note" id="skGenMsg" role="status"></span>
+   </div>
+
+   <div class="created" id="skCreatedBox" hidden>
+    <div style="font-weight:800;font-size:15px">✅ Secret Key Ready for <span id="skCreatedLabel"></span></div>
+    <div class="created-key" id="skCreatedVal"></div>
+    <div class="note" id="skCreatedWs" style="margin-bottom:10px"></div>
+    <div class="row" style="gap:8px">
+     <button type="button" class="pri" id="skCreatedCopy">📋 Copy Secret Key</button>
+     <a class="wa" id="skCreatedWa" target="_blank" rel="noopener">💬 Send Key on WhatsApp</a>
+    </div>
+   </div>
+  </form>
+
+  <div class="panel">
+   <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <h2 style="margin:0">🗝 Issued Secret Keys (<span id="skCount">0</span>)</h2>
+    <div class="row" style="gap:8px">
+     <button type="button" id="skRefreshBtn">↻ Refresh</button>
+    </div>
+   </div>
+   <div class="row" style="margin-bottom:12px">
+    <input id="skSearch" placeholder="Search club, holder, secret key, workspace or notes…" style="flex:1 1 260px">
+    <div class="chips" id="skFilterChips">
+     <button type="button" class="chip on" data-f="all">All</button>
+     <button type="button" class="chip" data-f="active">Active</button>
+     <button type="button" class="chip" data-f="inactive">Paused / Expired</button>
+    </div>
+   </div>
+   <p class="note" id="skStatusMsg" role="status" style="margin-bottom:10px"></p>
+   <div id="skEmpty" class="note" style="padding:12px 0">Loading secret keys…</div>
+   <div class="table-wrap" id="skTableWrap" hidden>
+    <table>
+     <thead>
+      <tr>
+       <th>Club / Holder</th>
+       <th>Secret Key</th>
+       <th>Workspace</th>
+       <th>Status &amp; Expiry</th>
+       <th>Last Login</th>
+       <th>Actions</th>
+      </tr>
+     </thead>
+     <tbody id="skTbody"></tbody>
+    </table>
+   </div>
+   <div class="cards" id="skCards"></div>
+  </div>
+ </main>
+</div>
+
+<script>
+(function(){
+ const URL_="https://blusagrvzbgkgdrzmkif.supabase.co";
+ const KEY="sb_publishable_wKwKI9GFd_36aNedYW9fJw_YZso__A9";
+ const sb=supabase.createClient(URL_,KEY);
+ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const flash=(el,m)=>{el.textContent=m;setTimeout(()=>{if(el.textContent===m)el.textContent=""},3200)};
+ const CHARS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+ let state={keys:[]},filter="all",revealed=new Set(),me="";
+
+ function genCode(){
+  const a=new Uint8Array(12);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
+  else for(let i=0;i<12;i++)a[i]=Math.floor(Math.random()*256);
+  const seg=s=>Array.from(a.slice(s,s+4),b=>CHARS[b%CHARS.length]).join("");
+  return"RCSH-"+seg(0)+"-"+seg(4)+"-"+seg(8);
+ }
+ function maskKey(k){const p=String(k||"").split("-");return p.length>=4?p[0]+"-••••-••••-"+p[p.length-1]:(k.slice(0,4)+"••••"+k.slice(-4))}
+ function fmtDt(iso){if(!iso)return"—";try{return new Date(iso).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}catch(e){return String(iso).slice(0,16)}}
+ function keyStatus(r){
+  if(!r.active)return{cls:"off",txt:"⏸ Paused",live:false};
+  if(r.expires_at&&new Date(r.expires_at).getTime()<=Date.now())return{cls:"warn",txt:"⌛ Expired",live:false};
+  return{cls:"on",txt:"● Active",live:true};
+ }
+ async function copyTxt(txt,msgEl){
+  try{await navigator.clipboard.writeText(txt);flash(msgEl,"Copied to clipboard.")}
+  catch(e){flash(msgEl,"Copy blocked – please select and copy manually.")}
+ }
+ function twoStep(btn,fn){
+  if(btn.dataset.arm){fn();delete btn.dataset.arm;btn.textContent="Delete"}
+  else{btn.dataset.arm="1";btn.textContent="Confirm?";setTimeout(()=>{if(btn.dataset.arm){delete btn.dataset.arm;btn.textContent="Delete"}},4000)}
+ }
+
+ function populateWorkspaces(){
+  const sel=$("#skWsMode"),cur=sel.value,wsMap=new Map();
+  state.keys.forEach(r=>{
+   if(r.workspace_id&&r.workspace_id!=="default"&&!wsMap.has(r.workspace_id)){
+    wsMap.set(r.workspace_id,(r.club_name||r.label)+" ("+r.workspace_id+")");
+   }
+  });
+  sel.innerHTML='<option value="__new__">✨ New Empty Club Workspace (Separate Buyer Data)</option>'
+   +[...wsMap.entries()].map(([id,name])=>`<option value="${esc(id)}">🔗 Add Key to Existing: ${esc(name)}</option>`).join("");
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+ }
+
+ function render(){
+  const buyers=state.keys.filter(r=>r.workspace_id!=="default");
+  const activeCount=buyers.filter(r=>keyStatus(r).live).length;
+  const pausedCount=buyers.length-activeCount;
+  const wsSet=new Set(buyers.map(r=>r.workspace_id).filter(Boolean));
+  $("#kTotal").textContent=String(state.keys.length);
+  $("#kActive").textContent=String(activeCount);
+  $("#kPaused").textContent=String(pausedCount);
+  $("#kClubs").textContent=String(wsSet.size);
+  $("#skCount").textContent=String(state.keys.length);
+
+  const q=($("#skSearch").value||"").trim().toLowerCase();
+  const rows=state.keys.filter(r=>{
+   const st=keyStatus(r);
+   if(filter==="active"&&!st.live)return false;
+   if(filter==="inactive"&&st.live)return false;
+   if(!q)return true;
+   return[r.club_name,r.label,r.key_code,r.workspace_id,r.notes].some(x=>String(x||"").toLowerCase().includes(q));
+  });
+
+  const emp=$("#skEmpty"),tw=$("#skTableWrap"),tb=$("#skTbody"),cards=$("#skCards");
+  if(!rows.length){
+   emp.textContent=state.keys.length?"No matching secret keys.":"No secret keys issued yet. Create one above.";
+   emp.hidden=false;tw.hidden=true;cards.innerHTML="";return;
+  }
+  emp.hidden=true;tw.hidden=false;
+
+  tb.innerHTML=rows.map(r=>{
+   const st=keyStatus(r),rev=revealed.has(r.id),disp=rev?r.key_code:maskKey(r.key_code),isMaster=r.workspace_id==="default";
+   return`<tr data-id="${esc(r.id)}">
+    <td><b>${esc(r.club_name||r.label)}</b><div class="sub">${esc(r.label)}</div>${r.notes?`<div class="sub">${esc(r.notes)}</div>`:""}<div class="sub">Created ${esc(fmtDt(r.created_at))}</div></td>
+    <td><div class="key-cell"><span>${esc(disp)}</span><button type="button" class="mini" data-sk="eye">${rev?"🙈":"👁"}</button><button type="button" class="mini" data-sk="copy">📋</button></div></td>
+    <td><span class="pill ${isMaster?"off":"ws"}">${isMaster?"🛡 Master Club":"🏢 "+esc(r.workspace_id||"—")}</span></td>
+    <td><span class="pill ${st.cls}">${st.txt}</span><div class="sub">${r.expires_at?"Expires: "+esc(fmtDt(r.expires_at)):"Lifetime"}</div></td>
+    <td>${r.last_used_at?`<div>${esc(fmtDt(r.last_used_at))}</div><div class="sub">${esc(r.last_used_by||"")}</div>`:`<span class="note">Never used</span>`}</td>
+    <td><div class="acts">
+     <button type="button" class="mini" data-sk="wa">💬 Send</button>
+     <button type="button" class="mini" data-sk="toggle">${r.active?"⏸ Pause":"▶ Enable"}</button>
+     <button type="button" class="mini bad" data-sk="del">Delete</button>
+    </div></td>
+   </tr>`;
+  }).join("");
+
+  cards.innerHTML=rows.map(r=>{
+   const st=keyStatus(r),rev=revealed.has(r.id),disp=rev?r.key_code:maskKey(r.key_code),isMaster=r.workspace_id==="default";
+   return`<div class="card" data-id="${esc(r.id)}">
+    <div class="card-top"><div><b>${esc(r.club_name||r.label)}</b><div class="sub">${esc(r.label)}</div>${r.notes?`<div class="sub">${esc(r.notes)}</div>`:""}</div><span class="pill ${st.cls}">${st.txt}</span></div>
+    <div class="key-cell" style="justify-self:start"><span>${esc(disp)}</span><button type="button" class="mini" data-sk="eye">${rev?"🙈":"👁"}</button><button type="button" class="mini" data-sk="copy">📋 Copy</button></div>
+    <div class="sub">Workspace: <b>${isMaster?"Master Club":esc(r.workspace_id||"—")}</b> · ${r.expires_at?"Expires: "+esc(fmtDt(r.expires_at)):"Lifetime"}</div>
+    <div class="sub">Last login: ${r.last_used_at?esc(fmtDt(r.last_used_at)):"Never used"}</div>
+    <div class="acts">
+     <button type="button" class="mini" data-sk="wa">💬 WhatsApp</button>
+     <button type="button" class="mini" data-sk="toggle">${r.active?"⏸ Pause":"▶ Enable"}</button>
+     <button type="button" class="mini bad" data-sk="del">Delete</button>
+    </div>
+   </div>`;
+  }).join("");
+ }
+
+ async function loadKeys(){
+  const{data,error}=await sb.from("secret_access_keys").select("*").order("created_at",{ascending:false});
+  if(error)throw error;
+  state.keys=data||[];
+  populateWorkspaces();
+  render();
+ }
+
+ async function boot(){
+  const{data}=await sb.auth.getSession();
+  if(data.session){
+   const{data:ok,error}=await sb.rpc("is_officer");
+   if(!error&&ok){
+    me=data.session.user.email||"Master Admin";
+    $("#adminEmail").textContent="Signed in as "+me+" · Seller License Control";
+    $("#loginWrap").hidden=true;
+    $("#appShell").hidden=false;
+    $("#skCode").value=genCode();
+    await loadKeys();
+    return;
+   }
+   await sb.auth.signOut({scope:"local"});
+  }
+  $("#loginWrap").hidden=false;
+  $("#appShell").hidden=true;
+ }
+
+ $("#loginForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  $("#lgErr").textContent="";
+  $("#lgBtn").disabled=true;
+  try{
+   const{error}=await sb.auth.signInWithPassword({email:$("#lgEmail").value.trim(),password:$("#lgPass").value});
+   if(error){$("#lgErr").textContent=/invalid/i.test(error.message)?"Wrong email or password.":error.message;return}
+   const{data:ok,error:oe}=await sb.rpc("is_officer");
+   if(oe||!ok){await sb.auth.signOut({scope:"local"});$("#lgErr").textContent="This email is not authorized as Master Admin.";return}
+   await boot();
+  }finally{$("#lgBtn").disabled=false}
+ });
+
+ $("#openClubBtn").href=/\.html$/i.test(location.pathname)?"Fee-Collection-App.html?master=1":"/?master=1";
+ $("#outBtn").addEventListener("click",async()=>{await sb.auth.signOut();location.reload()});
+ $("#skRandBtn").addEventListener("click",()=>{$("#skCode").value=genCode()});
+ $("#skExpPreset").addEventListener("change",e=>{$("#skExpCustomWrap").hidden=e.target.value!=="custom"});
+ $("#skSearch").addEventListener("input",render);
+ $("#skRefreshBtn").addEventListener("click",()=>loadKeys().then(()=>flash($("#skStatusMsg"),"Refreshed.")).catch(e=>{$("#skStatusMsg").textContent=e.message||e}));
+ $("#skFilterChips").addEventListener("click",e=>{
+  const b=e.target.closest("[data-f]");if(!b)return;
+  filter=b.dataset.f;
+  $$("#skFilterChips .chip").forEach(c=>c.classList.toggle("on",c===b));
+  render();
+ });
+
+ $("#genForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const clubName=$("#skClubName").value.trim(),label=$("#skLabel").value.trim(),wsMode=$("#skWsMode").value,code=$("#skCode").value.trim().toUpperCase(),notes=$("#skNotes").value.trim(),pre=$("#skExpPreset").value;
+  if(!label||!code){$("#skGenMsg").textContent="Enter holder label and secret key.";return}
+  let exp=null;
+  if(pre==="custom"){const v=$("#skExpCustom").value;if(!v){$("#skGenMsg").textContent="Select expiry date & time.";return}exp=new Date(v).toISOString()}
+  else if(pre){exp=new Date(Date.now()+Number(pre)*86400000).toISOString()}
+  const ws=wsMode==="__new__"?"ws_"+(window.crypto&&crypto.randomUUID?crypto.randomUUID().slice(0,8):Date.now().toString(36)):wsMode;
+  $("#skCreateBtn").disabled=true;
+  try{
+   const{data:row,error}=await sb.from("secret_access_keys").insert({
+    label,club_name:clubName,workspace_id:ws,key_code:code,allowed_email:"",expires_at:exp,notes,active:true,created_by:me
+   }).select().single();
+   if(error)throw error;
+   $("#skCreatedLabel").textContent=row.club_name?row.club_name+" ("+row.label+")":row.label;
+   $("#skCreatedVal").textContent=row.key_code;
+   $("#skCreatedWs").textContent="Isolated Club Workspace: "+row.workspace_id;
+   const appUrl=location.origin+"/";
+   const invite=`*${row.club_name||"Club Subscription & Accounts Software"}*\n\nYour Software Access Secret Key:\n*${row.key_code}*\n\nLogin Link: ${appUrl}\n(Open link -> enter this Secret Key -> Unlock)${row.expires_at?"\nValid until: "+fmtDt(row.expires_at):""}\n\nKeep this Secret Key private.`;
+   $("#skCreatedWa").href="https://wa.me/?text="+encodeURIComponent(invite);
+   $("#skCreatedBox").hidden=false;
+   $("#skClubName").value="";$("#skLabel").value="";$("#skNotes").value="";$("#skExpPreset").value="";$("#skExpCustomWrap").hidden=true;
+   $("#skCode").value=genCode();
+   flash($("#skGenMsg"),"Secret key created.");
+   await loadKeys();
+  }catch(err){
+   $("#skGenMsg").textContent=/duplicate|unique/i.test(err.message||"")?"This key code already exists – click Random for a new one.":(err.message||String(err));
+  }finally{$("#skCreateBtn").disabled=false}
+ });
+
+ $("#skCreatedCopy").addEventListener("click",()=>copyTxt($("#skCreatedVal").textContent,$("#skGenMsg")));
+
+ function handleRowClick(e){
+  const btn=e.target.closest("[data-sk]");if(!btn)return;
+  const wrap=btn.closest("[data-id]"),id=wrap&&wrap.dataset.id;if(!id)return;
+  const r=state.keys.find(x=>x.id===id);if(!r)return;
+  const act=btn.dataset.sk;
+  if(act==="eye"){revealed.has(id)?revealed.delete(id):revealed.add(id);render()}
+  else if(act==="copy"){copyTxt(r.key_code,$("#skStatusMsg"))}
+  else if(act==="wa"){
+   const appUrl=location.origin+"/";
+   const invite=`*${r.club_name||"Club Subscription & Accounts Software"}*\n\nYour Software Access Secret Key:\n*${r.key_code}*\n\nLogin Link: ${appUrl}\n(Open link -> enter this Secret Key -> Unlock)${r.expires_at?"\nValid until: "+fmtDt(r.expires_at):""}\n\nKeep this Secret Key private.`;
+   window.open("https://wa.me/?text="+encodeURIComponent(invite),"_blank","noopener");
+  }
+  else if(act==="toggle"){
+   sb.from("secret_access_keys").update({active:!r.active}).eq("id",r.id).then(({error})=>{
+    if(error){$("#skStatusMsg").textContent=error.message;return}
+    flash($("#skStatusMsg"),r.active?"Customer key paused (locked out).":"Customer key enabled.");
+    loadKeys();
+   });
+  }
+  else if(act==="del"){
+   twoStep(btn,()=>{
+    sb.from("secret_access_keys").delete().eq("id",r.id).then(({error})=>{
+     if(error){$("#skStatusMsg").textContent=error.message;return}
+     flash($("#skStatusMsg"),"Key deleted.");
+     loadKeys();
+    });
+   });
+  }
+ }
+ $("#skTbody").addEventListener("click",handleRowClick);
+ $("#skCards").addEventListener("click",handleRowClick);
+
+ boot();
+})();
+</script>
+</body>
+</html>

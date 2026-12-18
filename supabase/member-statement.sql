@@ -1,14 +1,90 @@
--- Rotary Club of Salem Happy – live members' statement & Event/Project portal RPC
--- Paste this whole file into Supabase -> SQL Editor -> New query -> Run. Safe to run again.
--- Enforces:
---   1. Only authenticated active member (Member ID + 10-digit registered mobile) can query.
---   2. Members NEVER see club-wide Subscription payments, subscription counts, or other members' fees.
---   3. Event & Project Portal data and saves are accessible ONLY while Admin's tick box is ON and before Valid Until Date/Time expires.
+-- Rotary Club of Salem Happy & Multi-Tenant Buyer Clubs – Members' Statement & Event/Project Portal RPC
+-- Supports:
+--   * Default / Salem Happy Club (p_ws is null or '' or 'default') -> public.app_docs
+--   * Buyer Club Workspaces (p_ws = 'ws_...') -> public.tenant_docs (only while an active, non-expired Secret Key exists for that workspace!)
+
+drop function if exists public._portal_docs(text);
+create or replace function public._portal_docs(p_ws text default null)
+returns table (col text, id text, data jsonb)
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_ws text := nullif(trim(coalesce(p_ws, '')), '');
+begin
+  if v_ws is null or v_ws = 'default' then
+    return query select d.col, d.id, d.data from public.app_docs d;
+  else
+    if not exists (
+      select 1 from public.secret_access_keys k
+      where k.workspace_id = v_ws
+        and k.active = true
+        and (k.expires_at is null or now() <= k.expires_at)
+    ) then
+      return;
+    end if;
+    return query select t.col, t.id, t.data from public.tenant_docs t where t.workspace_id = v_ws;
+  end if;
+end $$;
+
+revoke all on function public._portal_docs(text) from public, anon, authenticated;
+
+drop function if exists public.member_portal_club(text);
+create or replace function public.member_portal_club(p_ws text default null)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_ws text := nullif(trim(coalesce(p_ws, '')), '');
+  v_club text := '';
+  v_active boolean := true;
+begin
+  if v_ws is null or v_ws = 'default' then
+    select coalesce(nullif(trim(d.data->>'club'), ''), 'Rotary Club of Salem Happy & Aura') into v_club
+    from public.app_docs d where d.col = 'config' and d.id = 'settings' limit 1;
+    return jsonb_build_object('ok', true, 'club', coalesce(nullif(v_club, ''), 'Rotary Club of Salem Happy & Aura'), 'active', true);
+  end if;
+
+  select exists (
+    select 1 from public.secret_access_keys k
+    where k.workspace_id = v_ws
+      and k.active = true
+      and (k.expires_at is null or now() <= k.expires_at)
+  ) into v_active;
+
+  if not v_active then
+    return jsonb_build_object('ok', false, 'club', '', 'active', false);
+  end if;
+
+  select nullif(trim(t.data->>'club'), '') into v_club
+  from public.tenant_docs t where t.workspace_id = v_ws and t.col = 'config' and t.id = 'settings' limit 1;
+
+  if v_club is null then
+    select coalesce(nullif(trim(k.club_name), ''), nullif(trim(k.label), ''), 'Club Subscription') into v_club
+    from public.secret_access_keys k where k.workspace_id = v_ws order by k.created_at desc limit 1;
+  end if;
+
+  return jsonb_build_object('ok', true, 'club', coalesce(v_club, 'Club Subscription'), 'active', true);
+end $$;
+
+revoke all on function public.member_portal_club(text) from public;
+grant execute on function public.member_portal_club(text) to anon, authenticated;
 
 drop function if exists public.member_portal_window();
-create or replace function public.member_portal_window(p_member_id text default null, p_member_no text default null)
+drop function if exists public.member_portal_window(text, text);
+drop function if exists public.member_portal_window(text, text, text);
+create or replace function public.member_portal_window(p_member_id text default null, p_member_no text default null, p_ws text default null)
 returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
 declare
   h360_data jsonb;
   mp jsonb;
@@ -22,7 +98,7 @@ declare
   mem_ok boolean := true;
   active boolean := false;
 begin
-  select d.data into h360_data from app_docs d where d.col = 'config' and d.id = 'h360' limit 1;
+  select d.data into h360_data from public._portal_docs(p_ws) d where d.col = 'config' and d.id = 'h360' limit 1;
   mp := coalesce(h360_data->'settings'->'memberPortal', '{}'::jsonb);
   if jsonb_typeof(mp->'enabled') = 'boolean' then
     en := (mp->>'enabled')::boolean;
@@ -65,10 +141,17 @@ begin
   );
 end $$;
 
-create or replace function public.member_statement(p_id text, p_phone text)
+drop function if exists public.member_statement(text, text);
+drop function if exists public.member_statement(text, text, text);
+create or replace function public.member_statement(p_id text, p_phone text, p_ws text default null)
 returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
 declare
+  v_ws text := nullif(trim(coalesce(p_ws, '')), '');
   nid text := lower(regexp_replace(coalesce(p_id, ''), '\s', '', 'g'));
   ph  text := right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 10);
   m   record;
@@ -78,11 +161,13 @@ declare
   h360_data jsonb;
   ep jsonb := null;
   hidden_yrs int[] := '{}'::int[];
+  fallback_club text := '';
+  st_obj jsonb;
 begin
   if length(nid) = 0 or length(ph) <> 10 then return null; end if;
 
   select d.id, d.data into m
-  from app_docs d
+  from public._portal_docs(v_ws) d
   where d.col = 'members'
     and lower(regexp_replace(coalesce(d.data->>'no', ''), '\s', '', 'g')) = nid
     and right(regexp_replace(coalesce(d.data->>'phone', ''), '\D', '', 'g'), 10) = ph
@@ -90,16 +175,16 @@ begin
   limit 1;
 
   if not found then
-    perform pg_sleep(0.7);          -- slows down guessing
+    perform pg_sleep(0.7);
     return null;
   end if;
 
   select coalesce(array_agg(x::int), '{}'::int[]) into hidden_yrs
-  from app_docs s,
+  from public._portal_docs(v_ws) s,
        jsonb_array_elements_text(coalesce(s.data->'hiddenMemberYears', '[]'::jsonb)) x
   where s.col = 'config' and s.id = 'settings' and x ~ '^\d{4}$';
 
-  win := public.member_portal_window(m.id, coalesce(m.data->>'no', ''));
+  win := public.member_portal_window(m.id, coalesce(m.data->>'no', ''), v_ws);
   mp_active := coalesce((win->>'active')::boolean, false);
   mp_ev_id := trim(coalesce(win->>'allowedEventId', ''));
   h360_data := coalesce(win->'h360', '{}'::jsonb);
@@ -108,14 +193,14 @@ begin
     ep := jsonb_build_object(
       'events', coalesce((
         select jsonb_agg((pj.data || jsonb_build_object('id', pj.id)) order by pj.data->>'date' desc, pj.id desc)
-        from app_docs pj where pj.col = 'projects'
+        from public._portal_docs(v_ws) pj where pj.col = 'projects'
           and (mp_ev_id = '' or pj.id = mp_ev_id)
       ), '[]'::jsonb),
       'receipts', coalesce((
         select jsonb_agg(r_obj order by (r_obj->>'date') desc)
         from (
           select (r.data || jsonb_build_object('id', r.id, '_src', 'h360_receipts')) as r_obj
-          from app_docs r
+          from public._portal_docs(v_ws) r
           where r.col = 'h360_receipts'
             and coalesce(r.data->>'type', '') <> 'Subscription Receipt'
             and lower(coalesce(r.data->>'category', '')) <> 'subscription'
@@ -145,7 +230,7 @@ begin
             'club', coalesce(v.data->>'club', 'main'),
             'at', coalesce(v.data->>'at', '')
           ) as r_obj
-          from app_docs v
+          from public._portal_docs(v_ws) v
           where v.col = 'vouchers'
             and v.data->>'kind' = 'inc'
             and lower(coalesce(v.data->>'cat', '')) <> 'subscription'
@@ -155,14 +240,14 @@ begin
       ), '[]'::jsonb),
       'vouchers', coalesce((
         select jsonb_agg((v.data || jsonb_build_object('id', v.id)) order by v.data->>'date' desc)
-        from app_docs v
+        from public._portal_docs(v_ws) v
         where v.col = 'vouchers'
           and coalesce(v.data->>'kind', 'exp') <> 'inc'
           and (mp_ev_id = '' or coalesce(v.data->>'proj', '') = mp_ev_id)
       ), '[]'::jsonb),
       'sponsors', coalesce((
         select jsonb_agg((sp.data || jsonb_build_object('id', sp.id)) order by sp.data->>'name')
-        from app_docs sp where sp.col = 'h360_sponsors'
+        from public._portal_docs(v_ws) sp where sp.col = 'h360_sponsors'
       ), '[]'::jsonb),
       'members', coalesce((
         select jsonb_agg(jsonb_build_object(
@@ -175,7 +260,7 @@ begin
           'gen', mb.data->'gen',
           'photo', case when mb.data->>'photo' like 'data:image/%' then mb.data->>'photo' else '' end
         ) order by mb.data->>'name')
-        from app_docs mb
+        from public._portal_docs(v_ws) mb
         where mb.col = 'members'
           and coalesce(mb.data->>'active', 'true') <> 'false'
       ), '[]'::jsonb),
@@ -184,52 +269,68 @@ begin
     );
   end if;
 
+  select jsonb_build_object('club', s.data->'club', 'clubAura', s.data->'clubAura', 'year', s.data->'year',
+           'fee', s.data->'fee', 'feeAura', s.data->'feeAura', 'fees', s.data->'fees',
+           'upi', s.data->'upi', 'tr', s.data->'tr', 'dues', s.data->'dues',
+           'pres', s.data->'pres', 'sec', s.data->'sec',
+           'zone', s.data->'zone', 'clubId', s.data->'clubId',
+           'hiddenYears', to_jsonb(hidden_yrs))
+  into st_obj
+  from public._portal_docs(v_ws) s where s.col = 'config' and s.id = 'settings';
+
+  if st_obj is null and v_ws is not null and v_ws <> 'default' then
+    select coalesce(nullif(trim(k.club_name), ''), nullif(trim(k.label), ''), 'My Club') into fallback_club
+    from public.secret_access_keys k where k.workspace_id = v_ws order by k.created_at desc limit 1;
+    st_obj := jsonb_build_object('club', fallback_club, 'clubAura', '', 'hiddenYears', to_jsonb(hidden_yrs));
+  end if;
+
   return jsonb_build_object(
     'id', m.id,
     'member', m.data - 'photo',
     'photo', case when m.data->>'photo' like 'data:image/%' then m.data->>'photo' end,
     'sigs', coalesce((
       select jsonb_object_agg(g.id, g.data->>'img')
-      from app_docs g where g.col = 'sigs' and g.id in ('sec', 'pres', 'tr', 'seal')
+      from public._portal_docs(v_ws) g where g.col = 'sigs' and g.id in ('sec', 'pres', 'tr', 'seal')
         and g.data->>'img' like 'data:image/%'), '{}'::jsonb),
     'payments', coalesce((
       select jsonb_agg(jsonb_build_object('date', p.data->>'date', 'no', p.data->>'no',
                'mode', p.data->>'mode', 'amt', p.data->'amt', 'yr', p.data->'yr', 'at', p.data->>'at'))
-      from app_docs p where p.col = 'payments' and p.data->>'mid' = m.id
+      from public._portal_docs(v_ws) p where p.col = 'payments' and p.data->>'mid' = m.id
         and not (coalesce(case when coalesce(p.data->>'yr','') ~ '^\d{4}$' then (p.data->>'yr')::int else 0 end, 0) = any(hidden_yrs))), '[]'::jsonb),
-    'settings', coalesce((
-      select jsonb_build_object('club', s.data->'club', 'clubAura', s.data->'clubAura', 'year', s.data->'year',
-               'fee', s.data->'fee', 'feeAura', s.data->'feeAura', 'fees', s.data->'fees',
-               'upi', s.data->'upi', 'tr', s.data->'tr', 'dues', s.data->'dues',
-               'pres', s.data->'pres', 'sec', s.data->'sec',
-               'zone', s.data->'zone', 'clubId', s.data->'clubId',
-               'hiddenYears', to_jsonb(hidden_yrs))
-      from app_docs s where s.col = 'config' and s.id = 'settings'), '{}'::jsonb),
+    'settings', coalesce(st_obj, '{}'::jsonb),
     'projects', coalesce((
       select jsonb_agg(jsonb_build_object('name', pj.data->>'name', 'date', pj.data->>'date',
                'items', coalesce((
                   select jsonb_agg(jsonb_build_object('date', v.data->>'date', 'pur', v.data->>'pur',
                            'cat', v.data->>'cat', 'amt', v.data->'amt') order by v.data->>'date')
-                  from app_docs v where v.col = 'vouchers' and v.data->>'proj' = pj.id
+                  from public._portal_docs(v_ws) v where v.col = 'vouchers' and v.data->>'proj' = pj.id
                     and coalesce(v.data->>'kind', 'exp') <> 'inc'), '[]'::jsonb))
              order by pj.data->>'date' desc)
-      from app_docs pj where pj.col = 'projects' and pj.data->>'visible' = 'true'), '[]'::jsonb),
+      from public._portal_docs(v_ws) pj where pj.col = 'projects' and pj.data->>'visible' = 'true'), '[]'::jsonb),
     'memberPortal', win - 'h360',
     'eventPortal', ep
   );
 end $$;
 
+drop function if exists public.member_portal_save(text, text, text, text, text, jsonb);
+drop function if exists public.member_portal_save(text, text, text, text, text, jsonb, text);
 create or replace function public.member_portal_save(
   p_id text,
   p_phone text,
   p_op text,
   p_col text,
   p_doc_id text,
-  p_data jsonb default null
+  p_data jsonb default null,
+  p_ws text default null
 )
 returns jsonb
-language plpgsql volatile security definer set search_path = public as $$
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $$
 declare
+  v_ws text := nullif(trim(coalesce(p_ws, '')), '');
   nid text := lower(regexp_replace(coalesce(p_id, ''), '\s', '', 'g'));
   ph  text := right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 10);
   m   record;
@@ -244,7 +345,7 @@ begin
   end if;
 
   select d.id, d.data into m
-  from app_docs d
+  from public._portal_docs(v_ws) d
   where d.col = 'members'
     and lower(regexp_replace(coalesce(d.data->>'no', ''), '\s', '', 'g')) = nid
     and right(regexp_replace(coalesce(d.data->>'phone', ''), '\D', '', 'g'), 10) = ph
@@ -256,7 +357,7 @@ begin
     raise exception 'Member not verified';
   end if;
 
-  win := public.member_portal_window(m.id, coalesce(m.data->>'no', ''));
+  win := public.member_portal_window(m.id, coalesce(m.data->>'no', ''), v_ws);
   if not coalesce((win->>'active')::boolean, false) then
     raise exception 'Member Event & Project access is currently closed or expired';
   end if;
@@ -287,17 +388,27 @@ begin
       raise exception 'Subscription records cannot be modified from Member Portal';
     end if;
 
-    insert into app_docs(col, id, data, updated_at, updated_by)
-    values (col_name, doc_id, coalesce(p_data, '{}'::jsonb), now(), 'member:' || m.id)
-    on conflict (col, id) do update
-      set data = excluded.data,
-          updated_at = now(),
-          updated_by = excluded.updated_by;
+    if v_ws is null or v_ws = 'default' then
+      insert into public.app_docs(col, id, data, updated_at, updated_by)
+      values (col_name, doc_id, coalesce(p_data, '{}'::jsonb), now(), 'member:' || m.id)
+      on conflict (col, id) do update
+        set data = excluded.data, updated_at = now(), updated_by = excluded.updated_by;
+    else
+      insert into public.tenant_docs(workspace_id, col, id, data, updated_at)
+      values (v_ws, col_name, doc_id, coalesce(p_data, '{}'::jsonb), now())
+      on conflict (workspace_id, col, id) do update
+        set data = excluded.data, updated_at = now();
+    end if;
 
     return jsonb_build_object('ok', true, 'op', 'put', 'col', col_name, 'id', doc_id);
   elsif op = 'del' then
-    delete from app_docs where col = col_name and id = doc_id
-      and not (col_name = 'vouchers' and data->>'kind' = 'inc' and lower(coalesce(data->>'cat', '')) = 'subscription');
+    if v_ws is null or v_ws = 'default' then
+      delete from public.app_docs where col = col_name and id = doc_id
+        and not (col_name = 'vouchers' and data->>'kind' = 'inc' and lower(coalesce(data->>'cat', '')) = 'subscription');
+    else
+      delete from public.tenant_docs where workspace_id = v_ws and col = col_name and id = doc_id
+        and not (col_name = 'vouchers' and data->>'kind' = 'inc' and lower(coalesce(data->>'cat', '')) = 'subscription');
+    end if;
 
     return jsonb_build_object('ok', true, 'op', 'del', 'col', col_name, 'id', doc_id);
   else
@@ -305,9 +416,9 @@ begin
   end if;
 end $$;
 
-revoke all on function public.member_portal_window(text, text) from public;
-revoke all on function public.member_statement(text, text) from public;
-revoke all on function public.member_portal_save(text, text, text, text, text, jsonb) from public;
+revoke all on function public.member_portal_window(text, text, text) from public;
+revoke all on function public.member_statement(text, text, text) from public;
+revoke all on function public.member_portal_save(text, text, text, text, text, jsonb, text) from public;
 
-grant execute on function public.member_statement(text, text) to anon, authenticated;
-grant execute on function public.member_portal_save(text, text, text, text, text, jsonb) to anon, authenticated;
+grant execute on function public.member_statement(text, text, text) to anon, authenticated;
+grant execute on function public.member_portal_save(text, text, text, text, text, jsonb, text) to anon, authenticated;
