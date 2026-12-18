@@ -213,7 +213,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
 (function(){
  const URL_="https://blusagrvzbgkgdrzmkif.supabase.co";
  const KEY="sb_publishable_wKwKI9GFd_36aNedYW9fJw_YZso__A9";
- const sb=supabase.createClient(URL_,KEY);
+ const sb=supabase.createClient(URL_,KEY,{auth:{storageKey:"rcsh-master-admin-auth"}});
  const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const flash=(el,m)=>{el.textContent=m;setTimeout(()=>{if(el.textContent===m)el.textContent=""},3200)};
@@ -356,7 +356,9 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
  });
 
  $("#openClubBtn").href=/\.html$/i.test(location.pathname)?"Fee-Collection-App.html?master=1":"/?master=1";
- $("#outBtn").addEventListener("click",async()=>{await sb.auth.signOut();location.reload()});
+ $("#outBtn").addEventListener("click",async()=>{await sb.auth.signOut({scope:"local"});location.reload()});
+ sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")boot()});
+ function checkAuthErr(err){if(err&&(/permission denied|jwt|401|expired/i.test(err.message||"")||err.code==="42501")){$("#lgErr").textContent="Session expired – please sign in again.";boot();return true}return false}
  $("#skRandBtn").addEventListener("click",()=>{$("#skCode").value=genCode()});
  $("#skExpPreset").addEventListener("change",e=>{$("#skExpCustomWrap").hidden=e.target.value!=="custom"});
  $("#skSearch").addEventListener("input",render);
@@ -414,7 +416,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
   }
   else if(act==="toggle"){
    sb.from("secret_access_keys").update({active:!r.active}).eq("id",r.id).then(({error})=>{
-    if(error){$("#skStatusMsg").textContent=error.message;return}
+    if(error){if(!checkAuthErr(error))$("#skStatusMsg").textContent=error.message;return}
     flash($("#skStatusMsg"),r.active?"Customer key paused (locked out).":"Customer key enabled.");
     loadKeys();
    });
@@ -422,7 +424,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
   else if(act==="del"){
    twoStep(btn,()=>{
     sb.from("secret_access_keys").delete().eq("id",r.id).then(({error})=>{
-     if(error){$("#skStatusMsg").textContent=error.message;return}
+     if(error){if(!checkAuthErr(error))$("#skStatusMsg").textContent=error.message;return}
      flash($("#skStatusMsg"),"Key deleted.");
      loadKeys();
     });

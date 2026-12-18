@@ -1569,7 +1569,7 @@ window.SBDB=(function(){
     const m=makeMasterDb();await m.ensure("config");m.live();
     sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")location.reload()});
     const c=document.getElementById("conn");
-    if(c&&!document.getElementById("sbOut")){const b=document.createElement("button");b.id="sbOut";b.type="button";b.textContent="Sign out";b.onclick=()=>{setMasterKey("");sb.auth.signOut()};c.after(b)}
+    if(c&&!document.getElementById("sbOut")){const b=document.createElement("button");b.id="sbOut";b.type="button";b.textContent="Sign out";b.onclick=()=>{setMasterKey("");sb.auth.signOut({scope:"local"})};c.after(b)}
     return m.db;
    }
    const bk=getBuyerKey();
