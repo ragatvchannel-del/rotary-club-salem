@@ -20,7 +20,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
 button.pri:hover{background:var(--blue2)}
 button.bad{color:var(--bad);border-color:#f2b8bf;background:#fff6f7}
-button.bad:hover{background:#fdecef}
+button.bad:hover:not(:disabled){background:#fdecef}
+button.bad:disabled{opacity:.42;filter:grayscale(.5);cursor:not-allowed}
 input,select{width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
 input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--blue) 30%,transparent);border-color:var(--blue)}
 label>span{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:5px}
@@ -296,7 +297,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
     <td><div class="acts">
      <button type="button" class="mini" data-sk="wa">💬 Send</button>
      <button type="button" class="mini" data-sk="toggle">${r.active?"⏸ Pause":"▶ Enable"}</button>
-     <button type="button" class="mini bad" data-sk="del">Delete</button>
+     <button type="button" class="mini bad" data-sk="del"${isMaster?' disabled title="Protected: Main Club key cannot be deleted"':""}>Delete</button>
     </div></td>
    </tr>`;
   }).join("");
@@ -311,7 +312,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
     <div class="acts">
      <button type="button" class="mini" data-sk="wa">💬 WhatsApp</button>
      <button type="button" class="mini" data-sk="toggle">${r.active?"⏸ Pause":"▶ Enable"}</button>
-     <button type="button" class="mini bad" data-sk="del">Delete</button>
+     <button type="button" class="mini bad" data-sk="del"${isMaster?' disabled title="Protected: Main Club key cannot be deleted"':""}>Delete</button>
     </div>
    </div>`;
   }).join("");
@@ -424,6 +425,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
    });
   }
   else if(act==="del"){
+   if(r.workspace_id==="default"){flash($("#skStatusMsg"),"Main Club key is protected and cannot be deleted.");return}
    twoStep(btn,()=>{
     sb.from("secret_access_keys").delete().eq("id",r.id).then(({error})=>{
      if(error){if(!checkAuthErr(error))$("#skStatusMsg").textContent=error.message;return}
