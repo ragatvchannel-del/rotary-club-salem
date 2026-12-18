@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rotary Salem Happy – Fee collection</title>
+<title>Club Subscription &amp; Accounts</title>
 <meta name="claude:search" content="A subscription fee collection app for a Rotary club: keep a member list, record dues payments by cash, UPI, cheque or bank, and see who has paid, who is on track and who is behind for the Rotary year. It sends WhatsApp reminders and receipts, works in English and Tamil, and looks like a clean blue-and-gold treasurer's ledger. Also known as dues tracker, membership fee register or club treasurer software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
@@ -89,9 +89,9 @@ nav a.on{background:var(--bg);color:var(--ink)}
 <header>
  <div class="wrap">
   <div class="top">
-   <div class="brand"><div class="logo" id="logoBox"><span>RCSH</span></div><div><small id="yrLab">Rotary year</small><h1 id="clubName">Rotary Club of Salem Happy</h1><div id="offs" style="font-size:14px;color:#c9d6ee;margin-top:6px"></div></div></div>
+   <div class="brand"><div class="logo" id="logoBox"><span>RCSH</span></div><div><small id="yrLab">Rotary year</small><h1 id="clubName">Club Subscription</h1><div id="offs" style="font-size:14px;color:#c9d6ee;margin-top:6px"></div></div></div>
    <div class="tools">
-    <select id="clubSel" aria-label="Club"><option value="all" data-t="both">Both clubs</option><option value="main" data-t="c_main">Salem Happy</option><option value="aura" data-t="c_aura">Salem Happy Aura</option></select>
+    <select id="clubSel" aria-label="Club" hidden></select>
     <div class="yr-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><select id="yearSel" aria-label="Rotary year"></select></div>
     <button id="layBtn" type="button" aria-label="Layout"></button>
     <button id="langBtn" type="button">தமிழ்</button>
@@ -112,7 +112,7 @@ nav a.on{background:var(--bg);color:var(--ink)}
    </div>
   </div>
   <nav id="nav">
-   <div id="navBrand"><div class="logo" id="logoBox2"><span>RCSH</span></div><b id="navClub">Rotary Club of Salem Happy</b><small data-t="nav_tag">Subscription &amp; accounts</small></div>
+   <div id="navBrand"><div class="logo" id="logoBox2"><span>RCSH</span></div><b id="navClub">Club Subscription</b><small data-t="nav_tag">Subscription &amp; accounts</small></div>
    <a href="#members" data-v="members"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 10v-1a6 6 0 0 1 12 0v1M17 11a3 3 0 1 0 0-6M22 21v-1a5 5 0 0 0-4-4.9"/></svg><span data-t="nav_members">Members</span></a>
    <a href="#payments" data-v="payments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4"/></svg><span data-t="nav_payments">Payments</span></a>
    <a href="#collect" data-v="collect"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span data-t="nav_collect">Collect</span></a>
@@ -1764,7 +1764,7 @@ async function boot(){
  db.doc("config/h360").onSnapshot(s=>{S.h360=s.exists?s.data():null;renderVouchers()},()=>{});
  db.collection("payments").onSnapshot(s=>{S.payments=s.docs.map(d=>({id:d.id,...d.data()}));render()},fail);
  db.collection("sigs").onSnapshot(s=>{S.sigs={};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v.img==="string"&&v.img.startsWith("data:image/"))S.sigs[d.id]=v.img});renderSigs()},fail);
- db.doc("config/settings").onSnapshot(s=>{if(s.exists)S.settings={...DEF,...s.data()};else if(window.SBDB_IS_BUYER)S.settings=buyerDef();fillSettings();applyLogo();ptInit();render();renderSigs()},fail);
+ db.doc("config/settings").onSnapshot(s=>{if(s.exists){const base=window.SBDB_IS_BUYER?buyerDef():DEF;S.settings={...base,...s.data()};if(window.SBDB_IS_BUYER&&S.settings.clubAura==="Rotary Club of Salem Happy Aura")S.settings.clubAura=""}else if(window.SBDB_IS_BUYER)S.settings=buyerDef();fillSettings();applyLogo();ptInit();render();renderSigs()},fail);
  if(db.bulk&&!window.SBDB_IS_BUYER)setTimeout(offerLocalUpload,1500);
 }
 /* one-time copy of data saved in this browser (old offline mode) into the online database */
@@ -1822,7 +1822,7 @@ function applyLang(){
  $$("[data-t]").forEach(e=>{const v=t(e.dataset.t);if(typeof v==="string")e.textContent=v});
  $$("[data-tp]").forEach(e=>e.placeholder=t(e.dataset.tp));
  $("#langBtn").textContent=lang==="ta"?"English":"தமிழ்";
- $("#yrLab").textContent=t("yr")+" "+yrLabel(curY());
+ $("#yrLab").textContent="📅 "+t("yr")+" "+yrLabel(curY());syncClubOptions();
  connMsg();
 }
 function render(){try{ptInit()}catch(e){}
@@ -1852,14 +1852,14 @@ const clubBadges=m=>{const h=`<span class="cb cbh" title="Rotary Club of Salem H
 const who=m=>{const g=genOf(m);if(m.photo)return `<button type="button" class="gi av" data-gen="${esc(m.id)}" title="${esc(t("g_set"))}"><img src="${esc(String(m.photo).startsWith("data:image/")?m.photo:"")}" alt=""></button>`;return `<button type="button" class="gi" data-gen="${esc(m.id)}" title="${esc(g==="M"?t("g_m"):g==="F"?t("g_f"):t("g_set"))}" aria-label="${esc(t("gender"))}">${g==="M"?ICM:g==="F"?ICF:ICN}</button>`};
 const nameCell=(m,extra)=>`<div class="nc">${who(m)}<div><div class="mname"${extra||""}>${esc(m.name)}</div></div></div>`;
 const clubKey=m=>m.cat==="Both clubs"?"both":isAura(m)?"aura":"main";
-const clubTxt=m=>({main:t("cl_main"),aura:t("cl_aura"),both:t("cl_both")})[clubKey(m)];
+const clubTxt=m=>{const s=S.settings,hasA=!!String(s.clubAura||"").trim();if(window.SBDB_IS_BUYER||!hasA)return({main:s.club||"Main Club",aura:s.clubAura||"Satellite",both:t("both")})[clubKey(m)];return({main:t("cl_main"),aura:t("cl_aura"),both:t("cl_both")})[clubKey(m)]};
 function memOpts(ms){const g={main:[],aura:[],both:[]};ms.forEach(m=>g[clubKey(m)].push(m));
  return `<option value="">— ${esc(t("pick_mem"))} —</option>`+[["main","🔵 "+t("cl_main")],["aura","🟣 "+t("cl_aura")],["both","🔵🟣 "+t("cl_both")]].filter(([k])=>g[k].length).map(([k,l])=>`<optgroup label="${esc(l)} (${g[k].length})">${g[k].map(m=>`<option value="${esc(m.id)}">${esc(m.name)}${m.no?"  ·  "+esc(m.no):""}${k==="both"?"  ·  H+A":k==="aura"?"  ·  A":"  ·  H"}</option>`).join("")}</optgroup>`).join("")}
 function memInfoHTML(m){if(!m)return"";return `<div class="nc" style="margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--card)">${who(m)}<div><b>${esc(m.name)}</b><div class="sub">${esc([m.no?t("mno")+": "+m.no:t("mno")+": —",clubTxt(m),["Happy Club","Happy Aura","Both clubs"].includes(typeOf(m))?"":tType(typeOf(m)),m.phone].filter(Boolean).join("  ·  "))}</div></div></div>`}
 function typeFromText(v){const x=String(v||"").toLowerCase();if(/both|இரு/.test(x)||(/&|\+|\band\b/.test(x)&&/happy|ஹாப்பி/.test(x)&&/aura|satellite|ஆரா|சேட்டிலைட்/.test(x)))return"Both clubs";if(/aura|satellite|ஆரா|சேட்டிலைட்/.test(x))return"Happy Aura";if(/happy|ஹாப்பி/.test(x))return"Happy Club";if(/honor|கௌரவ/.test(x))return"Honorary";return"Happy Club"}
 const TYPES=["Happy Club","Happy Aura","Both clubs","Honorary"];
 const typeOf=m=>TYPES.includes(m.cat)?m.cat:(isAura(m)?"Happy Aura":"Happy Club");
-const tType=x=>({Rotarian:t("ty_rot"),Honorary:t("ty_hon"),Rotaractor:t("ty_rac"),"Happy Club":t("ty_hc"),"Happy Aura":t("ty_ha"),"Both clubs":t("ty_both"),Sponsor:t("ty_sp")})[x]||x;
+const tType=x=>{const s=S.settings,hasA=!!String(s.clubAura||"").trim();if(window.SBDB_IS_BUYER)return({Rotarian:t("ty_rot"),Honorary:t("ty_hon"),Rotaractor:t("ty_rac"),"Happy Club":s.club||"Regular Member","Happy Aura":s.clubAura||"Satellite Club","Both clubs":t("both"),Sponsor:t("ty_sp")})[x]||x;return({Rotarian:t("ty_rot"),Honorary:t("ty_hon"),Rotaractor:t("ty_rac"),"Happy Club":t("ty_hc"),"Happy Aura":hasA?t("ty_ha"):(s.clubAura||t("ty_ha")),"Both clubs":hasA?t("ty_both"):t("both"),Sponsor:t("ty_sp")})[x]||x};
 function spanHTML(m){const ys=Array.isArray(m.yrs)?[...new Set(m.yrs.map(Number))].sort((a,b)=>a-b):[];if(!ys.length)return"—";
  const a=ys[0],b=ys[ys.length-1],gap=b-a+1!==ys.length,n=ys.length;
  return `<b>${esc(yrLabel(a))}</b>${n>1?` → <b>${esc(yrLabel(b))}</b>`:""}<div class="sub">${esc(t("m_yrs")(n))}${gap?" · "+esc(ys.map(yrLabel).join(", ")):""}</div>`}
@@ -1962,7 +1962,7 @@ let editId=null,editTerms={};
 function editMember(id){
  editId=id;const m=S.members.find(x=>x.id===id)||{};
  $("#memTitle").textContent=id?t("edit_member"):t("add_member").replace("+ ","");
- $("#mClub").value=m.club==="aura"?"aura":"main";$("#mName").value=m.name||"";$("#mPhone").value=m.phone||"";$("#mMail").value=m.email||"";$("#mAddr").value=m.addr||"";$("#mGen").value=m.gen||"";mPhoto=m.photo||"";showMPh();$("#mCat").innerHTML=TYPES.map(x=>`<option value="${x}">${esc(tType(x))}</option>`).join("");$("#mNo").value=m.no||"";$("#mCat").value=typeOf(m);$("#mFee").value=m.fee??"";$("#mAct").checked=m.active!==false;
+ $("#mClub").value=m.club==="aura"?"aura":"main";$("#mName").value=m.name||"";$("#mPhone").value=m.phone||"";$("#mMail").value=m.email||"";$("#mAddr").value=m.addr||"";$("#mGen").value=m.gen||"";mPhoto=m.photo||"";showMPh();const hasA=!!String(S.settings.clubAura||"").trim();const mTypes=(window.SBDB_IS_BUYER&&!hasA)?["Happy Club","Honorary"]:TYPES;$("#mCat").innerHTML=mTypes.map(x=>`<option value="${x}">${esc(tType(x))}</option>`).join("");$("#mNo").value=m.no||"";$("#mCat").value=typeOf(m);$("#mFee").value=m.fee??"";$("#mAct").checked=m.active!==false;
  const y0=+S.settings.year,mys=[...new Set([2022,2023,2024,2025,2026,2027,2028,...allYears(),y0-1,y0,y0+1,y0+2,...(Array.isArray(m.yrs)?m.yrs.map(Number):[])])].sort((a,b)=>a-b);
  const yo=mys.map(y=>`<option value="${y}">${esc(yrLabel(y))}</option>`).join("");$("#mYrF").innerHTML=yo;$("#mYrT").innerHTML=yo;
  const my=Array.isArray(m.yrs)&&m.yrs.length?[...new Set(m.yrs.map(Number))].sort((a,b)=>a-b):[y0];
@@ -2035,7 +2035,7 @@ $("#memList").addEventListener("click",e=>{
  const st=e.target.closest("[data-st]");if(st)openSt(st.dataset.st);
 });
 $("#csvMem").addEventListener("click",()=>{const y=curY(),q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
- const txt=["Club,Name,Phone,Email,Address,Type,Member no,Category,Active,Fee,Paid,Due till now,Year balance,Status",...S.members.map(m=>{const r=rowFor(m,y);return[isAura(m)?"Aura":"Salem Happy",m.name,m.phone,m.email||"",m.addr||"",typeOf(m),m.no,m.cat,m.active!==false?"Yes":"No",r.fee,r.paid,r.dueBal,r.bal,m.active===false?"inactive":r.st].map(q).join(",")})].join("\n");
+ const txt=["Club,Name,Phone,Email,Address,Type,Member no,Category,Active,Fee,Paid,Due till now,Year balance,Status",...S.members.map(m=>{const r=rowFor(m,y);return[isAura(m)?(S.settings.clubAura||"Satellite"):(S.settings.club||"Main"),m.name,m.phone,m.email||"",m.addr||"",typeOf(m),m.no,m.cat,m.active!==false?"Yes":"No",r.fee,r.paid,r.dueBal,r.bal,m.active===false?"inactive":r.st].map(q).join(",")})].join("\n");
  copyText(txt,$("#csvMsg"))});
 
 /* payments */
@@ -2530,7 +2530,7 @@ function renderDues(){
  const cnt={owe:R.filter(r=>r.bal>0).length,none:R.filter(r=>r.paid<=0).length,part:R.filter(r=>r.paid>0&&r.bal>0).length,full:R.filter(r=>r.bal<=0&&!isHon(r.m)).length,all:R.length,gone:gone.length,new:R.filter(r=>isNew(r.m)).length};
  $("#dFilt").innerHTML=[["owe",t("d_owe")],["none",t("rp_none")],["part",t("rp_part")],["full",t("rp_full")],["all",t("all")],...(gone.length||cnt.new?[["new",t("ct_new_s")],["gone",t("ct_gone_s")]]:[])].map(([k,l])=>`<button type="button" data-df="${k}" class="${dF===k?"on":""}">${esc(l)} · ${cnt[k]}</button>`).join("");
  {const base=S.members.filter(m=>m.active!==false&&inClub(m));const cC=k=>base.filter(m=>k==="all"||typeOf(m)===k).length;
-  $("#dClub").innerHTML=`<b>${esc(t("f_club"))}</b>`+[["all",t("f_allc")],["Happy Club",tType("Happy Club")],["Happy Aura",tType("Happy Aura")],["Both clubs",tType("Both clubs")],["Honorary",tType("Honorary")]].map(([k,l])=>`<button type="button" data-dc="${esc(k)}" class="${dC===k?"on":""}">${esc(l)} · ${cC(k)}</button>`).join("");
+  const hasA=!!String(S.settings.clubAura||"").trim();const dClubOpts=(window.SBDB_IS_BUYER&&!hasA)?[["all",t("f_allc")],["Happy Club",tType("Happy Club")],["Honorary",tType("Honorary")]]:[["all",t("f_allc")],["Happy Club",tType("Happy Club")],["Happy Aura",tType("Happy Aura")],["Both clubs",tType("Both clubs")],["Honorary",tType("Honorary")]];$("#dClub").innerHTML=`<b>${esc(t("f_club"))}</b>`+dClubOpts.map(([k,l])=>`<button type="button" data-dc="${esc(k)}" class="${dC===k?"on":""}">${esc(l)} · ${cC(k)}</button>`).join("");
   const my=myYrs(),bC=base.filter(m=>dC==="all"||typeOf(m)===dC),opts=[["all",t("f_allm"),bC.length],...my.map(y=>["y:"+y,t("f_ym")(yrLabel(y)),bC.filter(m=>xYr(m,y)).length]),...my.slice(1).filter(y=>my.includes(y-1)).map(y=>["c:"+y,t("f_cont")(yrLabel(y-1),yrLabel(y)),bC.filter(m=>xYr(m,y-1)&&xYr(m,y)).length])];
   if(!opts.some(o=>o[0]===dM))dM="all";
   $("#dMy").innerHTML=`<b>${esc(t("f_mem"))}</b>`+opts.map(([k,l,n])=>`<button type="button" data-dm="${k}" class="${dM===k?"on":""}">${esc(l)} · ${n}</button>`).join("")}
@@ -2833,7 +2833,7 @@ function renderTiles(){const box=$("#tiles");if(!box)return;box.innerHTML=TILE_V
  [...box.querySelectorAll(".tile b")].forEach((b,i)=>{const a=$(`#nav a[data-v="${TILE_V[i]}"]`);b.textContent=a?a.textContent.trim():TILE_V[i]})}
 TILE_V.forEach(v=>{const sec=$("#v-"+v);if(!sec)return;const b=document.createElement("button");b.type="button";b.className="backH";b.dataset.t="t_home";b.textContent="← Home";b.onclick=()=>{location.hash="home";show("home")};sec.prepend(b)});
 /* club logo */
-function applyLogo(){const u=S.sigs.logo,sc=String(S.settings.shortCode||"").trim()||(window.SBDB_IS_BUYER?autoShort(S.settings.club):"RCSH");["#logoBox","#logoBox2","#logoBox3"].forEach(id=>{const el=$(id);if(!el)return;el.innerHTML="";if(u){const im=new Image();im.src=u;im.alt="Club logo";el.appendChild(im)}else{const sp=document.createElement("span");sp.textContent=sc;el.appendChild(sp)}});const nc=$("#navClub");if(nc)nc.textContent=S.settings.club||DEF.club}
+function applyLogo(){const u=S.sigs.logo,sc=String(S.settings.shortCode||"").trim()||(window.SBDB_IS_BUYER?autoShort(S.settings.club):"RCSH");["#logoBox","#logoBox2","#logoBox3"].forEach(id=>{const el=$(id);if(!el)return;el.innerHTML="";if(u){const im=new Image();im.src=u;im.alt="Club logo";el.appendChild(im)}else{const sp=document.createElement("span");sp.textContent=sc;el.appendChild(sp)}});const cn=S.settings.club||DEF.club,nc=$("#navClub");if(nc)nc.textContent=cn;document.title=cn+" – Subscription & Accounts"}
 $("#logoUp").addEventListener("click",()=>{$("#logoFile").value="";$("#logoFile").click()});
 $("#logoFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=async()=>{URL.revokeObjectURL(u);const k=Math.min(1,400/im.naturalWidth,400/im.naturalHeight),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);await saveSig("logo",c.toDataURL("image/png"));applyLogo()};im.onerror=()=>flash($("#sigMsg"),t("sig_bad"));im.src=u});
 $("#logoRm").addEventListener("click",async()=>{await saveSig("logo",null);applyLogo()});
@@ -4352,7 +4352,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     const navy = lib.rgb(0.08,0.16,0.36);
     for (const [section, fields] of paperSections) {
       const page = doc.addPage([595,842]);
-      page.drawText('Rotary Club of Salem Happy', {x:36,y:795,size:13,color:navy});
+      page.drawText(DB.settings.clubName || 'Club Accounts', {x:36,y:795,size:13,color:navy});
       page.drawText(kind + ' form / ' + section, {x:36,y:760,size:21,color:navy});
       page.drawText('Type in the boxes or print and write clearly. Return the completed pages in order.', {x:36,y:735,size:10});
       let y = 695;
@@ -6209,12 +6209,13 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     const hs = B?.getState()?.settings || {};
     const defClubKey = B?.getClubFilter() === 'aura' ? 'aura' : 'main';
     const m = id ? memById(id) : { clubKey: defClubKey, memberType: defClubKey === 'aura' ? 'Happy Aura' : 'Happy Club', active: true };
-    const clubOptions = [
-      { value: 'main', label: hs.club || 'Rotary Club of Salem Happy' },
-      { value: 'aura', label: hs.clubAura || 'Rotary Club of Salem Happy Aura' },
-      { value: 'both', label: 'Both clubs (Happy & Aura)' }
-    ];
-    const typeOptions = ['Happy Club', 'Happy Aura', 'Both clubs', 'Honorary'];
+    const hasA = !!String(hs.clubAura || '').trim();
+    const clubOptions = hasA
+      ? [{ value: 'main', label: hs.club || 'Main Club' }, { value: 'aura', label: hs.clubAura }, { value: 'both', label: 'Both clubs' }]
+      : [{ value: 'main', label: hs.club || 'Main Club' }];
+    const typeOptions = (window.SBDB_IS_BUYER && !hasA)
+      ? [{ value: 'Happy Club', label: hs.club || 'Regular Member' }, { value: 'Honorary', label: 'Honorary' }]
+      : ['Happy Club', 'Happy Aura', 'Both clubs', 'Honorary'];
     const curType = m._host ? B.typeOf(m._host) : (m.memberType || (m.clubKey === 'aura' ? 'Happy Aura' : 'Happy Club'));
     const w = modal(id ? 'Edit Member' : 'Add Member', `<div class="grid2">
       <div class="field"><label>Name (without “Rtn.”) <span class="req">*</span></label><input id="mm_name" value="${esc(m.name)}"></div>
@@ -6831,27 +6832,27 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     if (!result.director) result.director = result.avenue === 'Youth Service' ? 'New Generation' : (result.avenue === 'Club Service' ? 'Club Administration' : 'Service Projects');
     if (!result.committee) result.committee = 'Service Projects Committee';
 
+    const clubLabel = DB.settings.clubName || (window.SBDB_IS_BUYER ? 'My Club' : 'Rotary Club of Salem Happy');
+    const cShort = window.SBDB_IS_BUYER ? (clubLabel.split(/\s+/).slice(0, 2).join(' ') || 'Club') : 'Salem Happy';
     const baseName = rawName.replace(/^happy\s+/i, '') || 'Club Initiative';
     let titles = [
-      'Happy ' + baseName,
-      'Rotary ' + baseName,
-      baseName + ' – Happy Initiative',
+      cShort + ' ' + baseName,
+      baseName + ' Initiative',
+      cShort + ' Presents ' + baseName,
       baseName + ' – Create Lasting Impact',
-      'Salem Happy Presents ' + baseName
+      'Community ' + baseName
     ];
     if (sport && isFundraiser) {
       titles = [
-        'Happy ' + sport + ' for a Cause',
-        'Rotary Charity ' + sport + ' Cup',
-        'Happy ' + sport + ' Fundraiser',
+        cShort + ' ' + sport + ' for a Cause',
+        cShort + ' Charity ' + sport + ' Cup',
+        sport + ' Fundraiser',
         sport + ' for Community Impact',
-        'Salem Happy Charity ' + sport + ' Championship'
+        cShort + ' Charity ' + sport + ' Championship'
       ];
     } else if (customBest && (customBest.r.titles || []).length) {
       titles = [...customBest.r.titles, ...titles];
     }
-
-    const clubLabel = DB.settings.clubName || 'Rotary Club of Salem Happy';
     const description =
       `${clubLabel} proposes to organise ${rawName || baseName}. ` +
       (rawPurpose ? `Purpose: ${rawPurpose}. ` : '') +
@@ -7186,7 +7187,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
   }
   function draftDescription(d) {
     if (d.avenue || d.director) {
-      const clubLabel = DB.settings.clubName || 'Rotary Club of Salem Happy';
+      const clubLabel = DB.settings.clubName || (window.SBDB_IS_BUYER ? 'My Club' : 'Rotary Club of Salem Happy');
       return `${clubLabel} proposes to organise ${d.name || 'this event'}. ` +
         (d.purposeNote ? `Purpose: ${d.purposeNote}. ` : '') +
         (d.avenue ? `Proposed Avenue of Service: ${d.avenue}. ` : '') +
