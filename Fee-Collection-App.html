@@ -699,6 +699,8 @@ body.lay-modern{padding-bottom:20px!important}
   #h360-overlays .amt-row table td:last-child,#h360_printArea .amt-row table td:last-child{text-align:right;font-weight:700}
   #h360-overlays .words,#h360_printArea .words{padding:0 22px;font-style:italic;color:#334;font-size:14px}
   #h360-overlays .signs,#h360_printArea .signs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:46px 22px 6px;text-align:center}
+  #h360-overlays .signs.signs4,#h360_printArea .signs.signs4{grid-template-columns:repeat(4,1fr);gap:14px}
+  #h360-overlays .signs.signs4 img.sig-img,#h360_printArea .signs.signs4 img.sig-img{max-width:125px}
   #h360-overlays .signs div,#h360_printArea .signs div{border-top:1.5px solid #333;padding-top:5px}
   #h360-overlays .signs b,#h360_printArea .signs b{display:block}
   #h360-overlays .signs small,#h360_printArea .signs small{color:var(--muted)}
@@ -5997,9 +5999,9 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
   function signatories(ev) {
     const s = DB.settings;
     return [
-      [ev?.secretary || s.secretary, 'Event Secretary', 'sec'],
-      [ev?.convener ? ev.convener.replace(/\s*\(.*\)\s*$/, '') : s.president, ev?.convener ? 'Event Chair' : s.presidentRole, ev?.convener ? '' : 'pres'],
-      [ev?.treasurer || s.treasurer, 'Event Treasurer', 'tr']
+      [s.president, s.presidentRole || 'President', 'pres'],
+      [ev?.secretary || s.secretary, ev?.secretary ? 'Event Secretary' : 'Secretary', 'sec'],
+      [ev?.treasurer || s.treasurer, ev?.treasurer ? 'Event Treasurer' : 'Treasurer', 'tr']
     ];
   }
   function docHeader(subtitle) {
@@ -6198,7 +6200,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     <div class="amt-row"><div class="amt-box" style="background:linear-gradient(135deg,#b5203a,#e04a5f)">₹ ${inr(v.amount)}</div>
       <table><tr><td>Amount Paid</td><td>₹ ${inr(v.amount)}</td></tr><tr><td>Category</td><td>${esc(v.category)}</td></tr></table></div>
     <div class="words">Rupees ${numWords(v.amount)} Only.</div>
-    <div class="signs"><div>${sigImgTag('tr')}<b>${esc(ev?.treasurer || s.treasurer)}</b><small>Treasurer</small></div><div>${sigImgTag('sec')}<b>${esc(ev?.secretary || s.secretary)}</b><small>Secretary</small></div><div><b>&nbsp;</b><small>Receiver's Signature</small></div></div>
+    <div class="signs signs4">${signatories(ev).map(([n, t, k]) => `<div>${sigImgTag(k)}<b>${esc(n)}</b><small>${esc(t)}</small></div>`).join('')}<div><b>&nbsp;</b><small>Receiver's Signature</small></div></div>
     <div class="doc-bottom">${sealSVG()}<em>This is a computer-generated voucher/receipt.</em></div>
     <div class="doc-foot">${esc(s.motto)}</div></div>`;
   }
@@ -6597,7 +6599,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     const s = DB.settings;
     printHTML(`<div class="print-report"><div class="doc" style="width:auto;border:0">${docHeader(esc(title))}</div>
       <p style="margin:10px 0">${esc(scope)} · Printed on ${fmtDate(todayISO())}</p>${html}
-      <div class="signs" style="padding-top:60px">${[[s.treasurer, 'Treasurer', 'tr'], [s.secretary, 'Secretary', 'sec'], [s.president, s.presidentRole, 'pres']].map(([n, t, k]) => `<div>${sigImgTag(k)}<b>${esc(n)}</b><small>${esc(t)}</small></div>`).join('')}</div>
+      <div class="signs" style="padding-top:60px">${[[s.president, s.presidentRole || 'President', 'pres'], [s.secretary, 'Secretary', 'sec'], [s.treasurer, 'Treasurer', 'tr']].map(([n, t, k]) => `<div>${sigImgTag(k)}<b>${esc(n)}</b><small>${esc(t)}</small></div>`).join('')}</div>
+      <div class="doc-bottom">${sealSVG()}<em>This is a computer-generated report.</em></div>
       <div class="doc-foot" style="margin-top:20px">${esc(s.motto)}</div></div>`);
   }
   function printEventReport(id) {
