@@ -1,5 +1,5 @@
 {
-  "buildCommand": "rm -rf public && mkdir -p public/icons && cp Fee-Collection-App.html public/index.html && cp Member-Statement-Page.html public/mysubscription.html && cp Master-Admin.html public/master-admin.html && cp pwa/mysubscription.webmanifest pwa/mysubscription-sw.js public/ && cp icons/*.png public/icons/",
+  "buildCommand": "rm -rf public && mkdir -p public/icons && cp Fee-Collection-App.html public/index.html && cp Member-Statement-Page.html public/mysubscription.html && cp Master-Admin.html public/master-admin.html && cp pwa/* public/ && cp icons/*.png public/icons/",
   "outputDirectory": "public",
   "installCommand": "",
   "cleanUrls": true,
