@@ -75,11 +75,13 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
 .card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);display:grid;gap:8px}
 .card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 
-#loginWrap{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--bg);padding:16px}
-#loginWrap[hidden]{display:none}
-#loginWrap form{width:min(400px,100%);display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;border-top:6px solid var(--gold);box-shadow:0 14px 36px rgba(10,25,60,.14)}
-#loginWrap h2{margin:0;color:var(--blue);font-size:22px}
+#loginWrap,#resetWrap{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--bg);padding:16px}
+#loginWrap[hidden],#resetWrap[hidden]{display:none}
+#loginWrap form,#resetWrap form{width:min(400px,100%);display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;border-top:6px solid var(--gold);box-shadow:0 14px 36px rgba(10,25,60,.14)}
+#loginWrap h2,#resetWrap h2{margin:0;color:var(--blue);font-size:22px}
 .err{color:var(--bad);font-size:13px;font-weight:700;min-height:1.3em}
+.okmsg{color:var(--ok);font-size:13px;font-weight:700}
+.link-btn{background:none;border:0;color:var(--blue);min-height:auto;padding:2px 0;font-size:13px;text-align:left;text-decoration:underline}
 
 @media(max-width:860px){
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -99,7 +101,20 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
   <label><span>Officer Email</span><input type="email" id="lgEmail" autocomplete="username" placeholder="rotaryraga@gmail.com" required></label>
   <label><span>Password</span><input type="password" id="lgPass" autocomplete="current-password" required></label>
   <button type="submit" class="pri" id="lgBtn">Sign in to Master Admin</button>
+  <div class="row" style="justify-content:space-between"><button type="button" class="link-btn" id="lgForgotBtn">Forgot / Reset Password?</button></div>
+  <div class="okmsg" id="lgOk" role="status" hidden></div>
   <div class="err" id="lgErr" role="alert"></div>
+ </form>
+</div>
+
+<div id="resetWrap" hidden>
+ <form id="resetForm">
+  <h2>🔑 Set New Password</h2>
+  <p class="note">Enter a new Master Admin password for your account.</p>
+  <label><span>New Password *</span><input type="password" id="rpPass" autocomplete="new-password" minlength="6" required></label>
+  <label><span>Confirm New Password *</span><input type="password" id="rpPass2" autocomplete="new-password" minlength="6" required></label>
+  <button type="submit" class="pri" id="rpBtn">Save New Password &amp; Sign In</button>
+  <div class="err" id="rpErr" role="alert"></div>
  </form>
 </div>
 
@@ -326,7 +341,20 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
   render();
  }
 
+ let inRecovery=/(?:^|[&#?])type=recovery(?:&|$)/i.test(location.hash+location.search);
+ function showReset(){$("#loginWrap").hidden=true;$("#appShell").hidden=true;$("#resetWrap").hidden=false;$("#rpErr").textContent=""}
+ function showHashErr(){
+  const hp=new URLSearchParams((location.hash||"").replace(/^#/,""));
+  const desc=hp.get("error_description");
+  if(desc){
+   $("#lgErr").textContent=/expired/i.test(desc)?"Reset link expired – enter your email above and click Forgot / Reset Password.":desc.replace(/\+/g," ");
+   history.replaceState(null,"",location.pathname+location.search);
+  }
+ }
+
  async function boot(){
+  showHashErr();
+  if(inRecovery){const{data}=await sb.auth.getSession();if(data.session){showReset();return}}
   const{data}=await sb.auth.getSession();
   if(data.session){
    const{data:ok,error}=await sb.rpc("is_officer");
@@ -334,6 +362,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
     me=data.session.user.email||"Master Admin";
     $("#adminEmail").textContent="Signed in as "+me+" · Seller License Control";
     $("#loginWrap").hidden=true;
+    $("#resetWrap").hidden=true;
     $("#appShell").hidden=false;
     $("#skCode").value=genCode();
     await loadKeys();
@@ -341,6 +370,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
    }
    await sb.auth.signOut({scope:"local"});
   }
+  $("#resetWrap").hidden=true;
   $("#loginWrap").hidden=false;
   $("#appShell").hidden=true;
  }
@@ -348,6 +378,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
  $("#loginForm").addEventListener("submit",async ev=>{
   ev.preventDefault();
   $("#lgErr").textContent="";
+  $("#lgOk").hidden=true;
   $("#lgBtn").disabled=true;
   try{
    const{error}=await sb.auth.signInWithPassword({email:$("#lgEmail").value.trim(),password:$("#lgPass").value});
@@ -358,9 +389,38 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
   }finally{$("#lgBtn").disabled=false}
  });
 
+ $("#lgForgotBtn").addEventListener("click",async()=>{
+  $("#lgErr").textContent="";$("#lgOk").hidden=true;
+  const email=$("#lgEmail").value.trim();
+  if(!email){$("#lgErr").textContent="Enter your Officer Email above first.";$("#lgEmail").focus();return}
+  $("#lgForgotBtn").disabled=true;
+  try{
+   const redirectTo=location.origin.startsWith("http")&&!/localhost|127\.0\.0\.1/.test(location.hostname)?location.origin+location.pathname:"https://rotary-happy-fees.vercel.app/master-admin";
+   const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
+   if(error){$("#lgErr").textContent=error.message;return}
+   $("#lgOk").textContent="Password reset email sent to "+email+". Open the link to set your new password.";
+   $("#lgOk").hidden=false;
+  }finally{$("#lgForgotBtn").disabled=false}
+ });
+
+ $("#resetForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();$("#rpErr").textContent="";
+  const p1=$("#rpPass").value,p2=$("#rpPass2").value;
+  if(p1.length<6){$("#rpErr").textContent="Password must be at least 6 characters.";return}
+  if(p1!==p2){$("#rpErr").textContent="Passwords do not match.";return}
+  $("#rpBtn").disabled=true;
+  try{
+   const{error}=await sb.auth.updateUser({password:p1});
+   if(error){$("#rpErr").textContent=error.message;return}
+   inRecovery=false;
+   history.replaceState(null,"",location.pathname+location.search);
+   await boot();
+  }finally{$("#rpBtn").disabled=false}
+ });
+
  $("#openClubBtn").href=/\.html$/i.test(location.pathname)?"Fee-Collection-App.html?master=1":"/?master=1";
  $("#outBtn").addEventListener("click",async()=>{await sb.auth.signOut({scope:"local"});location.reload()});
- sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")boot()});
+ sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){inRecovery=true;showReset()}else if(ev==="SIGNED_OUT"&&!inRecovery)boot()});
  function checkAuthErr(err){if(err&&(/permission denied|jwt|401|expired/i.test(err.message||"")||err.code==="42501")){$("#lgErr").textContent="Session expired – please sign in again.";boot();return true}return false}
  $("#skRandBtn").addEventListener("click",()=>{$("#skCode").value=genCode()});
  $("#skExpPreset").addEventListener("change",e=>{$("#skExpCustomWrap").hidden=e.target.value!=="custom"});
