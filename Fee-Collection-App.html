@@ -5371,6 +5371,32 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     return m?.photo || '';
   }
 
+  /* Planned expenses entered while creating the event (wizard plan or Estimated Budget) compared with actual vouchers */
+  function eventPlanHTML(e, recs, vchs) {
+    const key = s => String(s || '').trim().toLowerCase();
+    const planExp = (e.plan?.expense || []).filter(p => num(p.amt) > 0);
+    const planInc = (e.plan?.income || []).filter(p => num(p.amt) > 0);
+    const budget = num(e.budget), ex = sum(vchs, 'amount');
+    if (!planExp.length && !planInc.length && !budget) return '';
+    const bal = v => `<span class="${v >= 0 ? 'pos' : 'neg'}">${inr(v)}</span>`;
+    let html = '';
+    if (planExp.length) {
+      const planned = new Set(planExp.map(p => key(p.cat)));
+      const rows = planExp.map(p => { const act = sum(vchs.filter(v => key(v.category) === key(p.cat)), 'amount'); return [esc(p.cat), num(p.amt), act, bal(num(p.amt) - act)]; });
+      const other = sum(vchs.filter(v => !planned.has(key(v.category))), 'amount');
+      if (other) rows.push(['<i>Other (not in plan)</i>', 0, other, bal(-other)]);
+      const pe = sum(planExp, p => num(p.amt));
+      html += plainTable(['Expense Category', 'Planned (₹)', 'Actual Spent (₹)', 'Balance (₹)'], rows, ['<b>Total</b>', pe, ex, bal(pe - ex)]);
+    } else if (budget) {
+      html += plainTable(['Expense', 'Planned (₹)', 'Actual Spent (₹)', 'Balance (₹)'], [['Estimated Budget (entered while creating the event)', budget, ex, bal(budget - ex)]]);
+    }
+    if (planInc.length) {
+      const rows = planInc.map(p => { const got = sum(recs.filter(r => key(r.category) === key(p.cat)), rTotal); return [esc(p.cat), num(p.amt), got]; });
+      html += `<h4 style="margin:12px 0 6px;font-size:14px">Expected Income Plan</h4>` + plainTable(['Income Category', 'Expected (₹)', 'Received (₹)'], rows, ['<b>Total</b>', sum(planInc, p => num(p.amt)), sum(recs, rTotal)]);
+    }
+    return `<h4 style="margin-top:14px">Planned Expenses &amp; Budget</h4><div class="table-wrap">${html}</div>`;
+  }
+
   function viewEvent(id) {
     const e = evById(id); if (!e) return;
     const recs = DB.receipts.filter(r => r.eventId === id), vchs = DB.vouchers.filter(v => v.eventId === id);
@@ -5480,8 +5506,9 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     </div>` : ''}
     ${e.description ? `<p style="white-space:pre-wrap;background:#f8faff;padding:10px 12px;border-radius:9px;border:1px solid #e1e8f5"><b>Project Description:</b> ${esc(e.description)}</p>` : ''}
     ${(e.attachments || []).length ? `<p><b>Attachments:</b> ${e.attachments.map(a => `<a href="${a.data}" download="${esc(a.name)}">📎 ${esc(a.name)}</a>`).join(' &nbsp; ')}</p>${attachmentImagesHTML(e)}` : ''}
+    ${eventPlanHTML(e, recs, vchs)}
     <h4 style="margin-top:14px">Income (Receipts)</h4>${receiptsTable(recs, true)}
-    <h4 style="margin-top:14px">Expenses (Vouchers)</h4>${vouchersTable(vchs, true)}`;
+    <h4 style="margin-top:14px">Actual Expenses (Vouchers) · ${rs(ex)}</h4>${vouchersTable(vchs, true)}`;
 
     const w = modal(`📅 ${esc(e.name)} – Event Achievement Dashboard`, body,
       `<button type="button" class="btn" onclick="openReceipt({eventId:'${id}'})">📥 Add Income</button><button type="button" class="btn" onclick="openVoucher({eventId:'${id}'})">📤 Add Expense</button><button type="button" class="btn outline" onclick="closeAllModals();editEvent('${id}')">✏️ Edit Event</button><button type="button" class="btn primary" onclick="printEventReport('${id}')">🖨 Print Report</button>`, true);

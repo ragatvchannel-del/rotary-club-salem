@@ -91,7 +91,27 @@ h2{font-size:18px;margin:22px 0 8px}
    <button type="button" id="openEpBtn" data-t="ep_open">🎉 Open Event &amp; Project →</button>
   </div>
  </div>
+ <section id="evv" hidden></section>
  <div id="out" hidden></div>
+<style>
+#evv{margin:22px 0 40px}#evv[hidden]{display:none}
+.evv-card{border:2px solid var(--blue);border-radius:16px;overflow:hidden}
+.evv-hd{background:var(--blue);color:#fff;padding:16px 18px}.evv-hd small{color:var(--gold);font-weight:700;font-size:13px;display:block}
+.evv-hd b{font-size:22px;display:block;line-height:1.25;margin-top:2px}.evv-hd span{color:#c9d6ee;font-size:14px}
+.evv-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.evv-tags i{font-style:normal;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff}
+.evv-sec{padding:14px 18px;border-top:1px solid var(--line)}.evv-sec h3{font-size:15px;margin:0 0 8px;color:light-dark(var(--blue),#8fb4f0)}
+.evv-kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.evv-kpi div{background:var(--card);border-radius:12px;padding:10px 12px}.evv-kpi small{display:block;font-size:12.5px;color:var(--mute);font-weight:600}.evv-kpi b{font-size:19px;font-variant-numeric:tabular-nums}
+.evv-kpi .net{grid-column:1/-1;background:color-mix(in srgb,var(--ok) 12%,transparent)}.evv-kpi .net.neg{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.evv-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin:0}.evv-dl dt{color:var(--mute)}.evv-dl dd{margin:0;font-weight:600}
+.evv-tw{overflow-x:auto;margin:0 -18px}.evv-tw table{font-size:14px}.evv-tw td{white-space:normal}.evv-tw td.n{white-space:nowrap}
+.evv-pos{color:var(--ok);font-weight:700}.evv-neg{color:var(--bad);font-weight:700}
+.evv-pills{display:flex;flex-wrap:wrap;gap:6px}.evv-pills span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.evv-desc{white-space:pre-wrap;font-size:14px;margin:0}
+.evv-miss{padding:16px 18px;font-weight:600}
+#evvStmt{width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);font-weight:800;cursor:pointer}
+@media(max-width:420px){.evv-dl{grid-template-columns:minmax(0,1fr)}.evv-dl dd{margin-bottom:6px}}
+</style>
 <style>
 #acts{display:grid;grid-template-columns:1fr;gap:10px;margin:-22px 0 34px}#acts[hidden]{display:none}
 #acts button{min-height:50px;border-radius:12px;font-weight:800;cursor:pointer;border:2px solid var(--blue);padding:0 10px}
@@ -173,7 +193,7 @@ body.ep-open #f,body.ep-open #out,body.ep-open #acts,body.ep-open #pj,body.ep-op
 body.in #out,body.in #pj{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #wm{position:fixed;inset:0;pointer-events:none;z-index:5;display:none;opacity:.13}
 body.in #wm{display:block}
-body.hide #out,body.hide #pj,body.hide #ep{filter:blur(18px)}
+body.hide #out,body.hide #pj,body.hide #ep,body.hide #evv{filter:blur(18px)}
 #lock{display:none;position:fixed;inset:0;z-index:6;background:rgba(13,22,38,.55);color:#fff;font-weight:700;align-items:center;justify-content:center;text-align:center;padding:20px}
 body.hide #lock{display:flex}
 @media print{body{display:none!important}}
@@ -212,7 +232,7 @@ function apply(){
  document.documentElement.lang=lang;$("#lang").textContent=lang==="ta"?"English":"தமிழ்";
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
  $("#club").textContent=D.club;$("#upd").textContent=t("live");
- if(cur)show(cur);
+ if(cur){show(cur);renderEvv()}
 }
 const SB="https://blusagrvzbgkgdrzmkif.supabase.co",SK="sb_publishable_wKwKI9GFd_36aNedYW9fJw_YZso__A9";
 const TDIV={h1:2,h2:2,half:2,q:4,m:12},TYPES=["Happy Club","Happy Aura","Both clubs","Honorary"];
@@ -245,6 +265,62 @@ function build(d){const isBuyerWs=!!(_urlWs&&_urlWs!=="default");const st={club:
 async function find(id,ph){
  const r=await fetch(SB+"/rest/v1/rpc/member_statement",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({p_id:id,p_phone:ph,p_ws:_urlWs||null})});
  if(!r.ok)throw new Error("net "+r.status);const d=await r.json();return d?build(d):null}
+/* Shared Event / Project link (?event=CODE&eid=ID): read-only event details for the verified member */
+let evv=null,evStmt=false;
+async function findEv(id,ph){
+ const r=await fetch(SB+"/rest/v1/rpc/member_event_view",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({p_id:id,p_phone:ph,p_eid:_urlEid,p_ws:_urlWs||null})});
+ if(!r.ok)throw new Error("net "+r.status);return await r.json()}
+function renderEvv(){
+ const box=$("#evv");if(!box)return;
+ if(!evv||!cur){box.hidden=true;box.innerHTML="";return}
+ const ta=lang==="ta",T=(en,tm)=>ta?tm:en,rs=v=>"₹"+inr(v),k=s=>String(s||"").trim().toLowerCase();
+ box.hidden=false;
+ if(!evv.found){box.innerHTML=`<div class="evv-card"><div class="evv-miss">${T("This Event / Project link is no longer available. Please ask the club for a new link.","இந்த நிகழ்வு / திட்ட லிங்க் தற்போது கிடைக்கவில்லை. சங்கத்திடம் புதிய லிங்க் கேளுங்கள்.")}</div></div>`;return}
+ const e=evv.event||{},R=Array.isArray(evv.receipts)?evv.receipts:[],V=Array.isArray(evv.vouchers)?evv.vouchers:[];
+ const inc=R.reduce((a,r)=>a+(+r.amount||0),0),ex=V.reduce((a,v)=>a+(+v.amount||0),0),budget=+e.budget||0,target=+e.target||0,net=inc-ex;
+ const bal=v=>`<span class="${v>=0?"evv-pos":"evv-neg"}">${rs(v)}</span>`;
+ const tbl=(head,rows,foot)=>`<div class="evv-tw"><table><thead><tr>${head.map(([h,n])=>`<th${n?' class="n"':""}>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody>${foot?`<tfoot><tr class="tot">${foot}</tr></tfoot>`:""}</table></div>`;
+ const info=[[T("Category","வகை"),[e.category,e.subCategory].filter(Boolean).join(" · ")],[T("Avenue of Service","சேவைப் பிரிவு"),e.avenue],[T("Board Director","இயக்குநர்"),e.director],[T("Venue","இடம்"),e.venue],[T("Beneficiaries","பயனாளிகள்"),e.beneficiaries||e.purposeNote],[T("Event Chair","நிகழ்வுத் தலைவர்"),e.convener],[T("Event Secretary","நிகழ்வுச் செயலர்"),e.secretary],[T("Event Treasurer","நிகழ்வுப் பொருளாளர்"),e.treasurer],[T("Event Mentor","வழிகாட்டி"),e.mentor],[T("Supporting Committee","ஆதரவுக் குழு"),e.supportingCommittee]].filter(([,v])=>v);
+ const shows=(Array.isArray(e.eventShows)?e.eventShows:[]).filter(s=>s&&s.name&&s.available!==false);
+ const comm=(Array.isArray(e.committeeList)?e.committeeList:[]).filter(c=>c&&c.name);
+ const planExp=((e.plan||{}).expense||[]).filter(p=>+p.amt>0),planInc=((e.plan||{}).income||[]).filter(p=>+p.amt>0);
+ let plan="";
+ if(planExp.length){
+  const pset=new Set(planExp.map(p=>k(p.cat)));
+  const rows=planExp.map(p=>{const act=V.filter(v=>k(v.category)===k(p.cat)).reduce((a,v)=>a+(+v.amount||0),0);return`<tr><td>${esc(p.cat)}</td><td class="n">${rs(+p.amt)}</td><td class="n">${rs(act)}</td><td class="n">${bal(+p.amt-act)}</td></tr>`});
+  const other=V.filter(v=>!pset.has(k(v.category))).reduce((a,v)=>a+(+v.amount||0),0);
+  if(other)rows.push(`<tr><td><i>${T("Other (not in plan)","மற்றவை (திட்டத்தில் இல்லை)")}</i></td><td class="n">—</td><td class="n">${rs(other)}</td><td class="n">${bal(-other)}</td></tr>`);
+  const pe=planExp.reduce((a,p)=>a+(+p.amt||0),0);
+  plan=tbl([[T("Category","வகை")],[T("Planned","திட்டம்"),1],[T("Spent","செலவு"),1],[T("Balance","மீதி"),1]],rows,`<td>${T("Total","மொத்தம்")}</td><td class="n">${rs(pe)}</td><td class="n">${rs(ex)}</td><td class="n">${bal(pe-ex)}</td>`);
+ }else if(budget){
+  plan=tbl([[T("Budget","பட்ஜெட்")],[T("Planned","திட்டம்"),1],[T("Spent","செலவு"),1],[T("Balance","மீதி"),1]],[`<tr><td>${T("Estimated Budget","மதிப்பீட்டு பட்ஜெட்")}</td><td class="n">${rs(budget)}</td><td class="n">${rs(ex)}</td><td class="n">${bal(budget-ex)}</td></tr>`]);
+ }
+ if(planInc.length)plan+=`<h3 style="margin-top:12px">${T("Expected Income Plan","எதிர்பார்க்கும் வரவு")}</h3>`+tbl([[T("Category","வகை")],[T("Expected","எதிர்பார்ப்பு"),1],[T("Received","பெற்றது"),1]],planInc.map(p=>{const got=R.filter(r=>k(r.category)===k(p.cat)).reduce((a,r)=>a+(+r.amount||0),0);return`<tr><td>${esc(p.cat)}</td><td class="n">${rs(+p.amt)}</td><td class="n">${rs(got)}</td></tr>`}));
+ const vRows=V.map(v=>`<tr><td>${esc(dmy(v.date))}<br><span class="note">${esc(v.no)}</span></td><td><b style="font-weight:600">${esc(v.particulars||v.category)}</b><br><span class="note">${esc([v.category,v.vendor,v.mode].filter(Boolean).join(" · "))}</span></td><td class="n">${rs(+v.amount)}</td></tr>`);
+ const rRows=R.map(r=>`<tr><td>${esc(dmy(r.date))}<br><span class="note">${esc(r.no)}</span></td><td><b style="font-weight:600">${esc(r.name||r.category)}</b><br><span class="note">${esc([r.type,r.category,r.mode].filter(Boolean).join(" · "))}</span></td><td class="n">${rs(+r.amount)}</td></tr>`);
+ const empty=msg=>`<p class="note" style="margin:0">${msg}</p>`;
+ box.innerHTML=`<div class="evv-card">
+  <div class="evv-hd"><small>${esc(e.code||"")}${e.type?" · "+esc(e.type):""}</small><b>${esc(e.name||"Event / Project")}</b><span>${esc(e.date?dmy(e.date):"")}${e.venue?" · 📍 "+esc(e.venue):""}</span>
+   <div class="evv-tags">${[e.status,e.category,e.avenue].filter(Boolean).map(x=>`<i>${esc(x)}</i>`).join("")}</div></div>
+  <div class="evv-sec"><div class="evv-kpi">
+   <div><small>${T("Approved Budget","அனுமதித்த பட்ஜெட்")}</small><b>${rs(budget)}</b></div>
+   <div><small>${T("Fundraising Target","நிதி இலக்கு")}</small><b>${rs(target)}</b></div>
+   <div><small>${T("Income Received","பெற்ற வரவு")}</small><b style="color:var(--ok)">${rs(inc)}</b></div>
+   <div><small>${T("Total Expenses","மொத்த செலவு")}</small><b style="color:var(--bad)">${rs(ex)}</b></div>
+   <div class="net${net<0?" neg":""}"><small>${T("Net Balance (Income − Expenses)","நிகர இருப்பு (வரவு − செலவு)")}</small><b>${rs(net)}</b></div>
+  </div></div>
+  ${info.length?`<div class="evv-sec"><h3>${T("Event / Project Details","நிகழ்வு / திட்ட விவரம்")}</h3><dl class="evv-dl">${info.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>`:""}
+  ${e.description?`<div class="evv-sec"><h3>${T("Description","விளக்கம்")}</h3><p class="evv-desc">${esc(e.description)}</p></div>`:""}
+  ${shows.length?`<div class="evv-sec"><h3>${T("Programmes","நிகழ்ச்சிகள்")}</h3><div class="evv-pills">${shows.map(s=>`<span>${esc(s.name)} · ${s.admission==="Paid"?T("Paid","கட்டணம்"):T("Free","இலவசம்")}</span>`).join("")}</div></div>`:""}
+  ${plan?`<div class="evv-sec"><h3>${T("Planned Expenses & Budget","திட்டமிட்ட செலவு & பட்ஜெட்")}</h3>${plan}</div>`:""}
+  <div class="evv-sec"><h3>${T("Expenses","செலவுகள்")} · ${rs(ex)}</h3>${V.length?tbl([[T("Date","தேதி")],[T("Details","விவரம்")],[T("Amount","தொகை"),1]],vRows,`<td colspan="2">${T("Total","மொத்தம்")}</td><td class="n">${rs(ex)}</td>`):empty(T("No expenses recorded yet.","இதுவரை செலவு பதிவு இல்லை."))}</div>
+  <div class="evv-sec"><h3>${T("Income","வரவு")} · ${rs(inc)}</h3>${R.length?tbl([[T("Date","தேதி")],[T("Received from","பெற்றது")],[T("Amount","தொகை"),1]],rRows,`<td colspan="2">${T("Total","மொத்தம்")}</td><td class="n">${rs(inc)}</td>`):empty(T("No income recorded yet.","இதுவரை வரவு பதிவு இல்லை."))}</div>
+  ${comm.length?`<div class="evv-sec"><h3>${T("Committee & Volunteers","குழு & தன்னார்வலர்கள்")} (${comm.length})</h3><div class="evv-pills">${comm.map(c=>`<span>${esc(c.name)}${c.role?" · "+esc(c.role):""}</span>`).join("")}</div></div>`:""}
+ </div>
+ <button type="button" id="evvStmt">${evStmt?T("Hide my subscription statement","என் சந்தா அறிக்கையை மறை"):T("View my subscription statement","என் சந்தா அறிக்கையைப் பார்")}</button>`;
+ $("#out").hidden=!evStmt;$("#acts").hidden=!evStmt;if(!evStmt)$("#pj").hidden=true;
+ $("#evvStmt").onclick=()=>{evStmt=!evStmt;show(cur);renderEvv();if(evStmt)$("#out").scrollIntoView({behavior:"smooth",block:"start"})};
+}
 /* receipt image (same design as the admin app) under the on-screen statement */
 const sigHtml=()=>`<div class="rcv" id="rcv"></div>`;
 const isEpActive=m=>{const mp=m&&m.memberPortal;return !!(mp&&mp.active&&m.eventPortal&&(!mp.untilIso||Date.now()<=Date.parse(mp.untilIso)))};
@@ -293,17 +369,17 @@ function show(m){
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(off+k*cell,off+r*cell,cell,cell)}
 }
 $("#f").addEventListener("submit",async e=>{
- e.preventDefault();const id=nid($("#mid").value),ph=nph($("#mob").value);$("#msg").textContent="";$("#out").hidden=true;$("#acts").hidden=true;if($("#epLaunch"))$("#epLaunch").hidden=true;cur=null;
+ e.preventDefault();const id=nid($("#mid").value),ph=nph($("#mob").value);$("#msg").textContent="";$("#out").hidden=true;$("#acts").hidden=true;if($("#epLaunch"))$("#epLaunch").hidden=true;cur=null;evv=null;evStmt=false;renderEvv();
  const b=$(".go");b.disabled=true;b.textContent=t("wait");
- let m=null,ne=false;try{if(id&&ph.length===10)m=await find(id,ph)}catch(err){ne=true}
+ let m=null,ne=false,ev=null;try{if(id&&ph.length===10)[m,ev]=await Promise.all([find(id,ph),_urlEid?findEv(id,ph).catch(()=>null):null])}catch(err){ne=true}
  b.disabled=false;b.textContent=t("view");
  if(!m){creds={id:"",ph:""};$("#msg").textContent=ne?t("neterr"):t("nf");return}
- creds={id,ph};cur=m;ysel=(m.rows||[]).length>1?"all":String(((m.rows||[])[0]||{}).y||"all");show(m);(isEpActive(m)?$("#epLaunch"):$("#out")).scrollIntoView({behavior:"smooth",block:"start"});
+ creds={id,ph};cur=m;ysel=(m.rows||[]).length>1?"all":String(((m.rows||[])[0]||{}).y||"all");evv=ev;show(m);renderEvv();(evv&&evv.found?$("#evv"):isEpActive(m)?$("#epLaunch"):$("#out")).scrollIntoView({behavior:"smooth",block:"start"});
 });
 function wm(m){const d=new Date(),tx=(m.name||"")+" · "+(m.no||"")+" · "+String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
  const sv=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170"><text x="10" y="100" transform="rotate(-24 150 85)" font-family="sans-serif" font-size="16" font-weight="700" fill="#17458f">${esc(tx)}</text></svg>`;
  $("#wm").style.backgroundImage="url('data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sv)+"')"}
-let it=null;function idle(){clearTimeout(it);it=setTimeout(()=>{cur=null;creds={id:"",ph:""};$("#out").hidden=true;$("#acts").hidden=true;$("#pj").hidden=true;if($("#epLaunch"))$("#epLaunch").hidden=true;if($("#ep"))$("#ep").hidden=true;if($("#epModal"))$("#epModal").innerHTML="";document.body.classList.remove("in","hide","ep-open");$("#mob").value="";$("#msg").textContent=t("out_msg");scrollTo(0,0)},180000)}
+let it=null;function idle(){clearTimeout(it);it=setTimeout(()=>{cur=null;evv=null;evStmt=false;renderEvv();creds={id:"",ph:""};$("#out").hidden=true;$("#acts").hidden=true;$("#pj").hidden=true;if($("#epLaunch"))$("#epLaunch").hidden=true;if($("#ep"))$("#ep").hidden=true;if($("#epModal"))$("#epModal").innerHTML="";document.body.classList.remove("in","hide","ep-open");$("#mob").value="";$("#msg").textContent=t("out_msg");scrollTo(0,0)},180000)}
 ["pointerdown","keydown","scroll"].forEach(ev=>addEventListener(ev,()=>{if(cur)idle()},{passive:true}));
 let busy=false;const hideNow=()=>{if(cur&&!busy)document.body.classList.add("hide")};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)hideNow()});

@@ -422,3 +422,97 @@ revoke all on function public.member_portal_save(text, text, text, text, text, j
 
 grant execute on function public.member_statement(text, text, text) to anon, authenticated;
 grant execute on function public.member_portal_save(text, text, text, text, text, jsonb, text) to anon, authenticated;
+
+-- Shared Event / Project link (mysubscription?event=CODE&eid=ID):
+-- a verified member (member ID + registered mobile) who opens the link sees that one
+-- event's details, planned budget, income and expenses, read-only. The event id (eid)
+-- in the link is required, so only people the link was shared with can open it.
+-- This does not depend on the timed Member Portal window (which controls editing).
+drop function if exists public.member_event_view(text, text, text, text);
+create or replace function public.member_event_view(p_id text, p_phone text, p_eid text, p_ws text default null)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_ws text := nullif(trim(coalesce(p_ws, '')), '');
+  nid text := lower(regexp_replace(coalesce(p_id, ''), '\s', '', 'g'));
+  ph  text := right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 10);
+  v_eid text := trim(coalesce(p_eid, ''));
+  pj record;
+  comm jsonb;
+begin
+  if length(nid) = 0 or length(ph) <> 10 or v_eid = '' then return null; end if;
+
+  if not exists (
+    select 1 from public._portal_docs(v_ws) d
+    where d.col = 'members'
+      and lower(regexp_replace(coalesce(d.data->>'no', ''), '\s', '', 'g')) = nid
+      and right(regexp_replace(coalesce(d.data->>'phone', ''), '\D', '', 'g'), 10) = ph
+      and coalesce(d.data->>'active', 'true') <> 'false'
+  ) then
+    perform pg_sleep(0.7);
+    return null;
+  end if;
+
+  select d.id, d.data into pj from public._portal_docs(v_ws) d
+  where d.col = 'projects' and d.id = v_eid limit 1;
+  if not found then
+    return jsonb_build_object('found', false);
+  end if;
+
+  -- committee: names and roles only (no mobile numbers)
+  select coalesce(jsonb_agg(jsonb_build_object('name', c->>'name', 'role', c->>'role', 'committeeCat', c->>'committeeCat')), '[]'::jsonb)
+  into comm
+  from jsonb_array_elements(case when jsonb_typeof(pj.data->'committeeList') = 'array' then pj.data->'committeeList' else '[]'::jsonb end) c;
+
+  return jsonb_build_object(
+    'found', true,
+    'event', (pj.data - array['attachments', 'convenerPhoto', 'secretaryPhoto', 'treasurerPhoto', 'mentorPhoto', 'committeeList', 'team', 'attachmentNotes'])
+             || jsonb_build_object('id', pj.id, 'committeeList', comm),
+    'receipts', coalesce((
+      select jsonb_agg(x order by x->>'date' desc)
+      from (
+        select jsonb_build_object(
+          'no', coalesce(r.data->>'no', ''), 'date', coalesce(r.data->>'date', ''),
+          'name', coalesce(r.data->>'name', ''), 'type', coalesce(r.data->>'type', ''),
+          'category', coalesce(r.data->>'category', ''), 'mode', coalesce(r.data->>'paymentMode', ''),
+          'amount', coalesce(nullif(regexp_replace(coalesce(r.data->>'amount', ''), '[^0-9.]', '', 'g'), '')::numeric, 0) + coalesce(nullif(regexp_replace(coalesce(r.data->>'subAmount', ''), '[^0-9.]', '', 'g'), '')::numeric, 0)
+        ) x
+        from public._portal_docs(v_ws) r
+        where r.col = 'h360_receipts' and coalesce(r.data->>'eventId', '') = pj.id
+          and coalesce(r.data->>'type', '') <> 'Subscription Receipt'
+          and lower(coalesce(r.data->>'category', '')) <> 'subscription'
+        union all
+        select jsonb_build_object(
+          'no', coalesce(v.data->>'no', ''), 'date', coalesce(v.data->>'date', ''),
+          'name', coalesce(nullif(v.data->>'spon', ''), nullif(v.data->>'mname', ''), ''),
+          'type', coalesce(nullif(v.data->>'act', ''), 'Sponsor Receipt'),
+          'category', coalesce(nullif(v.data->>'category', ''), nullif(v.data->>'cat', ''), 'Sponsorship'),
+          'mode', coalesce(v.data->>'mode', ''),
+          'amount', coalesce(nullif(regexp_replace(coalesce(v.data->>'amt', ''), '[^0-9.]', '', 'g'), '')::numeric, 0)
+        ) x
+        from public._portal_docs(v_ws) v
+        where v.col = 'vouchers' and v.data->>'kind' = 'inc' and coalesce(v.data->>'proj', '') = pj.id
+          and lower(coalesce(v.data->>'cat', '')) <> 'subscription'
+          and lower(coalesce(v.data->>'category', '')) <> 'subscription'
+      ) s
+    ), '[]'::jsonb),
+    'vouchers', coalesce((
+      select jsonb_agg(jsonb_build_object(
+          'no', coalesce(v.data->>'no', ''), 'date', coalesce(v.data->>'date', ''),
+          'vendor', coalesce(nullif(v.data->>'vendor', ''), nullif(v.data->>'mname', ''), ''),
+          'category', coalesce(nullif(v.data->>'category', ''), nullif(v.data->>'cat', ''), 'Other Expenses'),
+          'particulars', coalesce(v.data->>'pur', ''), 'mode', coalesce(v.data->>'mode', ''),
+          'amount', coalesce(nullif(regexp_replace(coalesce(v.data->>'amt', ''), '[^0-9.]', '', 'g'), '')::numeric, 0)
+        ) order by v.data->>'date' desc)
+      from public._portal_docs(v_ws) v
+      where v.col = 'vouchers' and coalesce(v.data->>'kind', 'exp') <> 'inc' and coalesce(v.data->>'proj', '') = pj.id
+    ), '[]'::jsonb)
+  );
+end $$;
+
+revoke all on function public.member_event_view(text, text, text, text) from public;
+grant execute on function public.member_event_view(text, text, text, text) to anon, authenticated;
