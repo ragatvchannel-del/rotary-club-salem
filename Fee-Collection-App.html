@@ -3713,6 +3713,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
   /* ---------------- Dashboard ---------------- */
   PAGES.dashboard = function () {
     if (!UI.ry) UI.ry = DB.settings.rotaryYear;
+    if (UI.editEventId && evById(UI.editEventId) && UI.sumEvent !== UI.editEventId) UI.sumEvent = UI.editEventId;
     const evs = DB.events.filter(e => inRyItem(e, UI.ry, UI.period, true));
     const recs = DB.receipts.filter(r => inRyItem(r, UI.ry, UI.period));
     const vchs = DB.vouchers.filter(v => inRyItem(v, UI.ry, UI.period));
@@ -3738,6 +3739,10 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       });
       return [...m.entries()].map(([k, o]) => [k, o.total, o.notes.slice(0, 3).join(', ') + (o.notes.length > 3 ? ` +${o.notes.length - 3} more` : ''), o.list]).sort((a, b) => b[1] - a[1]);
     };
+    const unlinkedRecs = UI.sumEvent === 'all' ? [] : recs.filter(r => !r.eventId && r._src !== 'payments' && r.type !== 'Subscription Receipt' && String(r.category || '').toLowerCase() !== 'subscription');
+    const unlinkedVchs = UI.sumEvent === 'all' ? [] : vchs.filter(v => !v.eventId);
+    const unlinkedCount = unlinkedRecs.length + unlinkedVchs.length;
+    const unlinkedTotal = sum(unlinkedRecs, rTotal) + sum(unlinkedVchs, 'amount');
     const incByCat = groupDetailSum(sumRecs, r => r.category || 'Other Income', r => r.towards || r.name, rTotal);
     const expByCat = groupDetailSum(sumVchs, v => v.category || 'Other Expenses', v => v.particulars || v.vendor, v => num(v.amount));
 
@@ -3784,6 +3789,9 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
             <button type="button" class="btn sm danger" id="dSumPrint" title="Print / Save PDF Report">🖨 Report</button>
             <button type="button" class="btn sm success" id="dSumExcel" title="Download Excel Report">⬇ Excel</button>
           </div>
+          ${UI.sumEvent === 'all'
+            ? '<div class="sg-note" style="margin:-4px 0 10px;color:#7a5600;font-weight:600">👆 Select an Event / Project above to add income &amp; expenses inside that project.</div>'
+            : unlinkedCount ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 10px;padding:8px 10px;border:1px dashed #d9a400;border-radius:9px;background:#fff8e6;font-size:13px"><span>⚠️ <b>${unlinkedCount}</b> income / expense entries (${rs(unlinkedTotal)}) are not linked to any event.</span><button type="button" class="btn sm gold" id="dLinkUnl">🔗 Link them to this event</button></div>` : ''}
           <div class="sum-grid">
             ${summaryTable('inc', 'Income Summary', 'Income Category', incByCat, { catId: 'qs_incCat', detailId: 'qs_incDetail', amtId: 'qs_incAmt', btnId: 'qs_incAdd', cats: DB.masters.incomeCategory, detailPh: 'Detail / Payer (e.g. Sponsor)' })}
             ${summaryTable('exp', 'Expense Summary', 'Expense Category', expByCat, { catId: 'qs_expCat', detailId: 'qs_expDetail', amtId: 'qs_expAmt', btnId: 'qs_expAdd', cats: DB.masters.expenseCategory, detailPh: 'Detail / Vendor (e.g. Stage)' })}
@@ -3855,7 +3863,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       const cat = await saveSummaryCategory(kind, catEl);
       if (!cat) return;
       const B = window.__RCSH_BRIDGE;
-      const evId = UI.sumEvent === 'all' ? '' : UI.sumEvent;
+      const evId = UI.sumEvent !== 'all' ? UI.sumEvent : (UI.editEventId || '');
+      if (!evId) { const sel = $('#dSumEv'); if (sel) sel.focus(); return toast('Select the Event / Project in "Summary for" first – entries are saved inside that project', true); }
       const club = B.getClubFilter() === 'aura' ? 'aura' : 'main';
       const yrNum = ryToNum(UI.ry === 'all' ? DB.settings.rotaryYear : UI.ry) || B.getCurYear();
       const mode = DB.masters.paymentMode[0] || 'Cash';
@@ -3885,6 +3894,29 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         const focusNext = document.getElementById(isInc ? 'qs_incDetail' : 'qs_expDetail');
         if (focusNext) focusNext.focus();
       } catch (err) { toast(err?.message || 'Save failed', true); }
+    };
+    if ($('#dLinkUnl')) $('#dLinkUnl').onclick = async () => {
+      const ev = evById(UI.sumEvent); if (!ev) return;
+      const lines = [
+        ...unlinkedRecs.map(r => `Income · ${r.category} · ${r.towards || r.name || ''} · ₹${inr(rTotal(r))}`),
+        ...unlinkedVchs.map(v => `Expense · ${v.category} · ${v.particulars || v.vendor || ''} · ₹${inr(v.amount)}`)
+      ];
+      const more = lines.length > 15 ? '\n… +' + (lines.length - 15) + ' more' : '';
+      if (!confirmBox(`Link these ${lines.length} entries to "${ev.name}"?\n\n${lines.slice(0, 15).join('\n')}${more}`)) return;
+      const B = window.__RCSH_BRIDGE, host = B.getState().vouchers || [];
+      let done = 0;
+      try {
+        for (const r of unlinkedRecs) {
+          if (r._src === 'h360_receipts') { const o = { ...r, eventId: ev.id }; delete o.id; delete o._src; delete o._yr; await B.put('h360_receipts', r.id, o); done++; }
+          else if (r._src === 'vouchers_inc') { const orig = host.find(x => x.id === r._origId); if (orig) { const o = { ...orig, proj: ev.id }; delete o.id; await B.put('vouchers', orig.id, o); done++; } }
+        }
+        for (const v of unlinkedVchs) {
+          const orig = host.find(x => x.id === v.id);
+          if (orig) { const o = { ...orig, proj: ev.id }; delete o.id; await B.put('vouchers', orig.id, o); done++; }
+        }
+        toast(`${done} entries linked to ${ev.name}`);
+      } catch (err) { toast(err?.message || 'Linking failed', true); }
+      syncFromHost(true);
     };
     if ($('#qs_incAdd')) $('#qs_incAdd').onclick = () => quickSaveSummary('inc');
     if ($('#qs_expAdd')) $('#qs_expAdd').onclick = () => quickSaveSummary('exp');
@@ -4353,7 +4385,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     payload.at = payload.at || new Date().toISOString();
     payload.visible = !!payload.visible;
     await B.put('projects', rec.id, payload);
-    if (isNew) DB.events.push(rec);
+    // A newly created project becomes the target of the Income / Expense summary cards
+    if (isNew) { DB.events.push(rec); UI.sumEvent = rec.id; }
     else { const i = DB.events.findIndex(x => x.id === rec.id); if (i >= 0) DB.events[i] = rec; else DB.events.push(rec); }
   }
 
@@ -4378,6 +4411,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       }
       await B.del('projects', id);
       if (UI.editEventId === id) UI.editEventId = null;
+      if (UI.sumEvent === id) UI.sumEvent = 'all';
       syncFromHost(true);
       toast('Event deleted');
     } catch (err) { toast(err?.message || 'Error', true); }
@@ -7037,7 +7071,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
   function startNewEvent() { wzStart(); }
   function openEventModal(id) { wzStart(id); }
   function editEvent(id) {
-    if (PAGE === 'dashboard') { UI.editEventId = id; UI.formTab = 0; eventForm($('#eventFormCard'), evById(id), { inline: true }); $('#eventFormCard').scrollIntoView({ behavior: 'smooth' }); }
+    if (PAGE === 'dashboard') { UI.editEventId = id; UI.formTab = 0; UI.sumEvent = id; render(); $('#eventFormCard').scrollIntoView({ behavior: 'smooth' }); }
     else wzStart(id);
   }
 
