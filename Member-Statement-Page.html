@@ -281,7 +281,9 @@ function renderEvv(){
  const bal=v=>`<span class="${v>=0?"evv-pos":"evv-neg"}">${rs(v)}</span>`;
  const tbl=(head,rows,foot)=>`<div class="evv-tw"><table><thead><tr>${head.map(([h,n])=>`<th${n?' class="n"':""}>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody>${foot?`<tfoot><tr class="tot">${foot}</tr></tfoot>`:""}</table></div>`;
  const chairRole=e=>(e&&e.convenerRole==="President")?"President":"Event Chair";
- const info=[[T("Category","வகை"),[e.category,e.subCategory].filter(Boolean).join(" · ")],[T("Avenue of Service","சேவைப் பிரிவு"),e.avenue],[T("Board Director","இயக்குநர்"),e.director],[T("Venue","இடம்"),e.venue],[T("Beneficiaries","பயனாளிகள்"),e.beneficiaries||e.purposeNote],[chairRole(e)==="President"?T("President","தலைவர்"):T("Event Chair","நிகழ்வுத் தலைவர்"),e.convener],[T("Event Secretary","நிகழ்வுச் செயலர்"),e.secretary],[T("Event Treasurer","நிகழ்வுப் பொருளாளர்"),e.treasurer],[T("Event Mentor","வழிகாட்டி"),e.mentor],[T("Supporting Committee","ஆதரவுக் குழு"),e.supportingCommittee]].filter(([,v])=>v);
+ const secRole=e=>(e&&e.secretaryRole==="Secretary")?"Secretary":"Event Secretary";
+ const treRole=e=>(e&&e.treasurerRole==="Treasurer")?"Treasurer":"Event Treasurer";
+ const info=[[T("Category","வகை"),[e.category,e.subCategory].filter(Boolean).join(" · ")],[T("Avenue of Service","சேவைப் பிரிவு"),e.avenue],[T("Board Director","இயக்குநர்"),e.director],[T("Venue","இடம்"),e.venue],[T("Beneficiaries","பயனாளிகள்"),e.beneficiaries||e.purposeNote],[chairRole(e)==="President"?T("President","தலைவர்"):T("Event Chair","நிகழ்வுத் தலைவர்"),e.convener],[secRole(e)==="Secretary"?T("Secretary","செயலர்"):T("Event Secretary","நிகழ்வுச் செயலர்"),e.secretary],[treRole(e)==="Treasurer"?T("Treasurer","பொருளாளர்"):T("Event Treasurer","நிகழ்வுப் பொருளாளர்"),e.treasurer],[T("Event Mentor","வழிகாட்டி"),e.mentor],[T("Supporting Committee","ஆதரவுக் குழு"),e.supportingCommittee]].filter(([,v])=>v);
  const shows=(Array.isArray(e.eventShows)?e.eventShows:[]).filter(s=>s&&s.name&&s.available!==false);
  const comm=(Array.isArray(e.committeeList)?e.committeeList:[]).filter(c=>c&&c.name);
  const planExp=((e.plan||{}).expense||[]).filter(p=>+p.amt>0),planInc=((e.plan||{}).income||[]).filter(p=>+p.amt>0);
@@ -581,7 +583,7 @@ async function epDownloadPdfReport(selEvId,btn){
   y+=115;
   if(ev){
    secTitle("Event Details & Leads");
-   const leads=[["Code / Date",(ev.code||"—")+" · "+dmy(ev.date)],["Category",ev.category+(ev.subCategory?" – "+ev.subCategory:"")],["Avenue / Director",(ev.avenue||"—")+" · "+(ev.director||"—")],[ev.convenerRole==="President"?"President":"Event Chair",ev.convener||"—"],["Event Secretary",ev.secretary||"—"],["Event Treasurer",ev.treasurer||"—"]];
+   const leads=[["Code / Date",(ev.code||"—")+" · "+dmy(ev.date)],["Category",ev.category+(ev.subCategory?" – "+ev.subCategory:"")],["Avenue / Director",(ev.avenue||"—")+" · "+(ev.director||"—")],[ev.convenerRole==="President"?"President":"Event Chair",ev.convener||"—"],[ev.secretaryRole==="Secretary"?"Secretary":"Event Secretary",ev.secretary||"—"],[ev.treasurerRole==="Treasurer"?"Treasurer":"Event Treasurer",ev.treasurer||"—"]];
    if(ev.mentor)leads.push(["Event Mentor",ev.mentor]);
    leads.forEach(r=>{ensure(30);x.fillStyle=MT;x.font="700 17px "+F;x.fillText(r[0]+":",M,y);x.fillStyle=K;x.font="600 17px "+F;x.fillText(String(r[1]),M+210,y);y+=30});
    if(ev.description){y+=8;wrapText(ev.description,M,CW,26,"400 17px "+F,K)}
@@ -669,7 +671,7 @@ function epViewEvent(evId){
  const recs=ed.receipts.filter(r=>r.eventId===ev.id),vchs=ed.vouchers.filter(v=>v.eventId===ev.id);
  const raised=recs.reduce((a,r)=>a+r.amount+r.subAmount,0),spent=vchs.reduce((a,v)=>a+v.amount,0),net=raised-spent;
  const pct=ev.target>0?Math.round(raised/ev.target*100):0,excess=ev.target>0?raised-ev.target:0;
- const leads=[[ev.convenerRole==="President"?"President":"Event Chair",ev.convener,ev.convenerPhoto],["Event Secretary",ev.secretary,ev.secretaryPhoto],["Event Treasurer",ev.treasurer,ev.treasurerPhoto],ev.mentor?["Event Mentor",ev.mentor,ev.mentorPhoto]:null].filter(Boolean);
+ const leads=[[ev.convenerRole==="President"?"President":"Event Chair",ev.convener,ev.convenerPhoto],[ev.secretaryRole==="Secretary"?"Secretary":"Event Secretary",ev.secretary,ev.secretaryPhoto],[ev.treasurerRole==="Treasurer"?"Treasurer":"Event Treasurer",ev.treasurer,ev.treasurerPhoto],ev.mentor?["Event Mentor",ev.mentor,ev.mentorPhoto]:null].filter(Boolean);
  const attImgs=(ev.attachments||[]).map(a=>typeof a==="string"?a:a&&a.data).filter(s=>typeof s==="string"&&s.startsWith("data:image/"));
  const perfHtml=ev.target>0
   ?(excess>=0?`<div style="background:#e2f6e9;border:1.5px solid #22a84a;border-radius:11px;padding:12px;margin:10px 0;color:#14532d"><b>🏆 Goal Achieved (${pct}%)!</b> ${excess>0?`Goal exceeded by <b>₹${inr(excess)}</b> — Congratulations to the team!`:"Target 100% met!"}</div>`
@@ -723,7 +725,7 @@ function openEpEventForm(existing){
   id:"prj_"+Date.now().toString(36),code:"",name:"",type:"Event",category:"Club Event",subCategory:"",
   date:new Date().toISOString().slice(0,10),venue:"",status:"Planned",budget:0,target:0,
   avenue:"Community Service",director:"Service Projects",supportingCommittee:"",purpose:"Service",
-  convenerRole:"Event Chair",convener:"",convenerPhoto:"",secretary:"",secretaryPhoto:"",treasurer:"",treasurerPhoto:"",mentor:"",mentorPhoto:"",
+  convenerRole:"Event Chair",convener:"",convenerPhoto:"",secretaryRole:"Event Secretary",secretary:"",secretaryPhoto:"",treasurerRole:"Event Treasurer",treasurer:"",treasurerPhoto:"",mentor:"",mentorPhoto:"",
   committeeCategories:[...ed.commCats],committeeList:[],committee:"",description:"",attachments:[],eventShows:[],visible:true
  };
  const memDl=`<datalist id="epMemDl">${ed.members.map(m=>`<option value="${esc(m.name)}">`).join("")}</datalist>`;
@@ -750,8 +752,8 @@ function openEpEventForm(existing){
   <div class="ep-card"><b>Event Leads (Optional Photos)</b>
    <div class="ep-g2" style="margin-top:6px">
     <label><select id="ef_convRole" style="width:auto;margin:0 0 2px;padding:1px 6px;font:inherit;font-weight:700"><option value="Event Chair" ${ev.convenerRole!=="President"?"selected":""}>Event Chair</option><option value="President" ${ev.convenerRole==="President"?"selected":""}>President</option></select><input list="epMemDl" id="ef_conv" value="${esc(ev.convener)}"></label>
-    <label>Event Secretary<input list="epMemDl" id="ef_sec" value="${esc(ev.secretary)}"></label>
-    <label>Event Treasurer<input list="epMemDl" id="ef_tr" value="${esc(ev.treasurer)}"></label>
+    <label><select id="ef_secRole" style="width:auto;margin:0 0 2px;padding:1px 6px;font:inherit;font-weight:700"><option value="Event Secretary" ${ev.secretaryRole!=="Secretary"?"selected":""}>Event Secretary</option><option value="Secretary" ${ev.secretaryRole==="Secretary"?"selected":""}>Secretary</option></select><input list="epMemDl" id="ef_sec" value="${esc(ev.secretary)}"></label>
+    <label><select id="ef_treRole" style="width:auto;margin:0 0 2px;padding:1px 6px;font:inherit;font-weight:700"><option value="Event Treasurer" ${ev.treasurerRole!=="Treasurer"?"selected":""}>Event Treasurer</option><option value="Treasurer" ${ev.treasurerRole==="Treasurer"?"selected":""}>Treasurer</option></select><input list="epMemDl" id="ef_tr" value="${esc(ev.treasurer)}"></label>
     <label>Event Mentor (Optional)<input list="epMemDl" id="ef_men" value="${esc(ev.mentor)}"></label>
    </div>
   </div>
@@ -816,7 +818,7 @@ function openEpEventForm(existing){
      type:q("#ef_type").value,status:q("#ef_status").value,date:q("#ef_date").value,venue:q("#ef_venue").value.trim(),
      avenue:q("#ef_ave").value,director:q("#ef_dir").value,category:q("#ef_cat").value.trim()||"Club Event",subCategory:q("#ef_sub").value.trim(),
      budget:+q("#ef_budget").value||0,target:+q("#ef_target").value||0,description:q("#ef_desc").value.trim(),
-     convenerRole:q("#ef_convRole").value,convener:q("#ef_conv").value.trim(),secretary:q("#ef_sec").value.trim(),treasurer:q("#ef_tr").value.trim(),mentor:q("#ef_men").value.trim(),
+     convenerRole:q("#ef_convRole").value,convener:q("#ef_conv").value.trim(),secretaryRole:q("#ef_secRole").value,secretary:q("#ef_sec").value.trim(),treasurerRole:q("#ef_treRole").value,treasurer:q("#ef_tr").value.trim(),mentor:q("#ef_men").value.trim(),
      visible:true,at:ev.at||new Date().toISOString()
     };
     const id=docData.id;delete docData.id;

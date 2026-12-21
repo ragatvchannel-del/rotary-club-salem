@@ -3409,8 +3409,10 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       convenerRole: p.convenerRole === 'President' ? 'President' : 'Event Chair',
       convener: p.convener || '',
       convenerPhoto: p.convenerPhoto || '',
+      secretaryRole: p.secretaryRole === 'Secretary' ? 'Secretary' : 'Event Secretary',
       secretary: p.secretary || '',
       secretaryPhoto: p.secretaryPhoto || '',
+      treasurerRole: p.treasurerRole === 'Treasurer' ? 'Treasurer' : 'Event Treasurer',
       treasurer: p.treasurer || '',
       treasurerPhoto: p.treasurerPhoto || '',
       mentor: p.mentor || '',
@@ -3586,6 +3588,10 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
   const evById = id => DB.events.find(e => e.id === id);
   const CHAIR_ROLES = ['Event Chair', 'President'];
   const chairRoleOf = e => (e && e.convenerRole === 'President') ? 'President' : 'Event Chair';
+  const SEC_ROLES = ['Event Secretary', 'Secretary'];
+  const secRoleOf = e => (e && e.secretaryRole === 'Secretary') ? 'Secretary' : 'Event Secretary';
+  const TRE_ROLES = ['Event Treasurer', 'Treasurer'];
+  const treRoleOf = e => (e && e.treasurerRole === 'Treasurer') ? 'Treasurer' : 'Event Treasurer';
   const memById = id => DB.members.find(m => m.id === id);
   const spById = id => DB.sponsors.find(s => s.id === id);
   const evIncome = id => sum(DB.receipts.filter(r => r.eventId === id), r => num(r.amount) + num(r.subAmount));
@@ -4365,15 +4371,6 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       toast(`🔗 Copied ${e.code || e.name} link – Paste in top Access box`);
     } catch (err) {
       const inp = document.getElementById('mp_evLink');
-      if (inp) { inp.value = link; inp.select(); }
-      toast(`Link ready in top box: ${e.code || e.name}`);
-    }
-  };
-  function eventMenu(ev, id) {
-    ev.stopPropagation();
-    document.querySelectorAll('.h360-pop-menu').forEach(m => m.remove());
-    const m = document.createElement('div');
-    m.className = 'h360-pop-menu card';
     Object.assign(m.style, { position: 'fixed', zIndex: 120, padding: '6px', left: Math.min(ev.clientX - 180, innerWidth - 220) + 'px', top: ev.clientY + 8 + 'px', width: '210px', background: '#fff', border: '1px solid #dfe5f0', borderRadius: '10px', boxShadow: '0 8px 24px rgba(15,35,90,.18)' });
     const item = (t, fn) => `<button type="button" class="btn" style="width:100%;background:none;justify-content:flex-start;padding:8px 10px;border-radius:6px;text-align:left;cursor:pointer" onclick="${fn}">${t}</button>`;
     m.innerHTML = item('📥 Add Income / Receipt', `openReceipt({eventId:'${id}'})`) + item('📤 Add Expense Voucher', `openVoucher({eventId:'${id}'})`) +
@@ -4669,9 +4666,9 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       <div data-pane="1" class="grid2 hidden">
         <div class="field"><label style="display:flex;align-items:center;gap:6px"><select id="ef_convRole" class="role-pick" aria-label="Lead role">${opts(CHAIR_ROLES, chairRoleOf(e))}</select></label><input id="ef_conv" list="h360_memList" value="${esc(e.convener)}" placeholder="Select or type name">
           <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="file" accept="image/*" id="ef_convPhotoFile" style="padding:4px 8px;font-size:12px"><span id="ef_convPhotoPrev">${e.convenerPhoto ? `<img src="${e.convenerPhoto}" style="width:32px;height:36px;object-fit:cover;border-radius:6px;border:1.5px solid var(--gold)">` : ''}</span></div></div>
-        <div class="field"><label>Event Secretary</label><input id="ef_sec" list="h360_memList" value="${esc(e.secretary)}" placeholder="Select or type Event Secretary">
+        <div class="field"><label style="display:flex;align-items:center;gap:6px"><select id="ef_secRole" class="role-pick" aria-label="Secretary role">${opts(SEC_ROLES, secRoleOf(e))}</select></label><input id="ef_sec" list="h360_memList" value="${esc(e.secretary)}" placeholder="Select or type name">
           <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="file" accept="image/*" id="ef_secPhotoFile" style="padding:4px 8px;font-size:12px"><span id="ef_secPhotoPrev">${e.secretaryPhoto ? `<img src="${e.secretaryPhoto}" style="width:32px;height:36px;object-fit:cover;border-radius:6px;border:1.5px solid var(--gold)">` : ''}</span></div></div>
-        <div class="field"><label>Event Treasurer</label><input id="ef_tre" list="h360_memList" value="${esc(e.treasurer)}" placeholder="Select or type Event Treasurer">
+        <div class="field"><label style="display:flex;align-items:center;gap:6px"><select id="ef_treRole" class="role-pick" aria-label="Treasurer role">${opts(TRE_ROLES, treRoleOf(e))}</select></label><input id="ef_tre" list="h360_memList" value="${esc(e.treasurer)}" placeholder="Select or type name">
           <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="file" accept="image/*" id="ef_trePhotoFile" style="padding:4px 8px;font-size:12px"><span id="ef_trePhotoPrev">${e.treasurerPhoto ? `<img src="${e.treasurerPhoto}" style="width:32px;height:36px;object-fit:cover;border-radius:6px;border:1.5px solid var(--gold)">` : ''}</span></div></div>
         <div class="field"><label>Event Mentor <small style="color:var(--muted)">(Optional)</small></label><input id="ef_mentor" list="h360_memList" value="${esc(e.mentor || '')}" placeholder="Optional: Select or type Event Mentor">
           <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="file" accept="image/*" id="ef_mentorPhotoFile" style="padding:4px 8px;font-size:12px"><span id="ef_mentorPhotoPrev">${e.mentorPhoto ? `<img src="${e.mentorPhoto}" style="width:32px;height:36px;object-fit:cover;border-radius:6px;border:1.5px solid var(--gold)">` : ''}</span></div></div>
@@ -5197,7 +5194,9 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         date: q('#ef_date')?.value || e.date || '',
         convenerRole: q('#ef_convRole')?.value || e.convenerRole || 'Event Chair',
         convener: q('#ef_conv')?.value.trim() || '',
+        secretaryRole: q('#ef_secRole')?.value || e.secretaryRole || 'Event Secretary',
         secretary: q('#ef_sec')?.value.trim() || '',
+        treasurerRole: q('#ef_treRole')?.value || e.treasurerRole || 'Event Treasurer',
         treasurer: q('#ef_tre')?.value.trim() || '',
         mentor: q('#ef_mentor')?.value.trim() || '',
         committeeCategories: committeeCats,
@@ -5237,7 +5236,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         type, date: q('#ef_date').value, target: num(q('#ef_target').value), venue: q('#ef_venue').value.trim(),
         beneficiaries: q('#ef_ben').value.trim(), beneficiaryCategory: e.beneficiaryCategory || '',
         budget: num(q('#ef_budget').value), status: q('#ef_status').value, convenerRole: q('#ef_convRole') ? q('#ef_convRole').value : (e.convenerRole || 'Event Chair'), convener: q('#ef_conv').value.trim(),
-        secretary: q('#ef_sec').value.trim(), treasurer: q('#ef_tre').value.trim(), mentor: q('#ef_mentor') ? q('#ef_mentor').value.trim() : (e.mentor || ''), purpose: q('#ef_purpose').value,
+        secretaryRole: q('#ef_secRole') ? q('#ef_secRole').value : (e.secretaryRole || 'Event Secretary'), secretary: q('#ef_sec').value.trim(), treasurerRole: q('#ef_treRole') ? q('#ef_treRole').value : (e.treasurerRole || 'Event Treasurer'), treasurer: q('#ef_tre').value.trim(), mentor: q('#ef_mentor') ? q('#ef_mentor').value.trim() : (e.mentor || ''), purpose: q('#ef_purpose').value,
         convenerPhoto: convPhoto, secretaryPhoto: secPhoto, treasurerPhoto: trePhoto, mentorPhoto: mentorPhoto, committeeCategories: committeeCats, committeeList: committeeList, committee: q('#ef_committee').value, description: desc, attachments: atts
       };
     };
@@ -5385,8 +5384,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
   function exportCommitteeExcelData(e) {
     const officers = [
       e.convener ? { role: chairRoleOf(e), name: e.convener } : null,
-      e.secretary ? { role: 'Event Secretary', name: e.secretary } : null,
-      e.treasurer ? { role: 'Event Treasurer', name: e.treasurer } : null,
+      e.secretary ? { role: secRoleOf(e), name: e.secretary } : null,
+      e.treasurer ? { role: treRoleOf(e), name: e.treasurer } : null,
       e.mentor ? { role: 'Event Mentor', name: e.mentor } : null
     ].filter(Boolean).map((o, i) => {
       const m = DB.members.find(x => mDisp(x).toLowerCase() === o.name.toLowerCase() || (x.name || '').toLowerCase() === o.name.toLowerCase());
@@ -5453,8 +5452,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
 
     const officers = [
       { key: 'convener', role: chairRoleOf(e), name: e.convener || 'Not Assigned', photoField: 'convenerPhoto', photo: officerPhotoFor(e, e.convener, e.convenerPhoto) },
-      { key: 'secretary', role: 'Event Secretary', name: e.secretary || 'Not Assigned', photoField: 'secretaryPhoto', photo: officerPhotoFor(e, e.secretary, e.secretaryPhoto) },
-      { key: 'treasurer', role: 'Event Treasurer', name: e.treasurer || 'Not Assigned', photoField: 'treasurerPhoto', photo: officerPhotoFor(e, e.treasurer, e.treasurerPhoto) },
+      { key: 'secretary', role: secRoleOf(e), name: e.secretary || 'Not Assigned', photoField: 'secretaryPhoto', photo: officerPhotoFor(e, e.secretary, e.secretaryPhoto) },
+      { key: 'treasurer', role: treRoleOf(e), name: e.treasurer || 'Not Assigned', photoField: 'treasurerPhoto', photo: officerPhotoFor(e, e.treasurer, e.treasurerPhoto) },
       ...(e.mentor || e.mentorPhoto ? [{ key: 'mentor', role: 'Event Mentor', name: e.mentor || 'Not Assigned', photoField: 'mentorPhoto', photo: officerPhotoFor(e, e.mentor, e.mentorPhoto) }] : [])
     ];
     const commRows = Array.isArray(e.committeeList) ? e.committeeList : [];
@@ -5523,7 +5522,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         <div>
           <h3>${goalMet ? 'Outstanding Achievement Award' : 'Organizing Team Appreciation'}</h3>
           <div class="ev-award-pill">${esc(exceedText)}</div>
-          <small>${goalMet ? 'Congratulations to the organizing team!' : `Appreciation certificates available for ${esc(chairRoleOf(e))}, Secretary & Treasurer`}</small>
+          <small>${goalMet ? 'Congratulations to the organizing team!' : `Appreciation certificates available for ${esc(chairRoleOf(e))}, ${esc(secRoleOf(e))} & ${esc(treRoleOf(e))}`}</small>
         </div>
       </div>
       <div class="ev-cert-cards">
@@ -5584,11 +5583,11 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     const diff = inc - target;
     const goalMet = target > 0 ? inc >= target : inc > 0;
 
-    const chairTitle = chairRoleOf(e);
+    const chairTitle = chairRoleOf(e), secTitle = secRoleOf(e), treTitle = treRoleOf(e);
     const roleMeta = {
       convener: { title: chairTitle, name: e.convener || chairTitle, photo: officerPhotoFor(e, e.convener, e.convenerPhoto) },
-      secretary: { title: 'Event Secretary', name: e.secretary || 'Event Secretary', photo: officerPhotoFor(e, e.secretary, e.secretaryPhoto) },
-      treasurer: { title: 'Event Treasurer', name: e.treasurer || 'Event Treasurer', photo: officerPhotoFor(e, e.treasurer, e.treasurerPhoto) },
+      secretary: { title: secTitle, name: e.secretary || secTitle, photo: officerPhotoFor(e, e.secretary, e.secretaryPhoto) },
+      treasurer: { title: treTitle, name: e.treasurer || treTitle, photo: officerPhotoFor(e, e.treasurer, e.treasurerPhoto) },
       mentor: { title: 'Event Mentor', name: e.mentor || 'Event Mentor', photo: officerPhotoFor(e, e.mentor, e.mentorPhoto) }
     }[roleKey] || { title: chairTitle, name: e.convener || 'Organizing Team Member', photo: '' };
 
@@ -5633,7 +5632,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       </div>`;
 
     const switcher = `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px">
-      ${[['convener', chairTitle], ['secretary', 'Event Secretary'], ['treasurer', 'Event Treasurer'], ...(e.mentor || e.mentorPhoto ? [['mentor', 'Event Mentor']] : [])].map(([k, l]) =>
+      ${[['convener', chairTitle], ['secretary', secTitle], ['treasurer', treTitle], ...(e.mentor || e.mentorPhoto ? [['mentor', 'Event Mentor']] : [])].map(([k, l]) =>
         `<button type="button" class="btn sm ${k === roleKey ? 'gold' : 'outline'}" data-crole="${k}">${esc(l)}</button>`).join('')}
     </div>`;
 
@@ -6089,7 +6088,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       ${photo ? `<img class="photo" src="${photo}" alt="">` : r.memberId ? `<div class="photo">${esc(initials(r.name))}</div>` : ''}</div>
     <div class="towards"><div class="tw">Towards <b>${esc(r.towards || r.category)}</b></div>
       <table>${ev ? `<tr><td>Event Name</td><td>:</td><td>${esc(ev.name)}</td></tr><tr><td>Event Date</td><td>:</td><td>${fmtDate(ev.date)}</td></tr>
-        ${ev.convener ? `<tr><td>${esc(chairRoleOf(ev))}</td><td>:</td><td>${esc(ev.convener)}</td></tr>` : ''}${ev.secretary ? `<tr><td>Event Secretary</td><td>:</td><td>${esc(ev.secretary)}</td></tr>` : ''}${ev.treasurer ? `<tr><td>Event Treasurer</td><td>:</td><td>${esc(ev.treasurer)}</td></tr>` : ''}`
+        ${ev.convener ? `<tr><td>${esc(chairRoleOf(ev))}</td><td>:</td><td>${esc(ev.convener)}</td></tr>` : ''}${ev.secretary ? `<tr><td>${esc(secRoleOf(ev))}</td><td>:</td><td>${esc(ev.secretary)}</td></tr>` : ''}${ev.treasurer ? `<tr><td>${esc(treRoleOf(ev))}</td><td>:</td><td>${esc(ev.treasurer)}</td></tr>` : ''}`
         : `<tr><td>Purpose</td><td>:</td><td>${esc(r.category)} – ${esc(s.clubName)}</td></tr>`}
       <tr><td>Payment Mode</td><td>:</td><td>${esc(r.paymentMode)}${r.refNo ? ' · Ref: ' + esc(r.refNo) : ''}</td></tr></table></div>
     <div class="amt-row"><div class="amt-box">₹ ${inr(total)}</div>
@@ -7059,7 +7058,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
   const WZ = { id: null, step: 0, d: null, touched: {}, sugg: null, dirty: false, splitMode: 'auto' };
   function wzBlank(preset = {}) {
     return { name: '', purposeNote: '', avenue: '', director: '', supportingCommittee: '', type: 'Project', category: '', subCategory: '', date: todayISO(), venue: '', budget: 0, target: 0, description: '',
-      beneficiaries: '', beneficiaryCategory: '', convenerRole: 'Event Chair', convener: '', secretary: '', treasurer: '', status: 'Planned', purpose: 'Service',
+      beneficiaries: '', beneficiaryCategory: '', convenerRole: 'Event Chair', convener: '', secretaryRole: 'Event Secretary', secretary: '', treasurerRole: 'Event Treasurer', treasurer: '', status: 'Planned', purpose: 'Service',
       committee: '', attachments: [], plan: { income: [], expense: [] }, team: [], visible: false, ...preset };
   }
   function wzStart(id, preset) {
@@ -7184,8 +7183,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       <div><div style="font-weight:700;font-size:16px;margin-bottom:6px">👥 Event Committee <span style="font-weight:400;color:var(--blue)">(Auto-fill from Club Members)</span></div>
         <div class="committee grid3">${memList}
           <div class="field"><label style="display:flex;align-items:center;gap:4px"><select class="role-pick" data-f="convenerRole" aria-label="Lead role">${opts(CHAIR_ROLES, chairRoleOf(d))}</select><span class="req">*</span></label><input list="wzMem" data-f="convener" value="${esc(d.convener)}" placeholder="🔍 Search member"></div>
-          <div class="field"><label>Event Secretary <span class="req">*</span></label><input list="wzMem" data-f="secretary" value="${esc(d.secretary)}" placeholder="🔍 Search member"></div>
-          <div class="field"><label>Event Treasurer <span class="req">*</span></label><input list="wzMem" data-f="treasurer" value="${esc(d.treasurer)}" placeholder="🔍 Search member"></div>
+          <div class="field"><label style="display:flex;align-items:center;gap:4px"><select class="role-pick" data-f="secretaryRole" aria-label="Secretary role">${opts(SEC_ROLES, secRoleOf(d))}</select><span class="req">*</span></label><input list="wzMem" data-f="secretary" value="${esc(d.secretary)}" placeholder="🔍 Search member"></div>
+          <div class="field"><label style="display:flex;align-items:center;gap:4px"><select class="role-pick" data-f="treasurerRole" aria-label="Treasurer role">${opts(TRE_ROLES, treRoleOf(d))}</select><span class="req">*</span></label><input list="wzMem" data-f="treasurer" value="${esc(d.treasurer)}" placeholder="🔍 Search member"></div>
         </div></div>
     </div>
     ${wzFoot('Type Event Name & Purpose — AI auto-detects Avenue of Service, Board of Directors (with their role), Activity Type, Category, Keywords & Titles.')}`;
@@ -7637,8 +7636,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     return `${memList}
     <div class="grid3">
       <div class="field"><label style="display:flex;align-items:center;gap:4px"><select class="role-pick" data-f="convenerRole" aria-label="Lead role">${opts(CHAIR_ROLES, chairRoleOf(d))}</select></label><input list="wzMem" data-f="convener" value="${esc(d.convener)}"></div>
-      <div class="field"><label>Event Secretary</label><input list="wzMem" data-f="secretary" value="${esc(d.secretary)}"></div>
-      <div class="field"><label>Event Treasurer</label><input list="wzMem" data-f="treasurer" value="${esc(d.treasurer)}"></div>
+      <div class="field"><label style="display:flex;align-items:center;gap:4px"><select class="role-pick" data-f="secretaryRole" aria-label="Secretary role">${opts(SEC_ROLES, secRoleOf(d))}</select></label><input list="wzMem" data-f="secretary" value="${esc(d.secretary)}"></div>
+      <div class="field"><label style="display:flex;align-items:center;gap:4px"><select class="role-pick" data-f="treasurerRole" aria-label="Treasurer role">${opts(TRE_ROLES, treRoleOf(d))}</select></label><input list="wzMem" data-f="treasurer" value="${esc(d.treasurer)}"></div>
     </div>
     <div style="margin:10px 0"><button type="button" class="btn gold" id="wzAutoCom">✨ Auto-fill from Club Members</button> <span class="sg-note">Fills empty fields from club officers / designated members.</span></div>
     <h4 style="color:var(--navy)">Team Members</h4>
@@ -7682,7 +7681,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     const d = WZ.d;
     const checks = [
       ['Event name', !!d.name], ['Category & sub category', !!(d.category && d.subCategory)], ['Date', !!d.date], ['Venue', !!d.venue],
-      ['Description', !!(d.description || '').trim()], [`${chairRoleOf(d)}, Secretary & Treasurer`, !!(d.convener && d.secretary && d.treasurer)],
+      ['Description', !!(d.description || '').trim()], [`${chairRoleOf(d)}, ${secRoleOf(d)} & ${treRoleOf(d)}`, !!(d.convener && d.secretary && d.treasurer)],
       ['Budget entered', num(d.budget) > 0], ['Finance plan', d.plan.expense.length > 0 || d.plan.income.length > 0]
     ];
     const pi = sum(d.plan.income, r => num(r.amt)), pe = sum(d.plan.expense, r => num(r.amt));
@@ -7691,7 +7690,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         <dl><dt>ID</dt><dd>${esc(d.code || 'Auto generate on save')}</dd><dt>Activity type</dt><dd>${esc(d.type)}</dd>
         <dt>Category</dt><dd>${d.category ? catBadge(d.category) : '–'} ${esc(d.subCategory)}</dd><dt>Date · Venue</dt><dd>${fmtDate(d.date)} · ${esc(d.venue) || '–'}</dd>
         <dt>Budget · Target</dt><dd>${rs(d.budget)} · ${rs(d.target)}</dd><dt>Beneficiaries</dt><dd>${esc(d.beneficiaries) || '–'} ${esc(d.beneficiaryCategory)}</dd>
-        <dt>${esc(chairRoleOf(d))}</dt><dd>${esc(d.convener) || '–'}</dd><dt>Secretary</dt><dd>${esc(d.secretary) || '–'}</dd><dt>Treasurer</dt><dd>${esc(d.treasurer) || '–'}</dd>
+        <dt>${esc(chairRoleOf(d))}</dt><dd>${esc(d.convener) || '–'}</dd><dt>${esc(secRoleOf(d))}</dt><dd>${esc(d.secretary) || '–'}</dd><dt>${esc(treRoleOf(d))}</dt><dd>${esc(d.treasurer) || '–'}</dd>
         <dt>Team</dt><dd>${d.team.map(id => esc(memById(id)?.name || '')).filter(Boolean).join(', ') || '–'}</dd>
         <dt>Status</dt><dd>${statusBadge(d.status)}</dd><dt>Attachments</dt><dd>${d.attachments.length}</dd></dl>
         <p style="white-space:pre-wrap;background:#f6f8fc;padding:10px;border-radius:8px">${esc(d.description) || '<i>No description</i>'}</p></div>
