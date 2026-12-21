@@ -7468,9 +7468,11 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
 
   function wzStep2() {
     const d = WZ.d, f = wzFinData();
-    const rows = (kind, cats) => (d.plan[kind] || []).map((r, i) => `<div class="plan-row"><select data-plan="${kind}:${i}:cat">${opts(cats, r.cat)}</select><input data-plan="${kind}:${i}:amt" inputmode="numeric" value="${r.amt ? inr(r.amt) : ''}" placeholder="₹"><button type="button" class="btn sm danger" data-rmplan="${kind}:${i}">×</button></div>`).join('') || '<div class="sg-note">No rows yet.</div>';
+    // Category: type any custom name, or pick from the list with the ▾ button
+    const rows = (kind, cats) => (d.plan[kind] || []).map((r, i) => `<div class="plan-row"><div style="position:relative;display:flex;align-items:center"><input data-plan="${kind}:${i}:cat" list="wzPlanCats_${kind}" value="${esc(r.cat || '')}" placeholder="Type or pick ${kind === 'income' ? 'income' : 'expense'} category" style="padding-right:36px" autocomplete="off"><span aria-hidden="true" style="position:absolute;right:1px;top:1px;bottom:1px;width:32px;display:flex;align-items:center;justify-content:center;color:var(--navy,#17365d);border-left:1px solid var(--line,#dce3f0);pointer-events:none;font-size:12px">▾</span><select data-plandrop="${kind}:${i}" aria-label="Choose category" title="Choose from existing categories" style="position:absolute;right:0;top:0;bottom:0;width:34px;opacity:0;cursor:pointer;padding:0;margin:0"><option value="" hidden></option>${opts([...new Set([...cats, r.cat].filter(Boolean))], r.cat)}</select></div><input data-plan="${kind}:${i}:amt" inputmode="numeric" value="${r.amt ? inr(r.amt) : ''}" placeholder="₹"><button type="button" class="btn sm danger" data-rmplan="${kind}:${i}">×</button></div>`).join('') || '<div class="sg-note">No rows yet.</div>';
     const actual = WZ.id ? { inc: evIncome(WZ.id), exp: evExpense(WZ.id) } : null;
-    return `
+    const planLists = ['income', 'expense'].map(k => `<datalist id="wzPlanCats_${k}">${(k === 'income' ? DB.masters.incomeCategory : DB.masters.expenseCategory).map(c => `<option value="${esc(c)}">`).join('')}</datalist>`).join('');
+    return `${planLists}
     <div class="grid4" style="margin-bottom:14px">
       <div class="field"><label>Estimated Budget / Expected Expense (₹)</label><input data-f="budget" data-num="1" inputmode="numeric" value="${d.budget ? inr(d.budget) : ''}" placeholder="e.g. 35000"></div>
       <div class="field"><label>Expected Income / Fundraising Target (₹)</label><input data-f="target" data-num="1" inputmode="numeric" value="${d.target ? inr(d.target) : ''}" placeholder="e.g. 80000"></div>
@@ -7607,6 +7609,14 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         wzCollect(); WZ.dirty = true; render();
       };
     });
+    rootEl.querySelectorAll('[data-plandrop]').forEach(sel => {
+      sel.onchange = () => {
+        if (!sel.value) return;
+        const inp = rootEl.querySelector(`[data-plan="${sel.dataset.plandrop}:cat"]`);
+        if (inp) inp.value = sel.value;
+        wzCollect(); WZ.dirty = true; render();
+      };
+    });
     rootEl.querySelectorAll('[data-plan]').forEach(el => {
       el.oninput = () => { clearTimeout(updateLive._t); updateLive._t = setTimeout(updateLive, 180); };
       el.onchange = () => { wzCollect(); WZ.dirty = true; render(); };
@@ -7693,7 +7703,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     const d = WZ.d; if (!d) return;
     rootEl.querySelectorAll('#wzBody [data-f]').forEach(el => { d[el.dataset.f] = el.dataset.num ? num(el.value) : el.value.trim ? (el.tagName === 'TEXTAREA' ? el.value : el.value.trim()) : el.value; });
     const t = rootEl.querySelector('input[name="wz_type"]:checked'); if (t) d.type = t.value;
-    rootEl.querySelectorAll('#wzBody [data-plan]').forEach(el => { const [k, i, f] = el.dataset.plan.split(':'); if (d.plan[k][+i]) d.plan[k][+i][f] = f === 'amt' ? num(el.value) : el.value; });
+    rootEl.querySelectorAll('#wzBody [data-plan]').forEach(el => { const [k, i, f] = el.dataset.plan.split(':'); if (d.plan[k][+i]) d.plan[k][+i][f] = f === 'amt' ? num(el.value) : el.value.trim(); });
     if ($('[data-team]')) d.team = [...rootEl.querySelectorAll('[data-team]')].filter(c => c.checked).map(c => c.dataset.team);
   }
   async function wzSave(status, strict) {
@@ -7710,6 +7720,13 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     const rec = existing ? { ...existing, ...d } : { id: uid(), code: nextEventCode(d.type), visible: false, at: new Date().toISOString(), ...d };
     if (!existing) { WZ.id = rec.id; d.code = rec.code; }
     try { await persistEvent(rec, !existing); } catch (err) { toast(err?.message || 'Save failed', true); return null; }
+    // Remember custom income / expense categories typed in the plan so they appear in lists next time
+    let newCats = false;
+    [['income', 'incomeCategory'], ['expense', 'expenseCategory']].forEach(([k, mk]) => (rec.plan?.[k] || []).forEach(p => {
+      const c = String(p.cat || '').trim();
+      if (c && !DB.masters[mk].some(x => x.toLowerCase() === c.toLowerCase())) { DB.masters[mk].push(c); newCats = true; }
+    }));
+    if (newCats) saveMastersConfig().catch(() => {});
     WZ.dirty = false;
     return rec;
   }
