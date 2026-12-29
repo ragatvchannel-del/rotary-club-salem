@@ -6728,31 +6728,36 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     } finally { sheet.remove(); }
   }
   // Lay the sheet out on A4 pages as segments [top, bottom] (CSS px):
-  //  - fits on one page (shrunk slightly) when it can
-  //  - otherwise each page is filled with as many whole sections as fit (fewest pages)
-  //  - a section is never split unless it is taller than a page (then between table rows)
+  //  - one page when it fits with only a small shrink
+  //  - otherwise the fewest pages at normal size, with whole sections spread evenly across them
+  //  - a section (table, card, image) is never split unless it is taller than a page (then between rows)
   function layoutSheetPages(height, safe, rows, pageH) {
     const cuts = [0, ...[...new Set(safe)].filter(y => y > 0 && y < height).sort((a, b) => a - b), height];
-    const cap = Math.floor(pageH * 1.22);
-    let segs = [];
+    const cap = Math.floor(pageH * 1.04);
+    const segs = [];
     for (let i = 0; i < cuts.length - 1; i++) {
       let a = cuts[i];
       const b = cuts[i + 1];
-      while (b - a > cap) { // oversized section: split between rows
+      while (b - a > cap) { // a single section taller than a page: split between rows
         const r = rows.filter(y => y > a + pageH * 0.4 && y <= a + pageH).pop() || a + pageH;
         segs.push([a, r]); a = r;
       }
       segs.push([a, b]);
     }
-    if (height <= pageH * 1.35) return [segs];
-    // fill each page with as many whole sections as fit; the last page is centred when printed
-    const pages = [[]];
-    let used = 0;
-    segs.forEach(sg => {
-      const x = sg[1] - sg[0];
-      if (used + x > cap && pages[pages.length - 1].length) { pages.push([]); used = 0; }
-      pages[pages.length - 1].push(sg); used += x;
-    });
+    if (height <= pageH * 1.12) return [segs];
+    const h = segs.map(([a, b]) => b - a), m = h.length;
+    let n = 1, acc = 0; // fewest pages
+    h.forEach(x => { if (acc + x > cap && acc > 0) { n++; acc = x; } else acc += x; });
+    // spread evenly: contiguous groups that minimise the fullest page
+    const pre = [0]; h.forEach(x => pre.push(pre[pre.length - 1] + x));
+    const best = Array.from({ length: n + 1 }, () => Array(m + 1).fill(Infinity)), from = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
+    best[0][0] = 0;
+    for (let p = 1; p <= n; p++) for (let j = p; j <= m; j++) for (let i = p - 1; i < j; i++) {
+      const v = Math.max(best[p - 1][i], pre[j] - pre[i]);
+      if (v < best[p][j]) { best[p][j] = v; from[p][j] = i; }
+    }
+    const pages = [];
+    for (let p = n, j = m; p > 0; p--) { const i = from[p][j]; pages.unshift(segs.slice(i, j)); j = i; }
     return pages.filter(pg => pg.length);
   }
   async function printEventReport(id) {
@@ -6766,8 +6771,8 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         const contentH = segs.reduce((t, [a, b]) => t + (b - a), 0);
         const pageCssH = Math.max(contentH, pageH);
         const extra = pageCssH - contentH;
-        // spread spare space between sections (max 46px each); the rest goes below on page 1, around (centred) on later pages
-        const gap = segs.length > 1 ? Math.min(46, (extra * 0.7) / (segs.length - 1)) : 0;
+        // spread spare space evenly between sections (up to 90px each); any remainder goes below on page 1, and is centred on later pages
+        const gap = segs.length > 1 ? Math.min(90, extra / (segs.length - 1)) : 0;
         const rest = extra - gap * (segs.length - 1);
         let y = pi === 0 ? 0 : rest / 2;
         const part = document.createElement('canvas');
