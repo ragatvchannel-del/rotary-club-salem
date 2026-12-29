@@ -6716,32 +6716,53 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       const height = Math.ceil(sheet.scrollHeight);
       const scale = Math.max(1, Math.min(2, 15000 / height));
       const canvas = await capture(sheet, { width: 1120, height, windowWidth: 1120, scale, backgroundColor: '#ffffff', logging: false, useCORS: true });
-      // page-break candidates (CSS px) so printed pages are not cut through a row or card
-      const top = sheet.getBoundingClientRect().top;
-      const breaks = [...sheet.querySelectorAll('tr, h4, .ev-box, .ev-kpi-grid, .ev-team-grid, .ev-award-banner, .ev-perf-split, .att-print-card, p, .signs')]
-        .map(el => Math.floor(el.getBoundingClientRect().top - top)).filter(y => y > 0).sort((a, b) => a - b);
-      return { canvas, scale, breaks, height, e };
+      // Safe page breaks: only between whole sections (never inside a table or card),
+      // and never right after a heading, so a heading stays with its table.
+      const top = sheet.getBoundingClientRect().top, pos = el => Math.floor(el.getBoundingClientRect().top - top);
+      const blocks = [...sheet.children].flatMap(el => el.classList.contains('modal-body') ? [...el.children] : [el]);
+      const safe = blocks.filter((el, i) => i > 0 && blocks[i - 1].tagName !== 'H4').map(pos).filter(y => y > 0);
+      // Fallback only for a single section taller than a page: break between table rows / images
+      const rows = [...sheet.querySelectorAll('tr, .att-print-card')].map(pos).filter(y => y > 0);
+      return { canvas, scale, safe, rows, height, e };
     } finally { sheet.remove(); }
+  }
+  // Split the sheet into A4 pages. Short reports are fitted on one page; longer ones break
+  // only at section boundaries, and each page may stretch a little (it is scaled to fit).
+  function paginateSheet(height, safe, rows, pageH) {
+    if (height <= pageH * 1.35) return [[0, height]];
+    const maxH = Math.floor(pageH * 1.12), pages = [];
+    let y = 0;
+    while (y < height) {
+      if (height - y <= maxH) { pages.push([y, height]); break; }
+      const limit = y + maxH;
+      let end = safe.filter(b => b > y + 60 && b <= limit).pop();
+      // the next section must be split anyway (taller than a page): fill this page instead of leaving it empty
+      if (end && end < y + pageH * 0.5 && !safe.some(b => b > end && b <= end + maxH) && end + maxH < height) end = 0;
+      if (!end) end = rows.filter(b => b > y + pageH * 0.4 && b <= limit).pop() || Math.min(height, y + pageH);
+      pages.push([y, end]);
+      y = end;
+    }
+    return pages;
   }
   async function printEventReport(id) {
     closePops();
     toast('Preparing event report…');
     try {
-      const { canvas, scale, breaks, height } = await eventSheetCanvas(id);
-      const pageH = Math.floor(1120 * 1.38); // A4 portrait ratio at sheet width
-      const pages = [];
-      for (let y = 0; y < height;) {
-        const limit = Math.min(height, y + pageH);
-        const end = limit === height ? limit : (breaks.filter(b => b > y + pageH / 2 && b <= limit).pop() || limit);
+      const { canvas, scale, safe, rows, height } = await eventSheetCanvas(id);
+      const pageH = Math.round(1120 * 281 / 194); // A4 printable area (8 mm margins) at sheet width
+      const pages = paginateSheet(height, safe, rows, pageH).map(([y, end]) => {
         const part = document.createElement('canvas');
-        part.width = canvas.width; part.height = Math.ceil((end - y) * scale);
-        part.getContext('2d').drawImage(canvas, 0, Math.floor(y * scale), canvas.width, part.height, 0, 0, canvas.width, part.height);
-        pages.push(part.toDataURL('image/jpeg', 0.92));
+        part.width = canvas.width; part.height = Math.max(1, Math.ceil((end - y) * scale));
+        const ctx = part.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, part.width, part.height);
+        ctx.drawImage(canvas, 0, Math.floor(y * scale), canvas.width, part.height, 0, 0, canvas.width, part.height);
+        const src = part.toDataURL('image/jpeg', 0.93);
         part.width = part.height = 0;
-        y = end;
-      }
+        return src;
+      });
       canvas.width = canvas.height = 0;
-      printHTML(pages.map((src, i) => `<img src="${src}" alt="" style="display:block;width:100%;height:auto;${i < pages.length - 1 ? 'page-break-after:always;break-after:page;' : ''}">`).join(''));
+      printHTML(`<style>@page{size:A4 portrait;margin:8mm}</style>` + pages.map((src, i) =>
+        `<div style="height:280mm;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;${i < pages.length - 1 ? 'page-break-after:always;break-after:page;' : ''}"><img src="${src}" alt="" style="display:block;max-width:100%;max-height:280mm;width:auto;height:auto;object-fit:contain"></div>`).join(''));
     } catch (err) { toast(err?.message || 'Could not prepare the report', true); }
   }
   async function downloadEventJpeg(id) {
