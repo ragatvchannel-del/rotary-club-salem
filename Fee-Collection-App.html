@@ -4383,7 +4383,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     Object.assign(m.style, { position: 'fixed', zIndex: 120, padding: '6px', left: Math.min(ev.clientX - 180, innerWidth - 220) + 'px', top: ev.clientY + 8 + 'px', width: '210px', background: '#fff', border: '1px solid #dfe5f0', borderRadius: '10px', boxShadow: '0 8px 24px rgba(15,35,90,.18)' });
     const item = (t, fn) => `<button type="button" class="btn" style="width:100%;background:none;justify-content:flex-start;padding:8px 10px;border-radius:6px;text-align:left;cursor:pointer" onclick="${fn}">${t}</button>`;
     m.innerHTML = item('📥 Add Income / Receipt', `openReceipt({eventId:'${id}'})`) + item('📤 Add Expense Voucher', `openVoucher({eventId:'${id}'})`) +
-      item('🖨 Print Event Report', `printEventReport('${id}')`) + item('📑 Duplicate', `duplicateEvent('${id}')`) + item('🗑 Delete', `deleteEvent('${id}')`);
+      item('🖨 Print Event Report', `printEventReport('${id}')`) + item('🖼 Download as JPEG', `downloadEventJpeg('${id}')`) + item('📑 Duplicate', `duplicateEvent('${id}')`) + item('🗑 Delete', `deleteEvent('${id}')`);
     ovEl.appendChild(m);
     setTimeout(() => document.addEventListener('click', () => m.remove(), { once: true }));
   }
@@ -5444,8 +5444,9 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     return `<h4 style="margin-top:14px">Planned Expenses &amp; Budget</h4><div class="table-wrap">${html}</div>`;
   }
 
-  function viewEvent(id) {
-    const e = evById(id); if (!e) return;
+  // The Event Achievement Dashboard page, shared by the 👁 View window, Print Event Report and Download JPEG
+  function eventDashboardBody(id) {
+    const e = evById(id); if (!e) return '';
     const recs = DB.receipts.filter(r => r.eventId === id), vchs = DB.vouchers.filter(v => v.eventId === id);
     const inc = sum(recs, rTotal), ex = sum(vchs, 'amount');
     const budget = num(e.budget), target = num(e.target);
@@ -5556,9 +5557,15 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     ${eventPlanHTML(e, recs, vchs)}
     <h4 style="margin-top:14px">Income (Receipts)</h4>${receiptsTable(recs, true)}
     <h4 style="margin-top:14px">Actual Expenses (Vouchers) · ${rs(ex)}</h4>${vouchersTable(vchs, true)}`;
+    return body;
+  }
+
+  function viewEvent(id) {
+    const e = evById(id); if (!e) return;
+    const body = eventDashboardBody(id);
 
     const w = modal(`📅 ${esc(e.name)} – Event Achievement Dashboard`, body,
-      `<button type="button" class="btn" onclick="openReceipt({eventId:'${id}'})">📥 Add Income</button><button type="button" class="btn" onclick="openVoucher({eventId:'${id}'})">📤 Add Expense</button><button type="button" class="btn outline" onclick="closeAllModals();editEvent('${id}')">✏️ Edit Event</button><button type="button" class="btn primary" onclick="printEventReport('${id}')">🖨 Print Report</button>`, true);
+      `<button type="button" class="btn" onclick="openReceipt({eventId:'${id}'})">📥 Add Income</button><button type="button" class="btn" onclick="openVoucher({eventId:'${id}'})">📤 Add Expense</button><button type="button" class="btn outline" onclick="closeAllModals();editEvent('${id}')">✏️ Edit Event</button><button type="button" class="btn" onclick="downloadEventJpeg('${id}')">🖼 Download JPEG</button><button type="button" class="btn primary" onclick="printEventReport('${id}')">🖨 Print Report</button>`, true);
     const mdl = w.querySelector('.modal'); if (mdl) mdl.classList.add('xl');
 
     w.querySelector('#h360_evVis').onchange = async ev2 => {
@@ -6678,15 +6685,78 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       <div class="doc-bottom">${sealSVG()}<em>This is a computer-generated report.</em></div>
       <div class="doc-foot" style="margin-top:20px">${esc(s.motto)}</div></div>`);
   }
-  function printEventReport(id) {
+  /* Event report = exact copy of the 👁 View dashboard, rendered off-screen and captured as images */
+  async function eventSheetCanvas(id) {
+    const e = evById(id); if (!e) throw new Error('Event not found');
+    const capture = await paperLibrary('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js', 'html2canvas');
+    const s = DB.settings;
+    const sheet = document.createElement('div');
+    sheet.setAttribute('aria-hidden', 'true');
+    sheet.style.cssText = 'position:absolute;left:-14000px;top:0;width:1120px;padding:22px 26px;box-sizing:border-box;background:#fff;color:#172b49;pointer-events:none';
+    sheet.innerHTML = `<div class="doc" style="width:auto;border:0;margin-bottom:14px">${docHeader(esc(`Event Report – ${e.name}`))}</div>
+      <div class="modal-body" style="padding:0;max-height:none;overflow:visible">${eventDashboardBody(id)}</div>
+      <div class="doc" style="width:auto;border:0;margin-top:18px">
+        <div class="signs" style="padding-top:30px">${[[s.president, s.presidentRole || 'President', 'pres'], [s.secretary, 'Secretary', 'sec'], [s.treasurer, 'Treasurer', 'tr']].map(([n, t, k]) => `<div>${sigImgTag(k)}<b>${esc(n)}</b><small>${esc(t)}</small></div>`).join('')}</div>
+        <div class="doc-bottom">${sealSVG()}<em>This is a computer-generated report · Printed on ${fmtDate(todayISO())}</em></div>
+        <div class="doc-foot">${esc(s.motto)}</div></div>`;
+    // keep the page, drop the on-screen controls (upload, checkbox, buttons, edit/delete columns)
+    sheet.querySelectorAll('.ev-up-btn, .ev-cert-btn, button, input[type=file], td.actions').forEach(n => n.remove());
+    const vis = sheet.querySelector('#h360_evVis'); if (vis) vis.closest('label')?.remove();
+    sheet.querySelectorAll('table').forEach(t => {
+      const ths = [...t.querySelectorAll('thead th')];
+      const ai = ths.findIndex(th => th.textContent.trim() === 'Action');
+      if (ai < 0) return;
+      ths[ai].remove();
+      t.querySelectorAll('tfoot tr').forEach(tr => { const last = tr.lastElementChild; if (last && !last.textContent.trim()) last.remove(); });
+    });
+    ovEl.appendChild(sheet);
+    try {
+      await document.fonts.ready;
+      await Promise.all([...sheet.querySelectorAll('img')].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; })));
+      const height = Math.ceil(sheet.scrollHeight);
+      const scale = Math.max(1, Math.min(2, 15000 / height));
+      const canvas = await capture(sheet, { width: 1120, height, windowWidth: 1120, scale, backgroundColor: '#ffffff', logging: false, useCORS: true });
+      // page-break candidates (CSS px) so printed pages are not cut through a row or card
+      const top = sheet.getBoundingClientRect().top;
+      const breaks = [...sheet.querySelectorAll('tr, h4, .ev-box, .ev-kpi-grid, .ev-team-grid, .ev-award-banner, .ev-perf-split, .att-print-card, p, .signs')]
+        .map(el => Math.floor(el.getBoundingClientRect().top - top)).filter(y => y > 0).sort((a, b) => a - b);
+      return { canvas, scale, breaks, height, e };
+    } finally { sheet.remove(); }
+  }
+  async function printEventReport(id) {
     closePops();
-    UI.rep = { type: 'summary', ev: id, from: '', to: '' };
-    const rep = buildReport();
-    const e = evById(id);
-    const commPrint = (e.committeeList || []).length ? `<h4 style="margin-top:16px">Organizing Committee &amp; Volunteers</h4>${plainTable(['S.No', 'Member Name', 'Committee Category', 'Role'], e.committeeList.map((c, i) => [i + 1, esc(c.name), esc(c.committeeCat || 'General Committee'), esc(c.role || 'Event Committee Member')]))}` : '';
-    const extra = `${commPrint}<h4 style="margin-top:20px">Receipts</h4>${plainTable(['Receipt No', 'Date', 'Received From', 'Type', 'Amount (₹)'], DB.receipts.filter(r => r.eventId === id).map(r => [esc(r.no), fmtDate(r.date), esc(r.name), esc(r.type), rTotal(r)]))}
-      <h4>Vouchers</h4>${plainTable(['Voucher No', 'Date', 'Vendor', 'Category', 'Amount (₹)'], DB.vouchers.filter(v => v.eventId === id).map(v => [esc(v.no), fmtDate(v.date), esc(v.vendor), esc(v.category), num(v.amount)]))}${attachmentImagesHTML(e)}`;
-    printReport(`Event Report – ${e.name}`, `${e.code} · ${fmtDate(e.date)} · ${e.venue || ''} · Status: ${e.status}`, rep.html + extra);
+    toast('Preparing event report…');
+    try {
+      const { canvas, scale, breaks, height } = await eventSheetCanvas(id);
+      const pageH = Math.floor(1120 * 1.38); // A4 portrait ratio at sheet width
+      const pages = [];
+      for (let y = 0; y < height;) {
+        const limit = Math.min(height, y + pageH);
+        const end = limit === height ? limit : (breaks.filter(b => b > y + pageH / 2 && b <= limit).pop() || limit);
+        const part = document.createElement('canvas');
+        part.width = canvas.width; part.height = Math.ceil((end - y) * scale);
+        part.getContext('2d').drawImage(canvas, 0, Math.floor(y * scale), canvas.width, part.height, 0, 0, canvas.width, part.height);
+        pages.push(part.toDataURL('image/jpeg', 0.92));
+        part.width = part.height = 0;
+        y = end;
+      }
+      canvas.width = canvas.height = 0;
+      printHTML(pages.map((src, i) => `<img src="${src}" alt="" style="display:block;width:100%;height:auto;${i < pages.length - 1 ? 'page-break-after:always;break-after:page;' : ''}">`).join(''));
+    } catch (err) { toast(err?.message || 'Could not prepare the report', true); }
+  }
+  async function downloadEventJpeg(id) {
+    closePops();
+    toast('Preparing JPEG…');
+    try {
+      const { canvas, e } = await eventSheetCanvas(id);
+      const url = canvas.toDataURL('image/jpeg', 0.92);
+      canvas.width = canvas.height = 0;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(e.code || 'Event').replace(/[\\/]/g, '-')} - ${e.name}`.replace(/[<>:"/\\|?*]/g, '-').slice(0, 150) + '.jpg';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('JPEG downloaded');
+    } catch (err) { toast(err?.message || 'JPEG download failed', true); }
   }
   function exportDashboard() {
     const evs = DB.events.filter(e => inRyItem(e, UI.ry, UI.period, true));
@@ -8063,7 +8133,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     viewEvent, openEventCertificate, exportCommitteeExcel, editEvent, eventReport, eventMenu, openEventModal, openMember,
     deleteMember, previewReceipt, deleteReceipt, shareText, previewVoucher,
     deleteVoucher, wzStart, applyTarget, remindMember, editRule, deleteRule,
-    printEventReport, duplicateEvent, deleteEvent
+    printEventReport, downloadEventJpeg, duplicateEvent, deleteEvent
   });
 
   function bootH360() {
