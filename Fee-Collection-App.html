@@ -6720,29 +6720,40 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
       // and never right after a heading, so a heading stays with its table.
       const top = sheet.getBoundingClientRect().top, pos = el => Math.floor(el.getBoundingClientRect().top - top);
       const blocks = [...sheet.children].flatMap(el => el.classList.contains('modal-body') ? [...el.children] : [el]);
-      const safe = blocks.filter((el, i) => i > 0 && blocks[i - 1].tagName !== 'H4').map(pos).filter(y => y > 0);
+      // signatures & seal (last block) stay with the last table
+      const safe = blocks.filter((el, i) => i > 0 && i < blocks.length - 1 && blocks[i - 1].tagName !== 'H4').map(pos).filter(y => y > 0);
       // Fallback only for a single section taller than a page: break between table rows / images
       const rows = [...sheet.querySelectorAll('tr, .att-print-card')].map(pos).filter(y => y > 0);
       return { canvas, scale, safe, rows, height, e };
     } finally { sheet.remove(); }
   }
-  // Split the sheet into A4 pages. Short reports are fitted on one page; longer ones break
-  // only at section boundaries, and each page may stretch a little (it is scaled to fit).
-  function paginateSheet(height, safe, rows, pageH) {
-    if (height <= pageH * 1.35) return [[0, height]];
-    const maxH = Math.floor(pageH * 1.12), pages = [];
-    let y = 0;
-    while (y < height) {
-      if (height - y <= maxH) { pages.push([y, height]); break; }
-      const limit = y + maxH;
-      let end = safe.filter(b => b > y + 60 && b <= limit).pop();
-      // the next section must be split anyway (taller than a page): fill this page instead of leaving it empty
-      if (end && end < y + pageH * 0.5 && !safe.some(b => b > end && b <= end + maxH) && end + maxH < height) end = 0;
-      if (!end) end = rows.filter(b => b > y + pageH * 0.4 && b <= limit).pop() || Math.min(height, y + pageH);
-      pages.push([y, end]);
-      y = end;
+  // Lay the sheet out on A4 pages as segments [top, bottom] (CSS px):
+  //  - fits on one page (shrunk slightly) when it can
+  //  - otherwise each page is filled with as many whole sections as fit (fewest pages)
+  //  - a section is never split unless it is taller than a page (then between table rows)
+  function layoutSheetPages(height, safe, rows, pageH) {
+    const cuts = [0, ...[...new Set(safe)].filter(y => y > 0 && y < height).sort((a, b) => a - b), height];
+    const cap = Math.floor(pageH * 1.22);
+    let segs = [];
+    for (let i = 0; i < cuts.length - 1; i++) {
+      let a = cuts[i];
+      const b = cuts[i + 1];
+      while (b - a > cap) { // oversized section: split between rows
+        const r = rows.filter(y => y > a + pageH * 0.4 && y <= a + pageH).pop() || a + pageH;
+        segs.push([a, r]); a = r;
+      }
+      segs.push([a, b]);
     }
-    return pages;
+    if (height <= pageH * 1.35) return [segs];
+    // fill each page with as many whole sections as fit; the last page is centred when printed
+    const pages = [[]];
+    let used = 0;
+    segs.forEach(sg => {
+      const x = sg[1] - sg[0];
+      if (used + x > cap && pages[pages.length - 1].length) { pages.push([]); used = 0; }
+      pages[pages.length - 1].push(sg); used += x;
+    });
+    return pages.filter(pg => pg.length);
   }
   async function printEventReport(id) {
     closePops();
@@ -6750,12 +6761,24 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
     try {
       const { canvas, scale, safe, rows, height } = await eventSheetCanvas(id);
       const pageH = Math.round(1120 * 281 / 194); // A4 printable area (8 mm margins) at sheet width
-      const pages = paginateSheet(height, safe, rows, pageH).map(([y, end]) => {
+      const layout = layoutSheetPages(height, safe, rows, pageH);
+      const pages = layout.map((segs, pi) => {
+        const contentH = segs.reduce((t, [a, b]) => t + (b - a), 0);
+        const pageCssH = Math.max(contentH, pageH);
+        const extra = pageCssH - contentH;
+        // spread spare space between sections (max 46px each); the rest goes below on page 1, around (centred) on later pages
+        const gap = segs.length > 1 ? Math.min(46, (extra * 0.7) / (segs.length - 1)) : 0;
+        const rest = extra - gap * (segs.length - 1);
+        let y = pi === 0 ? 0 : rest / 2;
         const part = document.createElement('canvas');
-        part.width = canvas.width; part.height = Math.max(1, Math.ceil((end - y) * scale));
+        part.width = canvas.width; part.height = Math.ceil(pageCssH * scale);
         const ctx = part.getContext('2d');
         ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, part.width, part.height);
-        ctx.drawImage(canvas, 0, Math.floor(y * scale), canvas.width, part.height, 0, 0, canvas.width, part.height);
+        segs.forEach(([a, b]) => {
+          const sh = Math.ceil((b - a) * scale);
+          ctx.drawImage(canvas, 0, Math.floor(a * scale), canvas.width, sh, 0, Math.round(y * scale), canvas.width, sh);
+          y += (b - a) + gap;
+        });
         const src = part.toDataURL('image/jpeg', 0.93);
         part.width = part.height = 0;
         return src;
@@ -6765,6 +6788,7 @@ fillSettings();applyLang();setLay(lay);render();renderSigs();boot();
         `<div style="height:280mm;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;${i < pages.length - 1 ? 'page-break-after:always;break-after:page;' : ''}"><img src="${src}" alt="" style="display:block;max-width:100%;max-height:280mm;width:auto;height:auto;object-fit:contain"></div>`).join(''));
     } catch (err) { toast(err?.message || 'Could not prepare the report', true); }
   }
+
   async function downloadEventJpeg(id) {
     closePops();
     toast('Preparing JPEG…');
